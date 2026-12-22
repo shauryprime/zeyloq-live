@@ -7,16 +7,20 @@
 }
 
 html,
-body,
-#root {
+body {
   min-height: 100%;
   background: #050507;
   color: #f5f7f6;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
+#root {
+  min-height: 100%;
+  background: transparent;
+}
+
 .glass-panel {
-  background: rgba(12, 14, 18, 0.62);
+  background: rgba(12, 14, 18, 0.46);
   border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
