@@ -66,7 +66,7 @@ export const SceneCanvas: React.FC<Props> = ({ mode, quality }) => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="no-print fixed inset-0 -z-10 h-full w-full pointer-events-none"
+      className="no-print fixed inset-0 -z-0 h-full w-full pointer-events-none"
     />
   );
 };
