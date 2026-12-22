@@ -205,7 +205,7 @@ export const App: React.FC = () => {
       </header>
 
       {/* Active Lazy-Loaded Hub */}
-      <main className="mx-auto max-w-7xl px-4 pt-6">
+     <main className="relative z-10 mx-auto max-w-7xl px-4 pt-6">
         <Suspense
           fallback={
             <div className="glass-panel rounded-2xl p-10 text-center text-sm font-mono text-[#4aff8a] animate-pulse">
