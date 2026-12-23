@@ -229,4 +229,199 @@ export const IdentityHub: React.FC = () => {
             <div className="text-sm font-medium text-white/80">
               Dr. A.P.J. Abdul Kalam Technical University, Lucknow
             </div>
-            <p className="
+            <p className="text-sm sm:text-base text-white/85 leading-relaxed pt-1">
+              Most students don&apos;t fail from a lack of effort — they drown in noise. I built <strong className="text-white">ZEYLOQ</strong> to turn scattered preparation into a disciplined execution system: clear daily missions, deployable proof-of-work, and ruthless focus on what actually gets you hired.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-4">
+              <button
+                onClick={() => {
+                  setFounderTab('story');
+                  setFounderOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4aff8a] to-[#2cf3ff] px-5 py-2.5 text-sm font-bold text-[#04060a] shadow-[0_0_24px_rgba(74,255,138,0.35)] hover:brightness-110 transition"
+              >
+                Explore Founder <ArrowUpRight className="h-4 w-4" />
+              </button>
+              <a
+                href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0A66C2] hover:bg-[#08529C] px-5 py-2.5 text-sm font-semibold text-white transition"
+              >
+                <Linkedin className="h-4 w-4" /> LinkedIn
+              </a>
+              <a
+                href="https://github.com/shauryprime"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2.5 text-sm font-semibold text-white transition"
+              >
+                <Github className="h-4 w-4" /> GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {founderOpen && (
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+          <div className="glass-panel w-full max-w-2xl rounded-3xl border border-[#4aff8a]/35 p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-[0_30px_100px_rgba(0,0,0,0.75)]">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="h-14 w-14 rounded-full overflow-hidden border-2 border-[#4aff8a]/70 shrink-0 bg-[#070a0f] flex items-center justify-center">
+                  {!imgErr ? (
+                    <img
+                      src="https://github.com/shauryprime.png?size=400"
+                      alt="Shaury Srivastava"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="font-mono font-bold text-[#4aff8a]">SS</span>
+                  )}
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#4aff8a]">
+                    Founder Dossier · ZEYLOQ
+                  </p>
+                  <h3 className="text-2xl font-black text-white">Shaury Srivastava</h3>
+                  <p className="text-xs text-white/75">B.Tech CSE · AKTU Lucknow</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setFounderOpen(false)}
+                aria-label="Close founder profile"
+                className="rounded-full border border-white/20 bg-white/5 p-2 text-white/75 hover:text-white hover:bg-white/15"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-b border-white/15 pb-3">
+              {(
+                [
+                  { id: 'story', label: 'Story' },
+                  { id: 'vision', label: 'Vision' },
+                  { id: 'mission', label: 'Why ZEYLOQ' },
+                  { id: 'connect', label: 'Connect' }
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setFounderTab(tab.id)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition ${
+                    founderTab === tab.id
+                      ? 'bg-[#4aff8a] text-[#04060a]'
+                      : 'border border-white/15 bg-white/5 text-white/80 hover:bg-white/15'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {founderTab === 'story' && (
+              <div className="space-y-3 text-sm sm:text-base text-white/90 leading-relaxed">
+                <p>
+                  As a <strong className="text-white">B.Tech CSE</strong> student at{' '}
+                  <strong className="text-white">Dr. A.P.J. Abdul Kalam Technical University, Lucknow</strong>, I saw the same pattern across every campus hostel and classroom: ambitious students bookmarking hundreds of roadmaps, saving endless playlists, and still freezing every morning at the exact same question —{' '}
+                  <span className="text-[#4aff8a] font-semibold">“Aaj mujhe kya karna hai?”</span>
+                </p>
+                <p>
+                  Instead of accepting chaos as normal, I started designing focused software systems that turn raw ambition into daily, measurable momentum. ZEYLOQ is built around one simple conviction: <strong className="text-white">clarity compounds faster than hustle.</strong>
+                </p>
+              </div>
+            )}
+
+            {founderTab === 'vision' && (
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-[#2cf3ff]/35 bg-[#2cf3ff]/10 p-4 flex items-start gap-3">
+                  <Compass className="h-5 w-5 text-[#2cf3ff] shrink-0 mt-0.5" />
+                  <p className="text-sm text-white/90 leading-relaxed">
+                    To build India&apos;s sharpest, distraction-free <strong className="text-white">Career Operating System</strong> — where every engineering student moves deliberately from learning fundamentals to shipping real proof-of-work and earning opportunities on merit.
+                  </p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3 text-xs text-white/85">
+                  <div className="rounded-xl border border-white/15 bg-black/40 p-3.5">
+                    <div className="font-mono text-[#4aff8a] font-bold mb-1">NO FAKE HYPE</div>
+                    Zero inflated readiness scores, zero empty promises — only honest progress backed by what you actually build and solve.
+                  </div>
+                  <div className="rounded-xl border border-white/15 bg-black/40 p-3.5">
+                    <div className="font-mono text-[#b16dff] font-bold mb-1">SYSTEM OVER NOISE</div>
+                    One integrated loop: Learn → Practice → Build → Prepare → Apply → Review → Repeat.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {founderTab === 'mission' && (
+              <div className="space-y-3">
+                <div className="rounded-2xl border border-[#4aff8a]/35 bg-[#4aff8a]/10 p-4 flex items-start gap-3">
+                  <Target className="h-5 w-5 text-[#4aff8a] shrink-0 mt-0.5" />
+                  <p className="text-sm text-white/90 leading-relaxed">
+                    Replace fragmented tabs with a single calm command center that respects a student&apos;s time — adapting cleanly whether you have 30 focused minutes before exams or 4 deep hours on a weekend.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/15 bg-black/40 p-4 flex items-start gap-3">
+                  <Sparkles className="h-5 w-5 text-[#ffd479] shrink-0 mt-0.5" />
+                  <p className="text-sm text-white/90 leading-relaxed">
+                    Fast, modular, mobile-friendly, and designed to stay lightweight — loading only what you need, right when you open it.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {founderTab === 'connect' && (
+              <div className="space-y-4">
+                <p className="text-sm text-white/85">
+                  Open to sharp feedback, student builder collaborations, and honest conversations about what makes ZEYLOQ genuinely indispensable.
+                </p>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <a
+                    href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl border border-[#2cf3ff]/40 bg-[#2cf3ff]/10 p-4 text-center space-y-1 hover:bg-[#2cf3ff]/20 transition"
+                  >
+                    <Linkedin className="h-5 w-5 text-[#2cf3ff] mx-auto" />
+                    <div className="text-sm font-bold text-white">LinkedIn</div>
+                    <div className="text-xs text-white/70">Connect &amp; Message</div>
+                  </a>
+                  <a
+                    href="https://github.com/shauryprime"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl border border-white/25 bg-white/10 p-4 text-center space-y-1 hover:bg-white/20 transition"
+                  >
+                    <Github className="h-5 w-5 text-white mx-auto" />
+                    <div className="text-sm font-bold text-white">GitHub</div>
+                    <div className="text-xs text-white/70">@shauryprime</div>
+                  </a>
+                  <a
+                    href="mailto:shaurysrivastava78@gmail.com"
+                    className="rounded-2xl border border-[#4aff8a]/40 bg-[#4aff8a]/10 p-4 text-center space-y-1 hover:bg-[#4aff8a]/20 transition"
+                  >
+                    <Mail className="h-5 w-5 text-[#4aff8a] mx-auto" />
+                    <div className="text-sm font-bold text-white">Email</div>
+                    <div className="text-xs text-white/70 break-all">shaurysrivastava78@gmail.com</div>
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="flex justify-end">
+        <button
+          onClick={resetDemo}
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs text-white/75 hover:text-white"
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> Reset Local Progress
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default IdentityHub;
