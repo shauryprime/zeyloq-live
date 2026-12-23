@@ -199,9 +199,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 onClick={openMission}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#e6f7f2] to-[#d6edf7] px-6 py-3 text-sm font-extrabold tracking-wide text-[#08202c] uppercase shadow-[0_10px_30px_rgba(125,211,252,0.22)] hover:brightness-105 hover:-translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#34d399] via-[#2dd4bf] to-[#38bdf8] px-6 py-3 text-sm font-black tracking-wide text-[#04141d] uppercase shadow-[0_10px_32px_rgba(45,212,191,0.38),inset_0_1px_0_rgba(255,255,255,0.55)] ring-1 ring-white/30 hover:brightness-110 hover:shadow-[0_14px_40px_rgba(56,189,248,0.45)] hover:-translate-y-0.5 transition"
               >
-                <Target className="h-4 w-4 text-[#0b8a42]" />
+                <Target className="h-4 w-4 text-[#04141d]" />
                 {plan.allDone ? 'View Today Summary' : "Start Today's Plan →"}
               </button>
               <button
