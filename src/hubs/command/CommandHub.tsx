@@ -42,9 +42,9 @@ const TIME_CHIPS: { value: 30 | 60 | 120 | 180 | 240; label: string }[] = [
 
 const PRIORITY_STYLES: Record<MissionPriority, string> = {
   P0: 'border-[#ff6b81]/50 bg-[#ff6b81]/15 text-[#ff8fa3]',
-  P1: 'border-[#4aff8a]/40 bg-[#4aff8a]/12 text-[#4aff8a]',
-  P2: 'border-[#2cf3ff]/40 bg-[#2cf3ff]/12 text-[#2cf3ff]',
-  P3: 'border-[#b16dff]/40 bg-[#b16dff]/12 text-[#d2a8ff]'
+  P1: 'border-[#4aff8a]/40 bg-[#4aff8a]/[0.12] text-[#4aff8a]',
+  P2: 'border-[#2cf3ff]/40 bg-[#2cf3ff]/[0.12] text-[#2cf3ff]',
+  P3: 'border-[#b16dff]/40 bg-[#b16dff]/[0.12] text-[#d2a8ff]'
 };
 
 const PRIORITY_ICON: Record<MissionPriority, string> = {
@@ -70,9 +70,11 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
   const rank = getRank(state.xp);
   const rankPct = Math.min(100, Math.round((state.xp / rank.next) * 100));
 
+  // Focused execution mode ("START TODAY'S PLAN")
   const [focusMode, setFocusMode] = useState(false);
   const [deskOpen, setDeskOpen] = useState(false);
 
+  // Pomodoro 25/5 Focus Timer
   const [pomoSec, setPomoSec] = useState(25 * 60);
   const [pomoMode, setPomoMode] = useState<'focus' | 'break'>('focus');
   const [pomoRunning, setPomoRunning] = useState(false);
@@ -108,9 +110,11 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
   return (
     <div className="space-y-8 pb-8">
+      {/* FULL-VIEWPORT CLEAN SPLIT HERO — lets 3D torus breathe in center */}
       <section className="min-h-[80vh] flex flex-col justify-between">
         <div className="grid gap-10 lg:grid-cols-12 items-center my-auto pt-4">
-          <div className="lg:col-span-6 space-y-5">
+          {/* Left: Bold Stacked Uppercase Headline — solid dark card on phone so spinning 3D ring never breaks readability */}
+          <div className="lg:col-span-6 space-y-5 rounded-3xl border border-white/15 bg-[#060b10]/[0.92] lg:bg-[#070a0f]/[0.80] backdrop-blur-2xl p-6 sm:p-8 shadow-[0_24px_80px_rgba(0,0,0,0.68)]">
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-mono text-[11px] tracking-[0.26em] text-[#4aff8a]/90 uppercase flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4aff8a]" />
@@ -138,6 +142,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 : `Welcome back${greetingName}. One clear daily mission, deployable projects, and zero overwhelm.`}
             </p>
 
+            {/* Primary CTA Buttons */}
             <div className="flex flex-wrap gap-3 pt-1">
               <button
                 onClick={() => setFocusMode((v) => !v)}
@@ -158,18 +163,19 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 pt-2">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-white/40 mr-1.5">
+            {/* Time Budget Selector */}
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-white/75 mr-1">
                 Today:
               </span>
               {TIME_CHIPS.map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => setDailyMinutes(opt.value)}
-                  className={`rounded-full border px-2.5 py-1 font-mono text-[10px] transition ${
+                  className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition ${
                     state.dailyMinutes === opt.value
-                      ? 'border-[#2cf3ff]/60 bg-[#2cf3ff]/15 text-[#2cf3ff]'
-                      : 'border-white/10 bg-black/30 text-white/55 hover:text-white hover:border-white/25'
+                      ? 'border-[#2cf3ff]/70 bg-[#2cf3ff]/20 text-[#2cf3ff]'
+                      : 'border-white/20 bg-white/5 text-white/80 hover:text-white hover:border-white/40'
                   }`}
                 >
                   {opt.label}
@@ -178,8 +184,10 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
+          {/* Right: Dynamic Floating TODAY'S MISSION Card */}
           <div className="lg:col-span-5 lg:col-start-8">
-            <div className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
+            <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 bg-[#060b10]/[0.90] lg:bg-[#070a0f]/[0.76] shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+              {/* Header row */}
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-white/55 uppercase tracking-wider">
                   TODAY’S MISSION · {formatMinutes(plan.totalMinutes)}
@@ -189,6 +197,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 </span>
               </div>
 
+              {/* Gentle Missed-Task Rollover Banner */}
               {plan.rolledOverCount > 0 && !focusMode && (
                 <div className="rounded-xl border border-[#ffd479]/30 bg-[#ffd479]/10 px-3 py-2 text-[11px] text-[#ffe29e] flex flex-wrap items-center justify-between gap-2">
                   <span>{plan.rolledOverCount} task(s) carried over gently.</span>
@@ -209,6 +218,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 </div>
               )}
 
+              {/* FOCUSED EXECUTION MODE */}
               {focusMode ? (
                 plan.allDone ? (
                   <div className="space-y-4 py-2">
@@ -298,6 +308,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   </div>
                 ) : null
               ) : (
+                /* STANDARD MISSION LIST */
                 <div className="space-y-2.5">
                   {plan.tasks.map((task) => {
                     const done = state.missionCompletedIds.includes(task.id);
@@ -354,6 +365,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 </div>
               )}
 
+              {/* Progress Bar + Exam Mode Footer */}
               <div className="space-y-2 pt-1">
                 <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
                   <div
@@ -381,22 +393,32 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-6 font-mono text-[10px] tracking-[0.2em] text-white/45 uppercase">
-          <span>01 // COMMAND · {state.goal}</span>
+        {/* Bottom Caption + Toggle for Secondary Command Desk */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#060b10]/[0.90] backdrop-blur-xl px-5 py-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)]">
+          <span className="font-mono text-xs sm:text-sm font-semibold tracking-[0.14em] text-white/85 uppercase">
+            01 // COMMAND · {state.goal}
+          </span>
           <button
             onClick={() => setDeskOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-white/70 hover:text-white hover:border-white/30 transition"
+            className="inline-flex items-center gap-2 rounded-full border border-[#4aff8a]/50 bg-[#4aff8a]/[0.14] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#4aff8a]/[0.24] hover:border-[#4aff8a] transition"
           >
-            <SlidersHorizontal className="h-3 w-3" />
+            <SlidersHorizontal className="h-4 w-4 text-[#4aff8a]" />
             {deskOpen ? 'Hide Focus Desk' : 'Focus Timer & Insights'}
-            {deskOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            {deskOpen ? <ChevronUp className="h-4 w-4 text-[#4aff8a]" /> : <ChevronDown className="h-4 w-4 text-[#4aff8a]" />}
           </button>
-          <span>SCROLL TO ENTER TUNNEL ↓</span>
+          <button
+            onClick={onOpenTunnel}
+            className="font-mono text-xs sm:text-sm font-semibold tracking-[0.12em] text-white/85 uppercase hover:text-[#4aff8a] transition"
+          >
+            Explore All 10 Hubs ↓
+          </button>
         </div>
       </section>
 
+      {/* COLLAPSIBLE SECONDARY DESK (keeps Hero clean & airy by default!) */}
       {deskOpen && (
         <section className="grid gap-4 lg:grid-cols-3 pt-2">
+          {/* Smart Insights */}
           <div className="glass-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#ffd479]">
               <Sparkles className="h-4 w-4" /> Smart Insights
@@ -426,6 +448,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
+          {/* Pomodoro Focus Timer */}
           <div className="glass-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#2cf3ff]">
               <span className="flex items-center gap-1.5">
@@ -457,6 +480,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
+          {/* Weekly Reality & Career Status */}
           <div className="glass-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#b16dff]">
               <BarChart3 className="h-4 w-4" /> My Career Status
