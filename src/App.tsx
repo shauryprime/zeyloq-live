@@ -1,4 +1,3 @@
-
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Menu,
@@ -43,6 +42,7 @@ const SCROLL_ORDER: { key: string; scene: SceneMode }[] = [
   { key: 'hub-identity', scene: 'identity' }
 ];
 
+// Clean 5-link executive header navigation (inspired by OnboardEdu clarity)
 const PRIMARY_NAV: { id: HubId; label: string }[] = [
   { id: 'command', label: 'Home' },
   { id: 'roadmaps', label: 'Roadmaps' },
@@ -278,6 +278,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen text-white selection:bg-[#0d9488]/30 selection:text-white">
+      {/* 3D Engine stays live behind the calm professional UI */}
       <SceneCanvas
         mode={canvasMode}
         nextMode={canvasNext}
@@ -286,6 +287,7 @@ export const App: React.FC = () => {
         reducedMotion={state.reducedMotion}
       />
 
+      {/* Soft calm slate scrim so 3D looks atmospheric instead of distracting from text */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[1] bg-[#07131e]/55"
@@ -293,70 +295,62 @@ export const App: React.FC = () => {
 
       <NeonCursor disabled={state.reducedMotion || state.quality3d === 'lite'} />
 
-      {/* Dark glass header - designed to sit naturally over the 3D scene */}
-      <header className="no-print sticky top-0 z-30 border-b border-white/[0.08] bg-[#07131e]/65 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-
-          {/* Left: Menu + Brand */}
-          <div className="flex shrink-0 items-center gap-2.5">
+      {/* Clean Single-Row Executive Light Header (OnboardEdu-style clarity) */}
+      <header className="no-print sticky top-0 z-30 border-b border-slate-300/80 bg-[#f1f7fb]/95 backdrop-blur-md shadow-[0_2px_16px_rgba(2,20,36,0.12)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
+          {/* Left: Menu Icon + Clean Navy Brand Wordmark */}
+          <div className="flex items-center gap-3.5">
             <button
               onClick={() => setMenuOpen(true)}
               aria-label="Open All 10 Hubs Menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035] text-slate-300 transition hover:border-teal-400/30 hover:bg-teal-400/[0.08] hover:text-teal-300"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#0f354b] hover:bg-[#0f354b]/10 transition"
             >
-              <Menu className="h-[19px] w-[19px]" />
+              <Menu className="h-5 w-5" />
             </button>
-
             <button
               onClick={() => jumpToHub('command')}
-              className="text-xl font-bold tracking-tight text-white transition hover:text-teal-300 sm:text-[22px]"
+              className="text-xl sm:text-2xl font-bold tracking-tight text-[#0f354b] hover:opacity-85 transition"
             >
-              Zeyloq<span className="text-teal-400">.</span>
+              Zeyloq
             </button>
           </div>
 
-          {/* Center: Primary Navigation */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden items-center gap-1 md:flex"
-          >
-            {PRIMARY_NAV.map((item) => {
-              const isAct = viewMode !== 'tunnel' && activeHub === item.id;
+          {/* Right: 5 Clean Nav Links (Desktop) + Subtle Utilities */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-1 mr-2">
+              {PRIMARY_NAV.map((item) => {
+                const isAct = viewMode !== 'tunnel' && activeHub === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => jumpToHub(item.id)}
+                    className={`rounded-lg px-3.5 py-2 text-[15px] font-semibold transition ${
+                      isAct
+                        ? 'bg-[#0f354b] text-white'
+                        : 'text-[#0f354b] hover:bg-[#0f354b]/10'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
 
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => jumpToHub(item.id)}
-                  className={`rounded-lg px-3.5 py-2 text-[13px] font-medium transition ${
-                    isAct
-                      ? 'border border-teal-400/20 bg-teal-400/[0.10] text-teal-300'
-                      : 'border border-transparent text-slate-400 hover:bg-white/[0.05] hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Right: Search + Settings */}
-          <div className="flex shrink-0 items-center gap-1.5">
             <button
               onClick={() => setPaletteOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-slate-400 transition hover:border-white/[0.08] hover:bg-white/[0.05] hover:text-teal-300"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#0f354b] hover:bg-[#0f354b]/10 transition"
               title="Search Hubs (Ctrl+K)"
               aria-label="Search"
             >
-              <Search className="h-[18px] w-[18px]" />
+              <Search className="h-5 w-5" />
             </button>
-
             <button
               onClick={() => setSettingsOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-slate-400 transition hover:border-white/[0.08] hover:bg-white/[0.05] hover:text-teal-300"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#0f354b] hover:bg-[#0f354b]/10 transition"
               title="Settings"
               aria-label="Open Settings"
             >
-              <Settings className="h-[18px] w-[18px]" />
+              <Settings className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -403,6 +397,7 @@ export const App: React.FC = () => {
               })}
             </div>
 
+            {/* Clean Display Controls inside Menu instead of crowding header */}
             <div className="border-t border-slate-200 p-4 space-y-2 bg-slate-100/80">
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -416,7 +411,6 @@ export const App: React.FC = () => {
                   <Layers className="h-3.5 w-3.5" />
                   {viewMode === 'scroll' ? 'Tab Mode' : 'Overview'}
                 </button>
-
                 <button
                   onClick={scrollToTunnel}
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-[#0f354b] hover:bg-slate-50"
@@ -424,7 +418,6 @@ export const App: React.FC = () => {
                   <Grid className="h-3.5 w-3.5" /> Grid View
                 </button>
               </div>
-
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => updateState('lang', state.lang === 'en' ? 'hi' : 'en')}
@@ -432,7 +425,6 @@ export const App: React.FC = () => {
                 >
                   <Globe className="h-3.5 w-3.5" /> Lang: {state.lang.toUpperCase()}
                 </button>
-
                 <button
                   onClick={() => updateState('quality3d', state.quality3d === 'full' ? 'lite' : 'full')}
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-600/30 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100"
@@ -445,7 +437,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Content — sits cleanly ABOVE z-[1] calm scrim & z-0 3D canvas */}
       <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 pt-7 pb-24 md:pb-12">
         {viewMode === 'tunnel' && (
           <div className="space-y-6 pb-16 min-h-[85vh]">
@@ -458,7 +450,6 @@ export const App: React.FC = () => {
                   10 Hubs. One Platform.
                 </h1>
               </div>
-
               <div className="flex flex-wrap gap-2">
                 {['All', 'Core', 'Build', 'Career', 'Community'].map((c) => (
                   <button
@@ -490,11 +481,9 @@ export const App: React.FC = () => {
                   <div className="flex items-center justify-between text-xs font-mono font-bold">
                     <span className="text-[#5eead4]">{h.num} · {h.category}</span>
                   </div>
-
                   <div className="text-xl font-bold text-white">
                     {state.lang === 'hi' ? h.titleHi : h.title}
                   </div>
-
                   <p className="text-sm text-slate-200 leading-relaxed">
                     {state.lang === 'hi' ? h.taglineHi : h.tagline}
                   </p>
@@ -529,16 +518,13 @@ export const App: React.FC = () => {
                     <div className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-[#5eead4]">
                       {h.num} · {h.category}
                     </div>
-
                     <h2 className="text-2xl font-bold text-white">
                       {state.lang === 'hi' ? h.titleHi : h.title}
                     </h2>
-
                     <p className="text-sm text-slate-200 leading-relaxed">
                       {state.lang === 'hi' ? h.taglineHi : h.tagline}
                     </p>
                   </div>
-
                   <button
                     onClick={() => {
                       setActiveHub(h.id);
@@ -557,7 +543,6 @@ export const App: React.FC = () => {
       </main>
 
       <OnboardingModal open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
-
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -566,7 +551,6 @@ export const App: React.FC = () => {
           setOnboardingOpen(true);
         }}
       />
-
       <MobileBottomNav
         activeHub={activeHub}
         viewMode={viewMode}
@@ -586,7 +570,6 @@ export const App: React.FC = () => {
           <div className="w-full max-w-lg rounded-2xl bg-white text-[#0f354b] p-4 space-y-3 shadow-2xl border border-slate-200">
             <div className="flex items-center gap-2 border-b border-slate-200 pb-2.5">
               <Search className="h-4 w-4 text-slate-500" />
-
               <input
                 autoFocus
                 value={paletteQ}
@@ -594,15 +577,10 @@ export const App: React.FC = () => {
                 placeholder={t.searchPlaceholder}
                 className="flex-1 bg-transparent text-sm text-[#0f354b] placeholder:text-slate-400 outline-none"
               />
-
-              <button
-                onClick={() => setPaletteOpen(false)}
-                className="text-slate-500 hover:text-[#0f354b]"
-              >
+              <button onClick={() => setPaletteOpen(false)} className="text-slate-500 hover:text-[#0f354b]">
                 <X className="h-4 w-4" />
               </button>
             </div>
-
             <div className="max-h-72 overflow-y-auto space-y-1">
               {filteredPalette.map((h) => (
                 <button
@@ -614,10 +592,7 @@ export const App: React.FC = () => {
                     <span className="font-mono text-xs mr-2 text-teal-700 font-bold">{h.num}</span>
                     {h.title}
                   </span>
-
-                  <span className="text-xs text-slate-500 truncate max-w-[50%]">
-                    {h.tagline}
-                  </span>
+                  <span className="text-xs text-slate-500 truncate max-w-[50%]">{h.tagline}</span>
                 </button>
               ))}
             </div>
