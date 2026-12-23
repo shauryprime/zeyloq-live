@@ -30,7 +30,7 @@ import {
   X
 } from 'lucide-react';
 import { useZeyloq } from '../core/store';
-import { FOUNDER_PHOTO } from '../core/founderPhoto';
+const FOUNDER_PHOTO = 'https://github.com/shauryprime.png?size=400';
 import { isCloudSyncActive, supabase } from '../core/supabase';
 import {
   checkIsFounderAdmin,
