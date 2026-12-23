@@ -5,7 +5,9 @@ import { UI_TEXT } from './core/i18n';
 import { useZeyloq } from './core/store';
 import { SceneCanvas } from './scene3d/SceneCanvas';
 import { OnboardingModal } from './components/OnboardingModal';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { SettingsModal } from './components/SettingsModal';
+
 const CommandHub = lazy(() => import('./hubs/command/CommandHub'));
 const AtlasHub = lazy(() => import('./hubs/atlas/AtlasHub'));
 const RoadmapsHub = lazy(() => import('./hubs/roadmaps/RoadmapsHub'));
@@ -86,88 +88,15 @@ const NeonCursor: React.FC<{ disabled: boolean }> = ({ disabled }) => {
   );
 };
 
-const LazyViewportHub: React.FC<{
-  hubId: HubId;
-  accent: string;
-  title: string;
-  loadingText: string;
-  onActive: (id: HubId) => void;
-  children: React.ReactNode;
-}> = ({ hubId, accent, title, loadingText, onActive, children }) => {
-  const ref = useRef<HTMLElement | null>(null);
-  const [shouldLoad, setShouldLoad] = useState(hubId === 'command');
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const loadObs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setShouldLoad(true);
-          loadObs.disconnect();
-        }
-      },
-      { rootMargin: '260px 0px' }
-    );
-    loadObs.observe(el);
-
-    const activeObs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          onActive(hubId);
-        }
-      },
-      { rootMargin: '-40% 0px -45% 0px' }
-    );
-    activeObs.observe(el);
-
-    return () => {
-      loadObs.disconnect();
-      activeObs.disconnect();
-    };
-  }, [hubId, onActive]);
-
-  return (
-    <section
-      id={`hub-${hubId}`}
-      ref={ref}
-      className="min-h-[95vh] scroll-mt-28 py-14 flex flex-col justify-center border-b border-white/[0.06] last:border-b-0"
-    >
-      {shouldLoad ? (
-        <Suspense
-          fallback={
-            <div
-              className="glass-panel rounded-2xl p-10 text-center text-sm font-mono animate-pulse"
-              style={{ color: accent }}
-            >
-              {loadingText}
-            </div>
-          }
-        >
-          {children}
-        </Suspense>
-      ) : (
-        <div className="glass-panel rounded-2xl p-12 text-center space-y-2">
-          <div className="font-mono text-xs tracking-widest uppercase" style={{ color: accent }}>
-            {title}
-          </div>
-          <p className="text-xs text-white/45">Scroll closer to load this module on demand</p>
-        </div>
-      )}
-    </section>
-  );
-};
-
 export const App: React.FC = () => {
   const { state, updateState } = useZeyloq();
- const [viewMode, setViewMode] = useState<'scroll' | 'single' | 'tunnel'>('single');
+  const [viewMode, setViewMode] = useState<'scroll' | 'single' | 'tunnel'>('single');
   const [activeHub, setActiveHub] = useState<HubId>('command');
   const [catFilter, setCatFilter] = useState<string>('All');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQ, setPaletteQ] = useState('');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [sceneBlend, setSceneBlend] = useState<{
     mode: SceneMode;
     nextMode?: SceneMode;
@@ -336,7 +265,8 @@ const [settingsOpen, setSettingsOpen] = useState(false);
       />
 
       <NeonCursor disabled={state.reducedMotion || state.quality3d === 'lite'} />
-<header className="no-print sticky top-0 z-30 border-b border-white/15 bg-[#04060a]/85 backdrop-blur-2xl shadow-[0_8px_40px_rgba(0,0,0,0.55)]">
+
+      <header className="no-print sticky top-0 z-30 border-b border-white/15 bg-[#04060a]/85 backdrop-blur-2xl shadow-[0_8px_40px_rgba(0,0,0,0.55)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
           {/* Bold Glowing Brand Mark */}
           <button
@@ -472,7 +402,7 @@ const [settingsOpen, setSettingsOpen] = useState(false);
         </nav>
       )}
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 pt-6 xl:pr-12">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 pt-6 pb-24 md:pb-8 xl:pr-12">
         {viewMode === 'tunnel' && (
           <div className="space-y-6 pb-16 min-h-[85vh]">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -507,10 +437,8 @@ const [settingsOpen, setSettingsOpen] = useState(false);
                   key={h.id}
                   onClick={() => {
                     setActiveHub(h.id);
-                    setViewMode('scroll');
-                    requestAnimationFrame(() => {
-                      document.getElementById(`hub-${h.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    });
+                    setViewMode('single');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   className="glass-panel rounded-2xl p-5 text-left transition hover:-translate-y-1 space-y-2"
                 >
@@ -546,15 +474,38 @@ const [settingsOpen, setSettingsOpen] = useState(false);
           <div>
             {HUBS.map((h) => (
               <React.Fragment key={h.id}>
-                <LazyViewportHub
-                  hubId={h.id}
-                  accent={h.accent}
-                  title={`${h.num} · ${h.title}`}
-                  loadingText={t.loadingHub}
-                  onActive={setActiveHub}
+                <section
+                  id={`hub-${h.id}`}
+                  className="scroll-mt-28 py-6 border-b border-white/[0.06] last:border-b-0"
                 >
-                  {renderHubById(h.id)}
-                </LazyViewportHub>
+                  <div className="glass-panel rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1.5 max-w-2xl">
+                      <div
+                        className="font-mono text-xs font-bold tracking-[0.24em] uppercase"
+                        style={{ color: h.accent }}
+                      >
+                        {h.num} · {h.category}
+                      </div>
+                      <h2 className="text-2xl sm:text-3xl font-black text-white">
+                        {state.lang === 'hi' ? h.titleHi : h.title}
+                      </h2>
+                      <p className="text-sm text-white/75 leading-relaxed">
+                        {state.lang === 'hi' ? h.taglineHi : h.tagline}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setActiveHub(h.id);
+                        setViewMode('single');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="rounded-xl px-5 py-2.5 text-sm font-bold text-[#04060a] transition hover:brightness-110"
+                      style={{ backgroundColor: h.accent }}
+                    >
+                      Open Hub →
+                    </button>
+                  </div>
+                </section>
 
                 {h.id === 'command' && (
                   <section
@@ -625,6 +576,19 @@ const [settingsOpen, setSettingsOpen] = useState(false);
         onEditProfile={() => {
           setSettingsOpen(false);
           setOnboardingOpen(true);
+        }}
+      />
+      <MobileBottomNav
+        activeHub={activeHub}
+        viewMode={viewMode}
+        onJump={(id) => {
+          setActiveHub(id);
+          setViewMode('single');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenAll={() => {
+          setViewMode('tunnel');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
 
