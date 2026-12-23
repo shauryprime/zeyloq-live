@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   GitBranch,
   CheckCircle2,
@@ -8,7 +8,9 @@ import {
   Clock,
   ExternalLink,
   Youtube,
-  BookOpen
+  BookOpen,
+  Search,
+  Filter
 } from 'lucide-react';
 import { useZeyloq } from '../../core/store';
 import { getNodeResource } from '../../core/learningLinks';
@@ -16,6 +18,7 @@ import { getNodeResource } from '../../core/learningLinks';
 interface Track {
   id: string;
   name: string;
+  role: string;
   phases: { title: string; nodes: string[] }[];
 }
 
@@ -23,6 +26,7 @@ const TRACKS: Track[] = [
   {
     id: 'fs',
     name: 'Full-Stack Web',
+    role: 'Frontend / Full-Stack Intern & SDE-1',
     phases: [
       { title: 'Phase 1 · Foundations', nodes: ['HTML5 Semantic', 'Modern CSS / Flex', 'JavaScript ES6+', 'Git & GitHub'] },
       { title: 'Phase 2 · Frontend', nodes: ['React Hooks', 'TypeScript Basics', 'Tailwind CSS', 'State Management'] },
@@ -33,6 +37,7 @@ const TRACKS: Track[] = [
   {
     id: 'ai',
     name: 'AI / GenAI',
+    role: 'AI Engineer / ML Intern / Prompt Dev',
     phases: [
       { title: 'Phase 1 · Python Core', nodes: ['Python Clean Code', 'NumPy & Pandas', 'Stats & Probability', 'SQL Basics'] },
       { title: 'Phase 2 · ML Core', nodes: ['Linear/Log Reg', 'Trees & XGBoost', 'Model Eval Metrics', 'Feature Eng.'] },
@@ -43,6 +48,7 @@ const TRACKS: Track[] = [
   {
     id: 'dsa',
     name: 'DSA Placement',
+    role: 'Product & Service Company OA / Interviews',
     phases: [
       { title: 'Phase 1 · Linear', nodes: ['Arrays & Hashing', 'Two Pointers', 'Sliding Window', 'Stack & Queue'] },
       { title: 'Phase 2 · Search/List', nodes: ['Binary Search', 'Linked Lists', 'Recursion', 'Backtracking'] },
@@ -53,6 +59,7 @@ const TRACKS: Track[] = [
   {
     id: 'cloud',
     name: 'Cloud & DevOps',
+    role: 'DevOps / Cloud / SRE Intern',
     phases: [
       { title: 'Phase 1 · Systems', nodes: ['Linux CLI', 'Networking TCP/HTTP', 'Bash Scripting', 'SSH & Firewalls'] },
       { title: 'Phase 2 · Containers', nodes: ['Dockerfiles', 'Docker Compose', 'Image Optimization', 'Registries'] },
@@ -63,6 +70,7 @@ const TRACKS: Track[] = [
   {
     id: 'sec',
     name: 'Cybersecurity',
+    role: 'SOC Analyst / AppSec / Security Intern',
     phases: [
       { title: 'Phase 1 · Basics', nodes: ['TCP/IP & DNS', 'Linux Internals', 'Python Scripting', 'HTTP Deep Dive'] },
       { title: 'Phase 2 · Web Sec', nodes: ['OWASP Top 10', 'Burp Suite', 'XSS & CSRF', 'SQL Injection'] },
@@ -73,6 +81,7 @@ const TRACKS: Track[] = [
   {
     id: 'data',
     name: 'Data Analytics',
+    role: 'Data / Business Analyst Intern',
     phases: [
       { title: 'Phase 1 · Core', nodes: ['Excel Formulas', 'Pivot Tables', 'SQL Joins', 'Window Functions'] },
       { title: 'Phase 2 · BI', nodes: ['Power BI Basics', 'DAX Measures', 'Dashboard UX', 'Storytelling'] },
@@ -82,27 +91,28 @@ const TRACKS: Track[] = [
   }
 ];
 
+type NodeFilter = 'all' | 'pending' | 'done' | 'youtube';
+
 export const RoadmapsHub: React.FC = () => {
   const { state, toggleNode, setRoadmapNote } = useZeyloq();
-  const resolveTrackFromGoal = (goal: string): string => {
-    const g = goal.toLowerCase();
-    if (g.includes('ai') || g.includes('ml') || g.includes('llm') || g.includes('genai')) return 'ai';
-    if (g.includes('cyber') || g.includes('appsec') || g.includes('pentest') || g.includes('sec')) return 'sec';
-    if (g.includes('cloud') || g.includes('devops') || g.includes('sre') || g.includes('architect')) return 'cloud';
-    if (g.includes('data') || g.includes('bi') || g.includes('dba') || g.includes('analytics')) return 'data';
-    if (g.includes('backend') || g.includes('dsa') || g.includes('embedded') || g.includes('qa') || g.includes('product')) return 'dsa';
-    return 'fs';
-  };
-  const [activeTrackId, setActiveTrackId] = useState<string>(() => resolveTrackFromGoal(state.goal));
-  useEffect(() => {
-    setActiveTrackId(resolveTrackFromGoal(state.goal));
-  }, [state.goal]);
+  const [activeTrackId, setActiveTrackId] = useState(TRACKS[0].id);
+  const [query, setQuery] = useState('');
+  const [nodeFilter, setNodeFilter] = useState<NodeFilter>('all');
 
   const track = TRACKS.find((t) => t.id === activeTrackId) ?? TRACKS[0];
-  const totalNodes = track.phases.length * 4;
+  const totalNodes = track.phases.reduce((acc, p) => acc + p.nodes.length, 0);
 
   const doneInTrack = track.phases.reduce((acc, p, pi) => {
     return acc + p.nodes.filter((_, ni) => state.completedNodes.includes(`${track.id}-${pi + 1}-${ni + 1}`)).length;
+  }, 0);
+
+  const totalDoneAllTracks = TRACKS.reduce((sum, tr) => {
+    return (
+      sum +
+      tr.phases.reduce((pSum, p, pi) => {
+        return pSum + p.nodes.filter((_, ni) => state.completedNodes.includes(`${tr.id}-${pi + 1}-${ni + 1}`)).length;
+      }, 0)
+    );
   }, 0);
 
   const trackPct = Math.round((doneInTrack / totalNodes) * 100);
@@ -128,58 +138,93 @@ export const RoadmapsHub: React.FC = () => {
     return null;
   }, [track, state.completedNodes]);
 
+  const ytCountInTrack = useMemo(() => {
+    let count = 0;
+    track.phases.forEach((p, pi) => {
+      p.nodes.forEach((node, ni) => {
+        const res = getNodeResource(`${track.id}-${pi + 1}-${ni + 1}`, node);
+        if (res.kind === 'youtube') count++;
+      });
+    });
+    return count;
+  }, [track]);
+
+  const filteredQuery = query.trim().toLowerCase();
+
   return (
     <div className="space-y-6 pb-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-[0.28em] text-[#2cf3ff] uppercase mb-2 flex items-center gap-2">
+          <p className="font-mono text-xs tracking-[0.28em] text-[#7dd3fc] uppercase mb-2 flex items-center gap-2">
             <GitBranch className="h-3.5 w-3.5" /> 03 · Roadmaps
           </p>
-          <h1 className="text-3xl md:text-5xl font-black">6 Tracks · 96 Linked Nodes</h1>
+          <h1 className="text-3xl md:text-5xl font-black tracking-tight">6 Tracks · 96 Linked Nodes</h1>
           <p className="text-sm text-white/75 mt-2">
-            Har topic par direct free <span className="text-[#ff6b81] font-semibold">YouTube 1-Shot</span> (short courses) ya <span className="text-[#2cf3ff] font-semibold">Official Guide</span> (deep topics) link attached hai.
+            Har topic par direct free <span className="text-[#ff9aa9] font-semibold">Hindi YT 1-Shot</span> ya{' '}
+            <span className="text-[#7dd3fc] font-semibold">Official Guide</span> attached hai.{' '}
+            <span className="text-white/55 font-mono text-xs">({totalDoneAllTracks}/96 overall done)</span>
           </p>
         </div>
-        <div className="glass-panel rounded-xl px-4 py-3 text-right min-w-[160px]">
-          <div className="font-mono text-xs text-white/65">Track ETA ({state.dailyHours}h/day)</div>
-          <div className="font-mono text-xl font-bold text-[#2cf3ff]">
+        <div className="rounded-2xl border border-[#7dd3fc]/20 bg-[#091622]/[0.82] backdrop-blur-xl px-5 py-3.5 text-right min-w-[180px]">
+          <div className="font-mono text-[11px] text-white/65">Track ETA ({state.dailyHours}h/day)</div>
+          <div className="font-mono text-2xl font-black text-[#6ee7b7]">
             {remaining === 0 ? 'Complete!' : `~${estWeeks} weeks`}
           </div>
-          <div className="text-xs text-white/70">{doneInTrack}/{totalNodes} done ({trackPct}%)</div>
-          <div className="mt-1.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full bg-[#2cf3ff] transition-all" style={{ width: `${trackPct}%` }} />
+          <div className="text-xs text-white/75">
+            {doneInTrack}/{totalNodes} done ({trackPct}%)
+          </div>
+          <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#4aff8a] to-[#7dd3fc] transition-all"
+              style={{ width: `${trackPct}%` }}
+            />
           </div>
         </div>
       </div>
 
+      {/* Track Switcher */}
       <div className="flex flex-wrap gap-2">
-        {TRACKS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setActiveTrackId(t.id)}
-            className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-              activeTrackId === t.id
-                ? 'border-[#2cf3ff] bg-[#2cf3ff]/20 text-white'
-                : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/10'
-            }`}
-          >
-            {t.name}
-          </button>
-        ))}
+        {TRACKS.map((t) => {
+          const tDone = t.phases.reduce((acc, p, pi) => {
+            return acc + p.nodes.filter((_, ni) => state.completedNodes.includes(`${t.id}-${pi + 1}-${ni + 1}`)).length;
+          }, 0);
+          const isAct = activeTrackId === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => {
+                setActiveTrackId(t.id);
+                setQuery('');
+              }}
+              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition flex items-center gap-2 ${
+                isAct
+                  ? 'border-[#6ee7b7]/60 bg-[#6ee7b7]/[0.18] text-white'
+                  : 'border-white/15 bg-[#091622]/[0.65] text-white/75 hover:bg-white/10'
+              }`}
+            >
+              <span>{t.name}</span>
+              <span className={`font-mono text-[10px] ${isAct ? 'text-[#a7f3d0]' : 'text-white/50'}`}>
+                {tDone}/16
+              </span>
+            </button>
+          );
+        })}
       </div>
 
+      {/* Next Best Action Card */}
       {nextNode ? (
-        <div className="glass-panel rounded-2xl p-5 border border-[#4aff8a]/35 flex flex-wrap items-center justify-between gap-4">
+        <div className="rounded-2xl border border-[#6ee7b7]/35 bg-gradient-to-r from-[#0b1f2e]/[0.88] via-[#0e2a2e]/[0.88] to-[#0b1f2e]/[0.88] backdrop-blur-xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="font-mono text-[11px] font-bold tracking-widest text-[#4aff8a] uppercase">
-              Continue Where You Left Off · Next Best Action
+            <p className="font-mono text-[11px] font-bold tracking-widest text-[#6ee7b7] uppercase">
+              Target: {track.role}
             </p>
-            <h2 className="text-xl font-bold text-white">{nextNode.label}</h2>
+            <h2 className="text-xl font-black text-white">{nextNode.label}</h2>
             <p className="text-xs text-white/75 flex flex-wrap items-center gap-3">
               <span>{nextNode.phaseTitle}</span>
-              <span className="inline-flex items-center gap-1 font-mono text-[#2cf3ff]">
+              <span className="inline-flex items-center gap-1 font-mono text-[#7dd3fc]">
                 <Clock className="h-3.5 w-3.5" /> Est. {nextNode.effort}
               </span>
+              <span className="font-mono text-white/55">{ytCountInTrack} Hindi YT links in track</span>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +235,7 @@ export const RoadmapsHub: React.FC = () => {
               className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-mono font-bold transition ${
                 nextNode.resource.kind === 'youtube'
                   ? 'border-[#ff6b81]/60 bg-[#ff6b81]/20 text-[#ffb3bf] hover:bg-[#ff6b81]/30'
-                  : 'border-[#2cf3ff]/60 bg-[#2cf3ff]/20 text-[#7df9ff] hover:bg-[#2cf3ff]/30'
+                  : 'border-[#7dd3fc]/60 bg-[#7dd3fc]/[0.18] text-[#bae6fd] hover:bg-[#7dd3fc]/30'
               }`}
             >
               {nextNode.resource.kind === 'youtube' ? (
@@ -202,96 +247,166 @@ export const RoadmapsHub: React.FC = () => {
             </a>
             <button
               onClick={() => toggleNode(nextNode.id)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#4aff8a]/60 bg-[#4aff8a]/20 px-5 py-2.5 text-xs font-mono font-bold text-[#4aff8a] hover:bg-[#4aff8a]/30 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#e6f7f2] to-[#d6edf7] px-5 py-2.5 text-xs font-bold text-[#08202c] hover:brightness-105 transition"
             >
               Mark Complete (+25 XP) <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       ) : (
-        <div className="glass-panel rounded-2xl p-5 border border-[#4aff8a]/50 text-center text-sm font-bold text-[#4aff8a]">
-          {track.name} track complete! Pick another track or build a project in Studio.
+        <div className="rounded-2xl border border-[#4aff8a]/45 bg-[#091622]/[0.85] backdrop-blur-xl p-5 text-center text-sm font-bold text-[#6ee7b7]">
+          {track.name} track complete! Pick another track or ship a project in Studio.
         </div>
       )}
 
+      {/* Search & Filter Row */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[210px]">
+          <Search className="h-4 w-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={`Search topics in ${track.name}...`}
+            className="w-full rounded-xl border border-white/15 bg-[#091622]/[0.78] backdrop-blur-xl pl-10 pr-3.5 py-2 text-sm text-white placeholder:text-white/45 outline-none focus:border-[#7dd3fc]/60"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Filter className="h-3.5 w-3.5 text-white/45 mr-0.5 hidden sm:block" />
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'pending', label: 'Remaining' },
+              { id: 'done', label: 'Done' },
+              { id: 'youtube', label: 'Hindi YT Only' }
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.id}
+              onClick={() => setNodeFilter(f.id)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                nodeFilter === f.id
+                  ? 'border-[#7dd3fc]/60 bg-[#7dd3fc]/[0.18] text-[#e0f2fe]'
+                  : 'border-white/15 bg-[#091622]/[0.65] text-white/70 hover:bg-white/10'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Phase Cards Grid */}
       <div className="grid gap-4 md:grid-cols-2">
         {track.phases.map((phase, pi) => {
           const pDone = phase.nodes.filter((_, ni) => state.completedNodes.includes(`${track.id}-${pi + 1}-${ni + 1}`)).length;
           const pPct = Math.round((pDone / phase.nodes.length) * 100);
+
+          const visibleNodes = phase.nodes
+            .map((node, ni) => ({
+              node,
+              ni,
+              nodeId: `${track.id}-${pi + 1}-${ni + 1}`,
+              done: state.completedNodes.includes(`${track.id}-${pi + 1}-${ni + 1}`),
+              res: getNodeResource(`${track.id}-${pi + 1}-${ni + 1}`, node)
+            }))
+            .filter(({ node, done, res }) => {
+              if (filteredQuery && !node.toLowerCase().includes(filteredQuery) && !res.label.toLowerCase().includes(filteredQuery)) {
+                return false;
+              }
+              if (nodeFilter === 'pending' && done) return false;
+              if (nodeFilter === 'done' && !done) return false;
+              if (nodeFilter === 'youtube' && res.kind !== 'youtube') return false;
+              return true;
+            });
+
           return (
-            <div key={phase.title} className="glass-panel rounded-2xl p-5 space-y-3">
+            <div
+              key={phase.title}
+              className="rounded-2xl border border-[#7dd3fc]/15 bg-[#091622]/[0.8] backdrop-blur-xl p-5 space-y-3"
+            >
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#2cf3ff]">{phase.title}</h2>
-                <span className="font-mono text-xs text-white/75">{pDone}/{phase.nodes.length}</span>
+                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#7dd3fc]">
+                  {phase.title}
+                </h2>
+                <span className="font-mono text-xs text-white/75">
+                  {pDone}/{phase.nodes.length}
+                </span>
               </div>
               <div className="h-1 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full bg-[#4aff8a] transition-all" style={{ width: `${pPct}%` }} />
+                <div
+                  className="h-full bg-gradient-to-r from-[#4aff8a] to-[#7dd3fc] transition-all"
+                  style={{ width: `${pPct}%` }}
+                />
               </div>
               <div className="space-y-2 pt-1">
-                {phase.nodes.map((node, ni) => {
-                  const nodeId = `${track.id}-${pi + 1}-${ni + 1}`;
-                  const done = state.completedNodes.includes(nodeId);
-                  const isNext = nextNode?.id === nodeId;
-                  const res = getNodeResource(nodeId, node);
-                  return (
-                    <div
-                      key={nodeId}
-                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${
-                        done
-                          ? 'border-[#4aff8a]/40 bg-[#4aff8a]/12 text-white'
-                          : isNext
-                            ? 'border-[#2cf3ff]/60 bg-[#2cf3ff]/12 text-white'
-                            : 'border-white/15 bg-white/[0.04] text-white/85 hover:bg-white/[0.09]'
-                      }`}
-                    >
-                      <button
-                        onClick={() => toggleNode(nodeId)}
-                        className="flex flex-1 items-center gap-2.5 text-left min-w-0"
-                      >
-                        {done ? (
-                          <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
-                        ) : (
-                          <Circle className={`h-4 w-4 shrink-0 ${isNext ? 'text-[#2cf3ff]' : 'text-white/45'}`} />
-                        )}
-                        <span className={`truncate ${done ? 'line-through opacity-80' : 'font-medium'}`}>
-                          {node}
-                        </span>
-                        {isNext && !done && (
-                          <span className="rounded-full bg-[#2cf3ff]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2cf3ff] shrink-0">
-                            NEXT
-                          </span>
-                        )}
-                      </button>
-
-                      <a
-                        href={res.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-mono font-bold shrink-0 transition ${
-                          res.kind === 'youtube'
-                            ? 'border-[#ff6b81]/50 bg-[#ff6b81]/15 text-[#ffadb9] hover:bg-[#ff6b81]/30'
-                            : 'border-[#2cf3ff]/45 bg-[#2cf3ff]/15 text-[#7df9ff] hover:bg-[#2cf3ff]/30'
+                {visibleNodes.length === 0 ? (
+                  <div className="py-4 text-center text-xs text-white/45 font-mono">
+                    No topics match current filter.
+                  </div>
+                ) : (
+                  visibleNodes.map(({ node, nodeId, done, res }) => {
+                    const isNext = nextNode?.id === nodeId;
+                    return (
+                      <div
+                        key={nodeId}
+                        className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${
+                          done
+                            ? 'border-[#4aff8a]/40 bg-[#4aff8a]/[0.12] text-white'
+                            : isNext
+                              ? 'border-[#7dd3fc]/60 bg-[#7dd3fc]/[0.12] text-white'
+                              : 'border-white/15 bg-white/[0.04] text-white/85 hover:bg-white/[0.08]'
                         }`}
-                        title={res.label}
                       >
-                        {res.kind === 'youtube' ? (
-                          <Youtube className="h-3 w-3" />
-                        ) : (
-                          <BookOpen className="h-3 w-3" />
-                        )}
-                        <span className="hidden sm:inline">{res.kind === 'youtube' ? 'YT' : 'Guide'}</span>
-                        <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    </div>
-                  );
-                })}
+                        <button
+                          onClick={() => toggleNode(nodeId)}
+                          className="flex flex-1 items-center gap-2.5 text-left min-w-0"
+                        >
+                          {done ? (
+                            <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
+                          ) : (
+                            <Circle className={`h-4 w-4 shrink-0 ${isNext ? 'text-[#7dd3fc]' : 'text-white/45'}`} />
+                          )}
+                          <span className={`truncate ${done ? 'line-through opacity-75' : 'font-medium'}`}>
+                            {node}
+                          </span>
+                          {isNext && !done && (
+                            <span className="rounded-full bg-[#7dd3fc]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#bae6fd] shrink-0">
+                              NEXT
+                            </span>
+                          )}
+                        </button>
+
+                        <a
+                          href={res.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-mono font-bold shrink-0 transition ${
+                            res.kind === 'youtube'
+                              ? 'border-[#ff6b81]/50 bg-[#ff6b81]/15 text-[#ffadb9] hover:bg-[#ff6b81]/30'
+                              : 'border-[#7dd3fc]/45 bg-[#7dd3fc]/15 text-[#bae6fd] hover:bg-[#7dd3fc]/30'
+                          }`}
+                          title={res.label}
+                        >
+                          {res.kind === 'youtube' ? (
+                            <Youtube className="h-3 w-3" />
+                          ) : (
+                            <BookOpen className="h-3 w-3" />
+                          )}
+                          <span className="hidden sm:inline">{res.kind === 'youtube' ? 'YT' : 'Guide'}</span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="glass-panel rounded-2xl p-5 space-y-2">
+      {/* Personal Notes */}
+      <div className="rounded-2xl border border-[#ffd479]/25 bg-[#091622]/[0.82] backdrop-blur-xl p-5 space-y-2">
         <label className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#ffd479]">
           <StickyNote className="h-4 w-4" /> Personal Notes — {track.name}
         </label>
@@ -300,7 +415,7 @@ export const RoadmapsHub: React.FC = () => {
           value={state.roadmapNotes[track.id] ?? ''}
           onChange={(e) => setRoadmapNote(track.id, e.target.value)}
           placeholder="Save links, revision traps, or weak topics for this track (auto-saved on device)..."
-          className="w-full rounded-xl border border-white/20 bg-black/50 p-3 text-sm text-white placeholder:text-white/45 outline-none focus:border-[#2cf3ff]"
+          className="w-full rounded-xl border border-white/15 bg-black/45 p-3 text-sm text-white placeholder:text-white/45 outline-none focus:border-[#7dd3fc]"
         />
       </div>
     </div>
