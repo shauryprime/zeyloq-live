@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Settings,
@@ -48,187 +49,208 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose, onE
     setTimeout(() => setExported(false), 1800);
   };
 
-  return (
+  return createPortal(
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
+      className="no-print fixed inset-0 z-[999] flex items-center justify-center bg-[#04101a]/82 backdrop-blur-md p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Zeyloq Settings"
     >
-      <div className="glass-panel w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-3xl border border-white/20 p-5 md:p-6 space-y-5 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4aff8a]/15 border border-[#4aff8a]/40 text-[#4aff8a]">
-              <Settings className="h-4 w-4" />
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-600/70 bg-[#0b1824] text-white shadow-2xl">
+        {/* Crisp Executive Light Top Bar */}
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-300 bg-[#f1f7fb] px-6 py-4 text-[#0f354b]">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0f354b] text-white">
+              <Settings className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold text-white tracking-tight">Central Settings</h2>
-              <p className="text-[11px] font-mono text-white/60">ZEYLOQ OS · PREFERENCES & DATA</p>
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
+                Settings
+              </h2>
+              <p className="text-xs font-semibold text-slate-600">
+                Preferences, Language, Display &amp; Data
+              </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-full border border-white/15 bg-white/5 p-2 text-white/75 hover:bg-white/15 hover:text-white transition"
+            className="rounded-xl border border-slate-300 bg-white p-2.5 text-[#0f354b] hover:bg-slate-100 transition"
             aria-label="Close Settings"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="rounded-2xl border border-white/15 bg-white/5 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white">{state.name || 'Student Builder'}</span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#4aff8a]/40 bg-[#4aff8a]/15 px-2 py-0.5 text-[10px] font-mono font-bold text-[#4aff8a]">
-                <ShieldCheck className="h-3 w-3" /> LOCAL MODE
-              </span>
+        <div className="p-6 sm:p-8 space-y-6">
+          {/* Student Profile Summary */}
+          <div className="rounded-2xl border border-slate-600/60 bg-[#102436] p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-lg font-bold text-white">
+                  {state.name || 'Student Builder'}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/20 border border-teal-400/50 px-2.5 py-0.5 text-xs font-bold text-[#5eead4]">
+                  <ShieldCheck className="h-3.5 w-3.5" /> LOCAL SYNC
+                </span>
+              </div>
+              <p className="text-sm text-slate-200">
+                {state.goal} · {state.year} · {state.level}
+              </p>
             </div>
-            <p className="text-xs text-white/65">
-              {state.goal} · {state.year} · {state.level}
-            </p>
-          </div>
-          <button
-            onClick={onEditProfile}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition"
-          >
-            <UserCog className="h-3.5 w-3.5" /> Edit Profile
-          </button>
-        </div>
-
-        <div className="space-y-2">
-          <label className="flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#2cf3ff]">
-            <Clock className="h-3.5 w-3.5" /> Daily Time Budget (Auto-tunes Today's Mission)
-          </label>
-          <div className="grid grid-cols-5 gap-2">
-            {TIME_OPTIONS.map((opt) => {
-              const active = state.dailyMinutes === opt.mins;
-              return (
-                <button
-                  key={opt.mins}
-                  onClick={() => setDailyMinutes(opt.mins)}
-                  className={`rounded-xl border py-2 text-xs font-mono font-bold transition ${
-                    active
-                      ? 'border-[#2cf3ff] bg-[#2cf3ff]/20 text-white shadow-[0_0_16px_rgba(44,243,255,0.2)]'
-                      : 'border-white/15 bg-black/40 text-white/70 hover:bg-white/10'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          <button
-            onClick={() => updateState('lang', state.lang === 'en' ? 'hi' : 'en')}
-            className="flex items-center justify-between rounded-2xl border border-white/15 bg-black/40 p-3.5 text-left hover:bg-white/10 transition"
-          >
-            <span className="flex items-center gap-2 text-xs font-semibold text-white">
-              <Globe className="h-4 w-4 text-[#ffd479]" /> Language
-            </span>
-            <span className="font-mono text-xs font-bold text-[#ffd479]">
-              {state.lang === 'en' ? 'ENGLISH' : 'HINDI'}
-            </span>
-          </button>
-
-          <button
-            onClick={() => updateState('quality3d', state.quality3d === 'full' ? 'lite' : 'full')}
-            className="flex items-center justify-between rounded-2xl border border-white/15 bg-black/40 p-3.5 text-left hover:bg-white/10 transition"
-          >
-            <span className="flex items-center gap-2 text-xs font-semibold text-white">
-              <Sparkles className="h-4 w-4 text-[#4aff8a]" /> 3D Engine
-            </span>
-            <span className="font-mono text-xs font-bold text-[#4aff8a]">
-              {state.quality3d.toUpperCase()}
-            </span>
-          </button>
-
-          <button
-            onClick={() => updateState('reducedMotion', !state.reducedMotion)}
-            className="flex items-center justify-between rounded-2xl border border-white/15 bg-black/40 p-3.5 text-left hover:bg-white/10 transition"
-          >
-            <span className="flex items-center gap-2 text-xs font-semibold text-white">
-              <Gauge className="h-4 w-4 text-[#b16dff]" /> Reduced Motion
-            </span>
-            <span
-              className={`font-mono text-xs font-bold ${
-                state.reducedMotion ? 'text-[#b16dff]' : 'text-white/50'
-              }`}
-            >
-              {state.reducedMotion ? 'ON' : 'OFF'}
-            </span>
-          </button>
-
-          <button
-            onClick={() => updateState('examMode', !state.examMode)}
-            className="flex items-center justify-between rounded-2xl border border-white/15 bg-black/40 p-3.5 text-left hover:bg-white/10 transition"
-          >
-            <span className="flex items-center gap-2 text-xs font-semibold text-white">
-              <BookOpen className="h-4 w-4 text-[#ff6b81]" /> Exam Mode
-            </span>
-            <span
-              className={`font-mono text-xs font-bold ${
-                state.examMode ? 'text-[#ff6b81]' : 'text-white/50'
-              }`}
-            >
-              {state.examMode ? 'ON' : 'OFF'}
-            </span>
-          </button>
-        </div>
-
-        <div className="rounded-2xl border border-white/15 bg-black/40 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-white/80">
-              Data & Privacy
-            </span>
-            <span className="text-[11px] font-mono text-white/50">
-              XP: {state.xp} · Streak: {state.streak}d
-            </span>
-          </div>
-          <p className="text-xs text-white/65 leading-relaxed">
-            Your progress is stored privately inside your browser right now. Export a JSON backup anytime before switching devices.
-          </p>
-          <div className="flex flex-wrap gap-2">
             <button
-              onClick={exportData}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#4aff8a] px-4 py-2 text-xs font-bold text-black hover:brightness-110 transition"
+              onClick={onEditProfile}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#f1f7fb] px-4 py-2.5 text-sm font-bold text-[#0f354b] hover:bg-white transition"
             >
-              {exported ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-              {exported ? 'Backup Downloaded!' : 'Export My Data (JSON)'}
+              <UserCog className="h-4 w-4" /> Edit Profile
+            </button>
+          </div>
+
+          {/* Language Switcher */}
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#5eead4]">
+              <Globe className="h-4 w-4" /> Language / भाषा
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => updateState('lang', 'en')}
+                className={`rounded-xl border py-3 text-sm font-bold transition ${
+                  state.lang === 'en'
+                    ? 'border-white bg-[#f1f7fb] text-[#0f354b]'
+                    : 'border-slate-600 bg-[#0d1e2d] text-slate-100 hover:bg-[#142d42]'
+                }`}
+              >
+                English
+              </button>
+              <button
+                onClick={() => updateState('lang', 'hi')}
+                className={`rounded-xl border py-3 text-sm font-bold transition ${
+                  state.lang === 'hi'
+                    ? 'border-white bg-[#f1f7fb] text-[#0f354b]'
+                    : 'border-slate-600 bg-[#0d1e2d] text-slate-100 hover:bg-[#142d42]'
+                }`}
+              >
+                हिन्दी (Hinglish)
+              </button>
+            </div>
+          </div>
+
+          {/* Daily Time Budget */}
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#5eead4]">
+              <Clock className="h-4 w-4" /> Daily Study Budget
+            </div>
+            <div className="grid grid-cols-5 gap-2.5">
+              {TIME_OPTIONS.map((opt) => {
+                const active = state.dailyMinutes === opt.mins;
+                return (
+                  <button
+                    key={opt.mins}
+                    onClick={() => setDailyMinutes(opt.mins)}
+                    className={`rounded-xl border py-3 text-sm font-mono font-bold transition ${
+                      active
+                        ? 'border-white bg-[#f1f7fb] text-[#0f354b]'
+                        : 'border-slate-600 bg-[#0d1e2d] text-slate-100 hover:bg-[#142d42]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Display & Focus Controls */}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <button
+              onClick={() => updateState('quality3d', state.quality3d === 'full' ? 'lite' : 'full')}
+              className="flex flex-col items-start gap-1.5 rounded-2xl border border-slate-600 bg-[#0d1e2d] p-4 text-left hover:bg-[#142d42] transition"
+            >
+              <span className="flex items-center gap-2 text-sm font-bold text-white">
+                <Sparkles className="h-4 w-4 text-[#5eead4]" /> 3D Engine
+              </span>
+              <span className="text-xs font-mono font-bold text-[#5eead4]">
+                {state.quality3d.toUpperCase()}
+              </span>
             </button>
 
-            {!confirmReset ? (
+            <button
+              onClick={() => updateState('reducedMotion', !state.reducedMotion)}
+              className="flex flex-col items-start gap-1.5 rounded-2xl border border-slate-600 bg-[#0d1e2d] p-4 text-left hover:bg-[#142d42] transition"
+            >
+              <span className="flex items-center gap-2 text-sm font-bold text-white">
+                <Gauge className="h-4 w-4 text-sky-300" /> Reduced Motion
+              </span>
+              <span className="text-xs font-mono font-bold text-sky-300">
+                {state.reducedMotion ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
+            <button
+              onClick={() => updateState('examMode', !state.examMode)}
+              className="flex flex-col items-start gap-1.5 rounded-2xl border border-slate-600 bg-[#0d1e2d] p-4 text-left hover:bg-[#142d42] transition"
+            >
+              <span className="flex items-center gap-2 text-sm font-bold text-white">
+                <BookOpen className="h-4 w-4 text-amber-300" /> Exam Mode
+              </span>
+              <span className="text-xs font-mono font-bold text-amber-300">
+                {state.examMode ? 'ON' : 'OFF'}
+              </span>
+            </button>
+          </div>
+
+          {/* Data Backup & Reset */}
+          <div className="rounded-2xl border border-slate-600/60 bg-[#102436] p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-bold text-white">Data &amp; Backup</span>
+              <span className="text-xs font-mono text-slate-300">
+                XP: {state.xp} · Streak: {state.streak}d
+              </span>
+            </div>
+            <p className="text-sm text-slate-200 leading-relaxed">
+              Your local progress stays privately in this browser. Download a JSON backup anytime.
+            </p>
+            <div className="flex flex-wrap gap-2.5 pt-1">
               <button
-                onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#ff6b81]/45 bg-[#ff6b81]/10 px-4 py-2 text-xs font-semibold text-[#ff9aa9] hover:bg-[#ff6b81]/20 transition"
+                onClick={exportData}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#f1f7fb] px-4 py-2.5 text-sm font-bold text-[#0f354b] hover:bg-white transition"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Reset Local Data
+                {exported ? <CheckCircle2 className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+                {exported ? 'Backup Downloaded!' : 'Export JSON Backup'}
               </button>
-            ) : (
-              <div className="inline-flex items-center gap-1.5">
+
+              {!confirmReset ? (
                 <button
-                  onClick={() => {
-                    resetDemo();
-                    setConfirmReset(false);
-                    onClose();
-                  }}
-                  className="rounded-full bg-[#ff6b81] px-3.5 py-2 text-xs font-bold text-black hover:brightness-110"
+                  onClick={() => setConfirmReset(true)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-400/50 bg-rose-500/15 px-4 py-2.5 text-sm font-semibold text-rose-200 hover:bg-rose-500/25 transition"
                 >
-                  Confirm Reset
+                  <RotateCcw className="h-4 w-4" /> Reset Local Data
                 </button>
-                <button
-                  onClick={() => setConfirmReset(false)}
-                  className="rounded-full border border-white/20 px-3 py-2 text-xs text-white/75 hover:bg-white/10"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
+              ) : (
+                <div className="inline-flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      resetDemo();
+                      setConfirmReset(false);
+                      onClose();
+                    }}
+                    className="rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-600"
+                  >
+                    Confirm Reset
+                  </button>
+                  <button
+                    onClick={() => setConfirmReset(false)}
+                    className="rounded-xl border border-slate-500 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
