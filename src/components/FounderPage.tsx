@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -11,18 +11,31 @@ import {
   LayoutDashboard,
   Linkedin,
   Lock,
+  LogOut,
   Mail,
   MessageSquare,
   Plus,
+  RefreshCw,
   Rocket,
   ShieldCheck,
   Sparkles,
   Star,
   Target,
   Trash2,
-  X
+  X,
 } from 'lucide-react';
 import { useZeyloq } from '../core/store';
+import {
+  isSupabaseConfigured,
+  safeHttpUrl,
+  supabase,
+  type FeaturedPicks,
+  type FounderFeedback,
+  type FounderJob,
+} from '../core/supabase';
+
+export type PublicTab = 'story' | 'vision' | 'projects' | 'connect';
+type ConsoleTab = 'overview' | 'jobs' | 'banner' | 'picks' | 'inbox';
 
 export interface FounderPageProps {
   open: boolean;
@@ -31,773 +44,1079 @@ export interface FounderPageProps {
   initialPublicTab?: PublicTab;
 }
 
-type PublicTab = 'story' | 'vision' | 'projects' | 'connect';
-type ConsoleTab = 'overview' | 'jobs' | 'content' | 'banner' | 'picks';
+const EMPTY_PICKS: FeaturedPicks = { dsa: '', roadmap: '', studio: '' };
 
-interface LocalJobDraft {
-  id: string;
-  role: string;
-  company: string;
-  tag: string;
-  url: string;
-}
-
-const PORTRAIT_URL = 'https://github.com/shauryprime.png?size=400';
-const CONSOLE_BANNER_KEY = 'zeyloq_founder_banner_draft';
-const CONSOLE_JOBS_KEY = 'zeyloq_founder_jobs_draft';
-const CONSOLE_PICKS_KEY = 'zeyloq_founder_picks_draft';
+const PROJECTS = [
+  {
+    name: 'Zeyloq OS',
+    badge: 'Live Flagship',
+    summary: 'Interactive 3D career operating system with 10 focused hubs, Hindi/Hinglish learning paths, and daily mission execution.',
+    url: 'https://zeyloq-live.vercel.app',
+  },
+  {
+    name: 'HorizonStack',
+    badge: 'Platform',
+    summary: 'Separate builder platform focused on streamlined student workflows and modular web architecture.',
+    url: 'https://github.com/shauryprime',
+  },
+];
 
 export const FounderPage: React.FC<FounderPageProps> = ({
   open,
   onClose,
   initialView = 'public',
-  initialPublicTab = 'story'
+  initialPublicTab = 'story',
 }) => {
   const { state } = useZeyloq();
+  const isHi = state.lang === 'hi';
+
   const [mode, setMode] = useState<'public' | 'console'>(initialView);
   const [publicTab, setPublicTab] = useState<PublicTab>(initialPublicTab);
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('overview');
   const [imgErr, setImgErr] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      setMode(initialView);
-      setPublicTab(initialPublicTab);
-    }
-  }, [open, initialView, initialPublicTab]);
+  // Live published data (visible to everyone)
+  const [jobs, setJobs] = useState<FounderJob[]>([]);
+  const [bannerText, setBannerText] = useState('');
+  const [picks, setPicks] = useState<FeaturedPicks>(EMPTY_PICKS);
+  const [loadingPublic, setLoadingPublic] = useState(false);
 
-  // Connect / feedback composer (opens pre-filled mailto — zero fake backend)
-  const [fbTopic, setFbTopic] = useState('Feature Idea');
-  const [fbText, setFbText] = useState('');
+  // Auth & admin verification
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authChecking, setAuthChecking] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
 
-  // Founder Console: local preview drafts (wired to Supabase Auth + RLS in next phase)
-  const [bannerText, setBannerText] = useState<string>(() => {
-    try {
-      return localStorage.getItem(CONSOLE_BANNER_KEY) || '';
-    } catch {
-      return '';
-    }
-  });
-  const [bannerSaved, setBannerSaved] = useState(false);
-
-  const [jobDrafts, setJobDrafts] = useState<LocalJobDraft[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(CONSOLE_JOBS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
+  // Admin Console drafts & inbox
+  const [draftBanner, setDraftBanner] = useState('');
+  const [draftPicks, setDraftPicks] = useState<FeaturedPicks>(EMPTY_PICKS);
   const [newRole, setNewRole] = useState('');
   const [newCompany, setNewCompany] = useState('');
   const [newTag, setNewTag] = useState('Internship');
   const [newUrl, setNewUrl] = useState('');
+  const [feedbackList, setFeedbackList] = useState<FounderFeedback[]>([]);
+  const [actionMsg, setActionMsg] = useState('');
+  const [actionErr, setActionErr] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const [picks, setPicks] = useState<{ dsa: string; roadmap: string; studio: string }>(() => {
-    try {
-      const saved = localStorage.getItem(CONSOLE_PICKS_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // ignore
+  // Public student feedback form
+  const [fbTopic, setFbTopic] = useState('Feature Idea');
+  const [fbText, setFbText] = useState('');
+  const [fbStatus, setFbStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [fbError, setFbError] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialView);
+      setPublicTab(initialPublicTab);
+      setActionMsg('');
+      setActionErr('');
     }
-    return {
-      dsa: 'Sliding Window — Max Sum Subarray of Size K',
-      roadmap: 'Web Development · Phase 1 (Hindi YT)',
-      studio: 'Portfolio + Case Study Builder'
+  }, [open, initialView, initialPublicTab]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
     };
-  });
-  const [picksSaved, setPicksSaved] = useState(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  const loadPublicData = useCallback(async () => {
+    if (!supabase) return;
+    setLoadingPublic(true);
+    try {
+      const [jobsRes, settingsRes] = await Promise.all([
+        supabase
+          .from('founder_jobs')
+          .select('id, role, company, tag, url, is_active, created_at')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('founder_settings')
+          .select('key, value')
+          .in('key', ['broadcast_banner', 'featured_picks']),
+      ]);
+
+      if (!jobsRes.error && jobsRes.data) {
+        setJobs(jobsRes.data as FounderJob[]);
+      }
+
+      if (!settingsRes.error && settingsRes.data) {
+        for (const row of settingsRes.data) {
+          if (row.key === 'broadcast_banner') {
+            const val = row.value as { text?: string } | null;
+            const txt = typeof val?.text === 'string' ? val.text : '';
+            setBannerText(txt);
+            setDraftBanner(txt);
+          } else if (row.key === 'featured_picks') {
+            const val = row.value as Partial<FeaturedPicks> | null;
+            const nextPicks: FeaturedPicks = {
+              dsa: typeof val?.dsa === 'string' ? val.dsa : '',
+              roadmap: typeof val?.roadmap === 'string' ? val.roadmap : '',
+              studio: typeof val?.studio === 'string' ? val.studio : '',
+            };
+            setPicks(nextPicks);
+            setDraftPicks(nextPicks);
+          }
+        }
+      }
+    } finally {
+      setLoadingPublic(false);
+    }
+  }, []);
+
+  const loadFeedback = useCallback(async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from('founder_feedback')
+      .select('id, topic, message, created_at')
+      .order('created_at', { ascending: false });
+    if (!error && data) {
+      setFeedbackList(data as FounderFeedback[]);
+    }
+  }, []);
+
+  const verifyAdminSession = useCallback(async () => {
+    if (!supabase) return;
+    setAuthChecking(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) {
+        setAdminEmail(null);
+        setIsAdmin(false);
+        return;
+      }
+
+      const { data: adminRow, error } = await supabase
+        .from('founder_admins')
+        .select('email')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error || !adminRow) {
+        setAdminEmail(null);
+        setIsAdmin(false);
+        return;
+      }
+
+      setAdminEmail(user.email ?? adminRow.email);
+      setIsAdmin(true);
+      await loadFeedback();
+    } finally {
+      setAuthChecking(false);
+    }
+  }, [loadFeedback]);
+
+  useEffect(() => {
+    if (!open || !supabase) return;
+    void loadPublicData();
+    void verifyAdminSession();
+
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      void verifyAdminSession();
+    });
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [open, loadPublicData, verifyAdminSession]);
 
   if (!open) return null;
 
-  const saveBanner = () => {
-    try {
-      localStorage.setItem(CONSOLE_BANNER_KEY, bannerText.trim());
-    } catch {
-      // ignore
-    }
-    setBannerSaved(true);
-    setTimeout(() => setBannerSaved(false), 1800);
+  const flashSuccess = (msg: string) => {
+    setActionErr('');
+    setActionMsg(msg);
+    window.setTimeout(() => setActionMsg(''), 3200);
   };
 
-  const addJobDraft = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newRole.trim() || !newCompany.trim()) return;
-    const next: LocalJobDraft[] = [
-      {
-        id: `draft-${Date.now()}`,
-        role: newRole.trim(),
-        company: newCompany.trim(),
-        tag: newTag,
-        url: newUrl.trim()
-      },
-      ...jobDrafts
-    ];
-    setJobDrafts(next);
-    try {
-      localStorage.setItem(CONSOLE_JOBS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
+    if (!supabase) {
+      setAuthError('Supabase keys not configured in environment variables.');
+      return;
     }
-    setNewRole('');
-    setNewCompany('');
-    setNewUrl('');
-  };
-
-  const removeJobDraft = (id: string) => {
-    const next = jobDrafts.filter((j) => j.id !== id);
-    setJobDrafts(next);
+    setAuthError('');
+    setAuthBusy(true);
     try {
-      localStorage.setItem(CONSOLE_JOBS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: loginEmail.trim(),
+        password: loginPass,
+      });
+      if (error || !data.user) {
+        setAuthError(error?.message ?? 'Invalid email or password.');
+        return;
+      }
+
+      const { data: adminRow, error: adminErr } = await supabase
+        .from('founder_admins')
+        .select('email')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+
+      if (adminErr || !adminRow) {
+        await supabase.auth.signOut();
+        setAuthError('Access denied: This account is not registered as a Founder Admin.');
+        return;
+      }
+
+      setLoginPass('');
+      setAdminEmail(data.user.email ?? adminRow.email);
+      setIsAdmin(true);
+      await Promise.all([loadPublicData(), loadFeedback()]);
+    } finally {
+      setAuthBusy(false);
     }
   };
 
-  const savePicks = () => {
-    try {
-      localStorage.setItem(CONSOLE_PICKS_KEY, JSON.stringify(picks));
-    } catch {
-      // ignore
+  const handleLogout = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setAdminEmail(null);
+    setIsAdmin(false);
+    setFeedbackList([]);
+  };
+
+  const handleAddJob = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !isAdmin) return;
+    const role = newRole.trim();
+    const company = newCompany.trim();
+    const tag = newTag.trim() || 'Internship';
+    const rawUrl = newUrl.trim();
+    const cleanUrl = safeHttpUrl(rawUrl);
+
+    if (role.length < 2 || company.length < 2) {
+      setActionErr('Role aur Company kam se kam 2 characters ke hone chahiye.');
+      return;
     }
-    setPicksSaved(true);
-    setTimeout(() => setPicksSaved(false), 1800);
+    if (rawUrl && !cleanUrl) {
+      setActionErr('Valid https:// ya http:// link daalo.');
+      return;
+    }
+
+    setSaving(true);
+    setActionErr('');
+    try {
+      const { error } = await supabase.from('founder_jobs').insert({
+        role,
+        company,
+        tag,
+        url: cleanUrl,
+        is_active: true,
+      });
+      if (error) {
+        setActionErr(error.message);
+        return;
+      }
+      setNewRole('');
+      setNewCompany('');
+      setNewUrl('');
+      await loadPublicData();
+      flashSuccess('Job live push ho gayi!');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const sendFeedbackMail = () => {
-    const subject = encodeURIComponent(`[ZEYLOQ · ${fbTopic}] Feedback`);
-    const body = encodeURIComponent(fbText.trim() || 'Hi Shaury, sharing feedback on ZEYLOQ:');
-    window.open(`mailto:shaurysrivastava78@gmail.com?subject=${subject}&body=${body}`, '_blank');
+  const handleDeleteJob = async (id: string) => {
+    if (!supabase || !isAdmin) return;
+    setSaving(true);
+    setActionErr('');
+    try {
+      const { error } = await supabase.from('founder_jobs').delete().eq('id', id);
+      if (error) {
+        setActionErr(error.message);
+        return;
+      }
+      setJobs((prev) => prev.filter((j) => j.id !== id));
+      flashSuccess('Job delete ho gayi.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const portraitBackdropStyle = {
-    background:
-      'radial-gradient(circle at 30% 25%, rgba(74,255,138,0.34), rgba(44,243,255,0.18) 46%, rgba(11,26,24,0.96) 100%)'
+  const handleSaveBanner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !isAdmin) return;
+    setSaving(true);
+    setActionErr('');
+    try {
+      const text = draftBanner.trim();
+      const { error } = await supabase.from('founder_settings').upsert(
+        {
+          key: 'broadcast_banner',
+          value: { text },
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'key' }
+      );
+      if (error) {
+        setActionErr(error.message);
+        return;
+      }
+      setBannerText(text);
+      flashSuccess(text ? 'Broadcast banner live ho gaya!' : 'Banner clear kar diya gaya.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const publicTabs: { id: PublicTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'story', label: 'Story & Journey', icon: <BookOpen className="h-3.5 w-3.5" /> },
-    { id: 'vision', label: 'Vision & Why Zeyloq', icon: <Compass className="h-3.5 w-3.5" /> },
-    { id: 'projects', label: 'Projects & Links', icon: <Rocket className="h-3.5 w-3.5" /> },
-    { id: 'connect', label: 'Connect / Feedback', icon: <MessageSquare className="h-3.5 w-3.5" /> }
-  ];
+  const handleSavePicks = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !isAdmin) return;
+    setSaving(true);
+    setActionErr('');
+    try {
+      const nextPicks: FeaturedPicks = {
+        dsa: draftPicks.dsa.trim(),
+        roadmap: draftPicks.roadmap.trim(),
+        studio: draftPicks.studio.trim(),
+      };
+      const { error } = await supabase.from('founder_settings').upsert(
+        {
+          key: 'featured_picks',
+          value: nextPicks,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'key' }
+      );
+      if (error) {
+        setActionErr(error.message);
+        return;
+      }
+      setPicks(nextPicks);
+      flashSuccess('Featured picks live update ho gaye!');
+    } finally {
+      setSaving(false);
+    }
+  };
 
-  const consoleTabs: { id: ConsoleTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-3.5 w-3.5" /> },
-    { id: 'jobs', label: 'Jobs / Radar', icon: <Briefcase className="h-3.5 w-3.5" /> },
-    { id: 'content', label: 'Content Manager', icon: <Layers className="h-3.5 w-3.5" /> },
-    { id: 'banner', label: 'Broadcast Banner', icon: <Bell className="h-3.5 w-3.5" /> },
-    { id: 'picks', label: 'Featured Picks', icon: <Star className="h-3.5 w-3.5" /> }
-  ];
+  const handleDeleteFeedback = async (id: string) => {
+    if (!supabase || !isAdmin) return;
+    const { error } = await supabase.from('founder_feedback').delete().eq('id', id);
+    if (error) {
+      setActionErr(error.message);
+      return;
+    }
+    setFeedbackList((prev) => prev.filter((item) => item.id !== id));
+    flashSuccess('Feedback removed.');
+  };
+
+  const handleSubmitFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) {
+      setFbStatus('error');
+      setFbError('Feedback service is currently offline.');
+      return;
+    }
+    const msg = fbText.trim();
+    if (msg.length < 3) {
+      setFbStatus('error');
+      setFbError('Kam se kam 3 characters likho.');
+      return;
+    }
+    setFbStatus('sending');
+    setFbError('');
+    const { error } = await supabase.from('founder_feedback').insert({
+      topic: fbTopic,
+      message: msg,
+    });
+    if (error) {
+      setFbStatus('error');
+      setFbError(error.message);
+      return;
+    }
+    setFbText('');
+    setFbStatus('sent');
+    if (isAdmin) {
+      void loadFeedback();
+    }
+  };
+
+  const hasPicks = Boolean(picks.dsa || picks.roadmap || picks.studio);
 
   return (
-    <div className="no-print fixed inset-0 z-50 overflow-y-auto bg-[#040908]/96 backdrop-blur-xl text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-72 opacity-60"
-        style={{
-          background:
-            'radial-gradient(ellipse 65% 100% at 50% 0%, rgba(74,255,138,0.18), rgba(44,243,255,0.08) 45%, transparent 80%)'
-        }}
-      />
-
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-20 border-b border-white/15 bg-[#050c0a]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <button
-            onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white/20 transition"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to ZEYLOQ
-          </button>
-
-          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 p-1">
+    <div className="no-print fixed inset-0 z-50 overflow-y-auto bg-[#05080d]/95 backdrop-blur-xl text-white">
+      {/* Top Sticky Bar */}
+      <div className="sticky top-0 z-20 border-b border-white/15 bg-[#05090e]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3">
             <button
-              onClick={() => setMode('public')}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition ${
-                mode === 'public'
-                  ? 'bg-[#4aff8a] text-[#04060a]'
-                  : 'text-white/80 hover:text-white'
-              }`}
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-white/[0.14] transition"
             >
-              Showcase
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {isHi ? 'Wapas' : 'Back'}
             </button>
-            <button
-              onClick={() => setMode('console')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition ${
-                mode === 'console'
-                  ? 'bg-[#2cf3ff] text-[#04060a]'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              <ShieldCheck className="h-3.5 w-3.5" /> Console
-            </button>
+            <div className="hidden sm:flex items-center gap-2 text-sm font-bold">
+              <Sparkles className="h-4 w-4 text-[#4aff8a]" />
+              <span>Founder Desk</span>
+              {isAdmin && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#4aff8a]/40 bg-[#4aff8a]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#4aff8a]">
+                  <ShieldCheck className="h-3 w-3" /> Admin
+                </span>
+              )}
+            </div>
           </div>
 
-          <button
-            onClick={onClose}
-            aria-label="Close Founder Page"
-            className="rounded-full border border-white/20 bg-white/5 p-2 text-white/75 hover:bg-white/15 hover:text-white transition"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <div className="flex rounded-lg border border-white/15 bg-white/[0.05] p-0.5">
+              <button
+                onClick={() => setMode('public')}
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  mode === 'public'
+                    ? 'bg-white text-[#071018]'
+                    : 'text-slate-200 hover:text-white'
+                }`}
+              >
+                {isHi ? 'Profile' : 'Founder Page'}
+              </button>
+              <button
+                onClick={() => setMode('console')}
+                className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                  mode === 'console'
+                    ? 'bg-[#4aff8a] text-[#041008]'
+                    : 'text-slate-200 hover:text-white'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Console
+              </button>
+            </div>
+            <button
+              onClick={onClose}
+              aria-label="Close Founder Page"
+              className="rounded-lg border border-white/15 bg-white/[0.06] p-2 text-slate-200 hover:bg-white/[0.14] transition"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-      </header>
+      </div>
 
-      <main className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 space-y-8 pb-20">
-        {mode === 'public' ? (
-          <>
-            {/* Hero Identity Strip */}
-            <section className="glass-panel rounded-3xl border border-[#4aff8a]/35 p-6 sm:p-10 grid md:grid-cols-12 gap-8 items-center">
-              <div className="md:col-span-4 flex justify-center">
-                <div className="p-3 rounded-full border-2 border-dashed border-[#4aff8a]/75 shadow-[0_0_52px_-8px_rgba(74,255,138,0.55)]">
-                  <div
-                    className="w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden border-2 border-white/25 flex items-center justify-center relative"
-                    style={portraitBackdropStyle}
-                  >
-                    {!imgErr ? (
-                      <img
-                        src={PORTRAIT_URL}
-                        alt="Shaury Srivastava — Founder & CEO of ZEYLOQ"
-                        loading="eager"
-                        onError={() => setImgErr(true)}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center select-none">
-                        <span className="font-mono text-5xl font-black tracking-tight bg-gradient-to-br from-[#4aff8a] via-[#2cf3ff] to-white bg-clip-text text-transparent">
-                          SS
-                        </span>
-                        <span className="font-mono text-[10px] tracking-[0.26em] uppercase text-white/75 mt-1">
-                          Founder
-                        </span>
-                      </div>
-                    )}
-                  </div>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+        {/* Live Broadcast Banner */}
+        {bannerText && mode === 'public' && (
+          <div className="flex items-start gap-3 rounded-2xl border border-[#4aff8a]/35 bg-[#4aff8a]/10 px-4 py-3 text-sm text-[#e7fff0]">
+            <Bell className="h-4 w-4 shrink-0 mt-0.5 text-[#4aff8a]" />
+            <p className="leading-relaxed">{bannerText}</p>
+          </div>
+        )}
+
+        {/* PUBLIC FOUNDER VIEW */}
+        {mode === 'public' && (
+          <div className="space-y-6">
+            {/* Hero Profile Card */}
+            <div className="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+              <div
+                className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-full p-[3px]"
+                style={{
+                  background: 'radial-gradient(circle at 30% 30%, #4aff8a, #22d3ee 60%, #0f172a)',
+                }}
+              >
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#0f292a] via-[#0b1926] to-[#090d14]">
+                  {!imgErr ? (
+                    <img
+                      src="https://github.com/shauryprime.png?size=400"
+                      alt="Shaury Srivastava"
+                      onError={() => setImgErr(true)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-2xl font-black tracking-tight text-[#4aff8a]">SS</span>
+                  )}
                 </div>
               </div>
 
-              <div className="md:col-span-8 text-center md:text-left space-y-3">
-                <span className="inline-block px-3.5 py-1 rounded-full bg-[#4aff8a]/15 border border-[#4aff8a]/40 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#4aff8a]">
-                  Founder &amp; CEO · Architect of ZEYLOQ
-                </span>
-                <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
+              <div className="flex-1 space-y-2">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4aff8a]/35 bg-[#4aff8a]/10 px-3 py-1 text-xs font-mono text-[#4aff8a]">
+                  <Sparkles className="h-3 w-3" /> Founder & Builder · Zeyloq OS
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
                   Shaury Srivastava
                 </h1>
-                <p className="text-base sm:text-lg font-bold bg-gradient-to-r from-[#4aff8a] via-[#2cf3ff] to-white bg-clip-text text-transparent">
-                  Founder &amp; CEO · B.Tech CSE
+                <p className="max-w-2xl text-sm sm:text-base text-slate-200 leading-relaxed">
+                  {isHi
+                    ? 'Students ko bina overwhelm ke daily focus, Hindi/Hinglish resources aur real career execution dene ke liye Zeyloq bana raha hoon.'
+                    : 'Building Zeyloq so students get calm daily focus, Hindi/Hinglish learning paths, and real career execution without overwhelm.'}
                 </p>
-                <p className="text-sm text-white/80">
-                  Dr. A.P.J. Abdul Kalam Technical University, Lucknow
-                </p>
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-3">
-                  <a
-                    href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#0A66C2] hover:bg-[#08529C] px-4 py-2 text-xs sm:text-sm font-semibold text-white transition"
-                  >
-                    <Linkedin className="h-4 w-4" /> LinkedIn
-                  </a>
+                <div className="flex flex-wrap gap-2 pt-2">
                   <a
                     href="https://github.com/shauryprime"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/[0.12] transition"
                   >
-                    <Github className="h-4 w-4" /> GitHub
+                    <Github className="h-3.5 w-3.5" /> GitHub <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/[0.12] transition"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" /> LinkedIn <ArrowUpRight className="h-3 w-3" />
                   </a>
                   <a
                     href="mailto:shaurysrivastava78@gmail.com"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#4aff8a]/40 bg-[#4aff8a]/15 hover:bg-[#4aff8a]/25 px-4 py-2 text-xs sm:text-sm font-semibold text-[#4aff8a] transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#4aff8a]/40 bg-[#4aff8a]/15 px-3.5 py-2 text-xs font-semibold text-[#4aff8a] hover:bg-[#4aff8a]/25 transition"
                   >
-                    <Mail className="h-4 w-4" /> Email
+                    <Mail className="h-3.5 w-3.5" /> Contact
                   </a>
                 </div>
               </div>
-            </section>
+            </div>
 
-            {/* 4 Public Showcase Tabs */}
-            <nav className="flex flex-wrap gap-2 border-b border-white/15 pb-3">
-              {publicTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setPublicTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider transition ${
-                    publicTab === tab.id
-                      ? 'bg-[#4aff8a] text-[#04060a] shadow-[0_0_20px_rgba(74,255,138,0.3)]'
-                      : 'border border-white/15 bg-white/5 text-white/85 hover:bg-white/15'
-                  }`}
-                >
-                  {tab.icon} {tab.label}
-                </button>
-              ))}
-            </nav>
+            {/* Public Sub-Tabs */}
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'story' as PublicTab, label: 'Story', icon: BookOpen },
+                { id: 'vision' as PublicTab, label: 'Vision', icon: Compass },
+                { id: 'projects' as PublicTab, label: 'Projects & Jobs', icon: Layers },
+                { id: 'connect' as PublicTab, label: 'Connect', icon: MessageSquare },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = publicTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setPublicTab(tab.id)}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                      active
+                        ? 'border-[#4aff8a]/60 bg-[#4aff8a]/15 text-white'
+                        : 'border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/[0.1]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 text-[#4aff8a]" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
+            {/* Tab Content */}
             {publicTab === 'story' && (
-              <div className="grid gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-7 space-y-4 text-sm sm:text-base text-white/90 leading-relaxed">
-                  <h2 className="text-xl font-black text-white">The Story Behind ZEYLOQ</h2>
-                  <p>
-                    As a <strong className="text-white">B.Tech CSE</strong> student at{' '}
-                    <strong className="text-white">
-                      Dr. A.P.J. Abdul Kalam Technical University, Lucknow
-                    </strong>
-                    , I kept noticing the exact same problem across every hostel room and study group: students weren&apos;t lazy — they were overwhelmed by scattered roadmaps, endless playlists, and random advice. Every morning ended with one question:{' '}
-                    <span className="text-[#4aff8a] font-semibold">“Aaj mujhe kya karna hai?”</span>
-                  </p>
-                  <p>
-                    So I decided to build an execution system instead of another bookmark list. <strong className="text-white">ZEYLOQ</strong> turns raw ambition into clear daily missions, Hindi/Hinglish learning paths, deployable projects, and measurable proof-of-work.
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="glass-panel rounded-2xl p-6 space-y-3">
+                  <h2 className="text-xl font-bold text-white">Why Zeyloq Exists</h2>
+                  <p className="text-sm text-slate-200 leading-relaxed">
+                    Most student platforms either drown you in 100 unorganized links or push noisy hype. Zeyloq brings daily missions, pattern-based DSA, Hindi/Hinglish roadmaps, and career prep inside one calm workspace.
                   </p>
                 </div>
-
-                <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
-                  <h3 className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#2cf3ff]">
-                    Builder Timeline
-                  </h3>
-                  <div className="space-y-4 border-l-2 border-[#4aff8a]/35 pl-4">
-                    {[
-                      { t: 'B.Tech CSE · AKTU Lucknow', d: 'Started building real web systems alongside coursework and core CS fundamentals.' },
-                      { t: 'HorizonStack Launch', d: 'Shipped a separate web platform exploring clean visual storytelling and rapid deployment.' },
-                      { t: 'ZEYLOQ Career OS', d: 'Architected a modular 10-Hub interactive Career OS tailored for Indian engineering students.' },
-                      { t: 'Next: 180+ DSA & Cloud Sync', d: 'Expanding pattern folders, Hindi-first guides, and Supabase-powered Founder controls.' }
-                    ].map((item) => (
-                      <div key={item.t} className="relative">
-                        <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#4aff8a] shadow-[0_0_10px_#4aff8a]" />
-                        <div className="text-sm font-bold text-white">{item.t}</div>
-                        <p className="text-xs text-white/75 mt-0.5 leading-relaxed">{item.d}</p>
-                      </div>
-                    ))}
-                  </div>
+                <div className="glass-panel rounded-2xl p-6 space-y-3">
+                  <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                    <Star className="h-4 w-4 text-[#4aff8a]" /> Founder Picks (Live)
+                  </h2>
+                  {hasPicks ? (
+                    <div className="space-y-2.5 text-sm">
+                      {picks.dsa && (
+                        <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                          <Target className="h-4 w-4 text-[#4aff8a] shrink-0 mt-0.5" />
+                          <div>
+                            <div className="text-[11px] font-mono uppercase text-slate-300">DSA Pick</div>
+                            <div className="text-white font-medium">{picks.dsa}</div>
+                          </div>
+                        </div>
+                      )}
+                      {picks.roadmap && (
+                        <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                          <BookOpen className="h-4 w-4 text-cyan-300 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="text-[11px] font-mono uppercase text-slate-300">Roadmap Pick</div>
+                            <div className="text-white font-medium">{picks.roadmap}</div>
+                          </div>
+                        </div>
+                      )}
+                      {picks.studio && (
+                        <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                          <Rocket className="h-4 w-4 text-purple-300 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="text-[11px] font-mono uppercase text-slate-300">Studio Pick</div>
+                            <div className="text-white font-medium">{picks.studio}</div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-300">
+                      No featured picks published yet. Founder can push them live from the Console tab.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
 
             {publicTab === 'vision' && (
-              <div className="space-y-5">
-                <div className="glass-panel rounded-2xl border border-[#2cf3ff]/35 bg-[#2cf3ff]/10 p-6 flex items-start gap-4">
-                  <Compass className="h-6 w-6 text-[#2cf3ff] shrink-0 mt-0.5" />
-                  <div className="space-y-1.5">
-                    <h2 className="text-xl font-black text-white">Vision</h2>
-                    <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                      Build India&apos;s cleanest, distraction-free <strong className="text-white">Career Operating System</strong> — where students move systematically from fundamentals to real projects, Hindi/Hinglish mastery, and placement readiness without drowning in tabs.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="glass-panel rounded-2xl p-5 space-y-2">
-                    <Target className="h-5 w-5 text-[#4aff8a]" />
-                    <div className="font-mono text-xs font-bold uppercase text-[#4aff8a]">Zero Noise</div>
-                    <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                      Tab-first navigation on phone and desktop so you jump directly to what matters instead of scrolling through walls of content.
-                    </p>
-                  </div>
-                  <div className="glass-panel rounded-2xl p-5 space-y-2">
-                    <Sparkles className="h-5 w-5 text-[#b16dff]" />
-                    <div className="font-mono text-xs font-bold uppercase text-[#b16dff]">No Fake Hype</div>
-                    <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                      No inflated scores or empty badges — every XP point, solved DSA pattern, and checklist item reflects real work you completed.
-                    </p>
-                  </div>
-                  <div className="glass-panel rounded-2xl p-5 space-y-2">
-                    <Layers className="h-5 w-5 text-[#ffd479]" />
-                    <div className="font-mono text-xs font-bold uppercase text-[#ffd479]">Hindi-First Clarity</div>
-                    <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                      Short one-shot courses prioritize trusted Indian Hindi/Hinglish educators so concepts click fast without language friction.
-                    </p>
-                  </div>
+              <div className="glass-panel rounded-2xl p-6 space-y-4">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Rocket className="h-5 w-5 text-[#4aff8a]" /> Roadmap Ahead
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {[
+                    { title: '180+ DSA Sheets', desc: 'Pattern-folder navigation with direct LeetCode & Hinglish explanations.' },
+                    { title: '12 Career Roadmaps', desc: 'Zero-fluff guided tracks built around Indian Hindi/Hinglish creators.' },
+                    { title: 'Verified Radar', desc: 'Real internships and fresher openings curated directly by the Founder.' },
+                  ].map((item) => (
+                    <div key={item.title} className="rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-1.5">
+                      <div className="font-bold text-white">{item.title}</div>
+                      <p className="text-xs text-slate-200 leading-relaxed">{item.desc}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
 
             {publicTab === 'projects' && (
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="glass-panel rounded-2xl border border-[#4aff8a]/35 p-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#4aff8a]">
-                      Active Flagship
-                    </span>
-                    <span className="rounded-full bg-[#4aff8a]/15 border border-[#4aff8a]/40 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#4aff8a]">
-                      LIVE
-                    </span>
-                  </div>
-                  <h3 className="text-2xl font-black text-white">ZEYLOQ — 3D Career OS</h3>
-                  <p className="text-sm text-white/80 leading-relaxed">
-                    Modular 10-Hub Career Operating System with daily mission engine, DSA pattern folders, Hindi-first learning links, Resume ATS scorer, and mobile bottom dock.
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <a
-                      href="https://zeyloq-live.vercel.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#4aff8a] px-4 py-2 text-xs font-bold text-[#04060a] hover:brightness-110 transition"
-                    >
-                      Open Live App <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                    <a
-                      href="https://github.com/shauryprime/zeyloq-live"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition"
-                    >
-                      <Github className="h-3.5 w-3.5" /> Repository
-                    </a>
-                  </div>
-                </div>
-
-                <div className="glass-panel rounded-2xl border border-[#2cf3ff]/30 p-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2cf3ff]">
-                      Separate Project
-                    </span>
-                    <span className="rounded-full bg-[#2cf3ff]/15 border border-[#2cf3ff]/40 px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#2cf3ff]">
-                      LIVE
-                    </span>
-                  </div>
-                  <h3 className="text-2xl font-black text-white">HorizonStack</h3>
-                  <p className="text-sm text-white/80 leading-relaxed">
-                    Independent web platform focused on clean engineering learning and curated visual experiences — strictly separate from ZEYLOQ.
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <a
-                      href="https://horizonstack.vercel.app"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#2cf3ff] px-4 py-2 text-xs font-bold text-[#04060a] hover:brightness-110 transition"
-                    >
-                      Visit HorizonStack <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                    <a
-                      href="https://github.com/shauryprime/Horizonstack"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition"
-                    >
-                      <Github className="h-3.5 w-3.5" /> Repository
-                    </a>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {publicTab === 'connect' && (
-              <div className="grid gap-6 lg:grid-cols-12">
-                <div className="lg:col-span-5 space-y-3">
-                  <a
-                    href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass-panel flex items-center justify-between rounded-2xl border border-[#2cf3ff]/35 p-4 hover:bg-[#2cf3ff]/10 transition"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Linkedin className="h-5 w-5 text-[#2cf3ff]" />
-                      <div>
-                        <div className="text-sm font-bold text-white">LinkedIn</div>
-                        <div className="text-xs text-white/70">Connect &amp; Message</div>
+              <div className="space-y-6">
+                <div className="grid gap-4 md:grid-cols-2">
+                  {PROJECTS.map((proj) => (
+                    <div key={proj.name} className="glass-panel rounded-2xl p-6 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-lg font-bold text-white">{proj.name}</h3>
+                        <span className="rounded-full border border-[#4aff8a]/35 bg-[#4aff8a]/10 px-2.5 py-0.5 text-[11px] font-mono text-[#4aff8a]">
+                          {proj.badge}
+                        </span>
                       </div>
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 text-white/60" />
-                  </a>
-                  <a
-                    href="https://github.com/shauryprime"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass-panel flex items-center justify-between rounded-2xl border border-white/20 p-4 hover:bg-white/10 transition"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Github className="h-5 w-5 text-white" />
-                      <div>
-                        <div className="text-sm font-bold text-white">GitHub</div>
-                        <div className="text-xs text-white/70">@shauryprime</div>
-                      </div>
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 text-white/60" />
-                  </a>
-                  <a
-                    href="mailto:shaurysrivastava78@gmail.com"
-                    className="glass-panel flex items-center justify-between rounded-2xl border border-[#4aff8a]/35 p-4 hover:bg-[#4aff8a]/10 transition"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Mail className="h-5 w-5 text-[#4aff8a]" />
-                      <div>
-                        <div className="text-sm font-bold text-white">Email</div>
-                        <div className="text-xs text-white/70 break-all">shaurysrivastava78@gmail.com</div>
-                      </div>
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 text-white/60" />
-                  </a>
-                </div>
-
-                <div className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-4">
-                  <h3 className="text-lg font-black text-white">Send Direct Feedback</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {['Feature Idea', 'Bug Report', 'Hindi Course Request', 'Collaboration'].map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => setFbTopic(t)}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                          fbTopic === t
-                            ? 'bg-[#4aff8a] text-[#04060a]'
-                            : 'border border-white/20 bg-white/5 text-white/80 hover:bg-white/15'
-                        }`}
+                      <p className="text-sm text-slate-200 leading-relaxed">{proj.summary}</p>
+                      <a
+                        href={safeHttpUrl(proj.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4aff8a] hover:underline"
                       >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                  <textarea
-                    rows={4}
-                    value={fbText}
-                    onChange={(e) => setFbText(e.target.value)}
-                    placeholder="Share your feedback, bug, or what feature ZEYLOQ should add next..."
-                    className="w-full rounded-xl border border-white/20 bg-black/50 p-3 text-sm text-white outline-none focus:border-[#4aff8a]/60"
-                  />
-                  <button
-                    onClick={sendFeedbackMail}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#4aff8a] to-[#2cf3ff] px-5 py-2.5 text-sm font-bold text-[#04060a] hover:brightness-110 transition"
-                  >
-                    <Mail className="h-4 w-4" /> Open in Email App
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
-          <section className="space-y-6">
-            <div className="glass-panel rounded-2xl border border-[#ffd479]/40 bg-[#ffd479]/10 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <Lock className="h-5 w-5 text-[#ffd479] shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-sm font-bold text-white">
-                    Founder Command Console · Local Preview Mode
-                  </div>
-                  <p className="text-xs text-white/80 mt-0.5">
-                    Drafts save only in this browser right now. When Supabase Auth + database RLS are connected, only your verified Founder account can publish or modify live data.
-                  </p>
-                </div>
-              </div>
-              <span className="rounded-full border border-[#ffd479]/50 bg-black/40 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#ffd479]">
-                RLS READY · LOCAL
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-2 border-b border-white/15 pb-3">
-              {consoleTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setConsoleTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider transition ${
-                    consoleTab === tab.id
-                      ? 'bg-[#2cf3ff] text-[#04060a]'
-                      : 'border border-white/15 bg-white/5 text-white/85 hover:bg-white/15'
-                  }`}
-                >
-                  {tab.icon} {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {consoleTab === 'overview' && (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  { label: 'Local XP', value: state.xp, color: '#4aff8a' },
-                  { label: 'Nodes Done', value: state.completedNodes.length, color: '#2cf3ff' },
-                  { label: 'DSA Solved', value: state.solvedDsa.length, color: '#b16dff' },
-                  { label: 'Draft Jobs Queue', value: jobDrafts.length, color: '#ffd479' }
-                ].map((m) => (
-                  <div key={m.label} className="glass-panel rounded-2xl p-5">
-                    <div className="font-mono text-xs uppercase text-white/70">{m.label}</div>
-                    <div className="font-mono text-3xl font-black mt-2" style={{ color: m.color }}>
-                      {m.value}
+                        Visit Project <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
 
-            {consoleTab === 'jobs' && (
-              <div className="grid gap-6 lg:grid-cols-12">
-                <form
-                  onSubmit={addJobDraft}
-                  className="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-3"
-                >
-                  <h3 className="text-base font-black text-white">Add Opportunity Draft</h3>
-                  <input
-                    type="text"
-                    placeholder="Role (e.g. SDE Intern)"
-                    value={newRole}
-                    onChange={(e) => setNewRole(e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-black/50 px-3 py-2 text-sm text-white outline-none"
-                    required
-                  />
-                  <input
-                    type="text"
-                    placeholder="Company"
-                    value={newCompany}
-                    onChange={(e) => setNewCompany(e.target.value)}
-                    className="w-full rounded-xl border border-white/20 bg-black/50 px-3 py-2 text-sm text-white outline-none"
-                    required
-                  />
-                  <div className="flex gap-2">
-                    <select
-                      value={newTag}
-                      onChange={(e) => setNewTag(e.target.value)}
-                      className="rounded-xl border border-white/20 bg-black/50 px-3 py-2 text-xs text-white outline-none"
-                    >
-                      <option>Internship</option>
-                      <option>Full-Time</option>
-                      <option>Hackathon</option>
-                      <option>Remote</option>
-                    </select>
-                    <input
-                      type="url"
-                      placeholder="Apply URL (optional)"
-                      value={newUrl}
-                      onChange={(e) => setNewUrl(e.target.value)}
-                      className="flex-1 rounded-xl border border-white/20 bg-black/50 px-3 py-2 text-xs text-white outline-none"
-                    />
+                {/* Live Jobs published from Founder Console */}
+                <div className="glass-panel rounded-2xl p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                      <Briefcase className="h-4 w-4 text-[#4aff8a]" /> Curated Jobs & Internships
+                    </h3>
+                    {loadingPublic && <span className="text-xs text-slate-300">Syncing...</span>}
                   </div>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#4aff8a] px-4 py-2 text-xs font-bold text-[#04060a]"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Save to Local Queue
-                  </button>
-                </form>
-
-                <div className="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-3">
-                  <h3 className="text-base font-black text-white">
-                    Draft Queue ({jobDrafts.length})
-                  </h3>
-                  {jobDrafts.length === 0 ? (
-                    <p className="text-xs text-white/70">
-                      No local drafts yet. Add an opportunity on the left to queue it for Supabase publishing later.
+                  {jobs.length === 0 ? (
+                    <p className="text-sm text-slate-300">
+                      No live openings posted yet. Check back soon!
                     </p>
                   ) : (
-                    <div className="space-y-2">
-                      {jobDrafts.map((j) => (
-                        <div
-                          key={j.id}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-black/40 p-3"
-                        >
-                          <div>
-                            <div className="text-sm font-bold text-white">{j.role}</div>
-                            <div className="text-xs text-white/75">
-                              {j.company} · <span className="text-[#2cf3ff]">{j.tag}</span>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => removeJobDraft(j.id)}
-                            aria-label="Delete draft"
-                            className="rounded-lg border border-white/15 p-1.5 text-white/60 hover:text-[#ff6b81] hover:border-[#ff6b81]/40"
+                    <div className="space-y-2.5">
+                      {jobs.map((job) => {
+                        const validUrl = safeHttpUrl(job.url);
+                        return (
+                          <div
+                            key={job.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ))}
+                            <div>
+                              <div className="font-semibold text-white">{job.role}</div>
+                              <div className="text-xs text-slate-300">
+                                {job.company} · <span className="text-[#4aff8a]">{job.tag}</span>
+                              </div>
+                            </div>
+                            {validUrl && (
+                              <a
+                                href={validUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#4aff8a] px-3 py-1.5 text-xs font-bold text-[#041008] hover:brightness-110 transition"
+                              >
+                                Apply <ArrowUpRight className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
               </div>
             )}
 
-            {consoleTab === 'content' && (
-              <div className="grid gap-4 md:grid-cols-3">
-                {[
-                  {
-                    title: 'Roadmaps Hub',
-                    stat: '96 Nodes · Hindi YT Wired',
-                    desc: 'All short one-shots point to Indian Hindi/Hinglish channels (Apna College, Chai aur Code, CodeWithHarry, 5 Minutes Engineering).'
-                  },
-                  {
-                    title: 'DSA Arena',
-                    stat: 'Folders + 10/page Ready',
-                    desc: 'Scaled architecture ready to absorb 180+ DSA questions cleanly with LeetCode/GFG links and zero endless scroll.'
-                  },
-                  {
-                    title: 'Core CS & Studio',
-                    stat: '8 Core CS · Blueprints',
-                    desc: 'Gate Smashers & CodeHelp (Love Babbar) Hindi one-shots linked with documentation guides for deeper tracks.'
-                  }
-                ].map((c) => (
-                  <div key={c.title} className="glass-panel rounded-2xl p-5 space-y-2">
-                    <div className="font-mono text-[11px] font-bold uppercase text-[#4aff8a]">
-                      {c.stat}
-                    </div>
-                    <h4 className="text-base font-black text-white">{c.title}</h4>
-                    <p className="text-xs text-white/80 leading-relaxed">{c.desc}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {consoleTab === 'banner' && (
-              <div className="glass-panel rounded-2xl p-6 space-y-4">
-                <h3 className="text-base font-black text-white">Broadcast Banner Draft</h3>
-                <input
-                  type="text"
-                  value={bannerText}
-                  onChange={(e) => setBannerText(e.target.value)}
-                  placeholder="e.g. 🔥 New 180+ DSA Pattern Folders are now live!"
-                  className="w-full rounded-xl border border-white/20 bg-black/50 px-4 py-2.5 text-sm text-white outline-none focus:border-[#2cf3ff]/60"
-                />
-                {bannerText.trim() && (
-                  <div className="rounded-xl border border-[#4aff8a]/40 bg-[#4aff8a]/12 px-4 py-2.5 text-xs font-semibold text-[#4aff8a]">
-                    Preview: {bannerText}
-                  </div>
+            {publicTab === 'connect' && (
+              <form onSubmit={handleSubmitFeedback} className="glass-panel rounded-2xl p-6 space-y-4 max-w-2xl">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Mail className="h-5 w-5 text-[#4aff8a]" /> Send Direct Feedback
+                </h2>
+                <p className="text-sm text-slate-200">
+                  Idea, bug report, ya roadmap request — seedha Founder Console inbox mein jayega.
+                </p>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-200">Topic</label>
+                  <select
+                    value={fbTopic}
+                    onChange={(e) => setFbTopic(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white outline-none focus:border-[#4aff8a]"
+                  >
+                    <option value="Feature Idea">Feature Idea</option>
+                    <option value="DSA / Roadmap Request">DSA / Roadmap Request</option>
+                    <option value="Bug Report">Bug Report</option>
+                    <option value="Collaboration">Collaboration</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-200">Message</label>
+                  <textarea
+                    value={fbText}
+                    onChange={(e) => setFbText(e.target.value)}
+                    rows={4}
+                    maxLength={2000}
+                    placeholder="Apna idea ya feedback likho..."
+                    className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                  />
+                </div>
+                {fbStatus === 'error' && (
+                  <p className="text-xs text-rose-300">{fbError}</p>
+                )}
+                {fbStatus === 'sent' && (
+                  <p className="text-xs text-[#4aff8a]">Message bhej diya gaya — thanks!</p>
                 )}
                 <button
-                  onClick={saveBanner}
-                  className="rounded-xl bg-[#2cf3ff] px-4 py-2 text-xs font-bold text-[#04060a]"
+                  type="submit"
+                  disabled={fbStatus === 'sending'}
+                  className="rounded-xl bg-[#4aff8a] px-5 py-2.5 text-sm font-bold text-[#041008] hover:brightness-110 disabled:opacity-60 transition"
                 >
-                  {bannerSaved ? 'Saved Locally ✓' : 'Save Draft'}
+                  {fbStatus === 'sending' ? 'Sending...' : 'Send Message'}
                 </button>
-              </div>
+              </form>
             )}
-
-            {consoleTab === 'picks' && (
-              <div className="glass-panel rounded-2xl p-6 space-y-4">
-                <h3 className="text-base font-black text-white">Today&apos;s Featured Picks (Draft)</h3>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <label className="block space-y-1">
-                    <span className="font-mono text-[11px] uppercase text-[#b16dff]">DSA Pick</span>
-                    <input
-                      type="text"
-                      value={picks.dsa}
-                      onChange={(e) => setPicks({ ...picks, dsa: e.target.value })}
-                      className="w-full rounded-xl border border-white/20 bg-black/50 px-3 py-2 text-xs text-white outline-none"
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="font-mono text-[11px] uppercase text-[#2cf3ff]">Roadmap Pick</span>
-                    <input
-                      type="text"
-                      value={picks.roadmap}
-                      onChange={(e) => setPicks({ ...picks, roadmap: e.target.value })}
-                      className="w-full rounded-xl border border-white/20 bg-black/50 px-3 py-2 text-xs text-white outline-none"
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="font-mono text-[11px] uppercase text-[#4aff8a]">Studio Pick</span>
-                    <input
-                      type="text"
-                      value={picks.studio}
-                      onChange={(e) => setPicks({ ...picks, studio: e.target.value })}
-                      className="w-full rounded-xl border border-white/20 bg-black/50 px-3 py-2 text-xs text-white outline-none"
-                    />
-                  </label>
-                </div>
-                <button
-                  onClick={savePicks}
-                  className="rounded-xl bg-[#4aff8a] px-4 py-2 text-xs font-bold text-[#04060a]"
-                >
-                  {picksSaved ? 'Saved Locally ✓' : 'Save Picks Draft'}
-                </button>
-              </div>
-            )}
-          </section>
+          </div>
         )}
-      </main>
+
+        {/* REAL ADMIN CONSOLE */}
+        {mode === 'console' && (
+          <div className="space-y-6">
+            {!isSupabaseConfigured ? (
+              <div className="glass-panel rounded-2xl p-6 space-y-2 border border-amber-400/35">
+                <h2 className="text-lg font-bold text-amber-200">Supabase Keys Missing</h2>
+                <p className="text-sm text-slate-200">
+                  Vercel Environment Variables mein `VITE_SUPABASE_URL` aur `VITE_SUPABASE_ANON_KEY` set karke redeploy karo.
+                </p>
+              </div>
+            ) : authChecking ? (
+              <div className="glass-panel rounded-2xl p-10 text-center text-sm font-mono text-[#4aff8a]">
+                Verifying Founder session...
+              </div>
+            ) : !isAdmin ? (
+              <form
+                onSubmit={handleLogin}
+                className="glass-panel mx-auto max-w-md rounded-3xl p-7 space-y-5"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#4aff8a]/40 bg-[#4aff8a]/15">
+                    <Lock className="h-5 w-5 text-[#4aff8a]" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-white">Founder Admin Login</h2>
+                    <p className="text-xs text-slate-300">Protected by Supabase Auth + RLS</p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-200">Founder Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-200">Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={loginPass}
+                    onChange={(e) => setLoginPass(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                  />
+                </div>
+
+                {authError && (
+                  <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                    {authError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="w-full rounded-xl bg-[#4aff8a] px-4 py-2.5 text-sm font-bold text-[#041008] hover:brightness-110 disabled:opacity-60 transition"
+                >
+                  {authBusy ? 'Signing in...' : 'Unlock Founder Console'}
+                </button>
+              </form>
+            ) : (
+              <>
+                {/* Admin Header Bar */}
+                <div className="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="h-5 w-5 text-[#4aff8a]" />
+                    <div>
+                      <div className="text-sm font-bold text-white">Live Admin Console</div>
+                      <div className="text-xs text-slate-300">{adminEmail}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        void loadPublicData();
+                        void loadFeedback();
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/[0.12] transition"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" /> Refresh
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition"
+                    >
+                      <LogOut className="h-3.5 w-3.5" /> Logout
+                    </button>
+                  </div>
+                </div>
+
+                {actionMsg && (
+                  <div className="rounded-xl border border-[#4aff8a]/40 bg-[#4aff8a]/15 px-4 py-2.5 text-xs font-semibold text-[#d7ffe7]">
+                    {actionMsg}
+                  </div>
+                )}
+                {actionErr && (
+                  <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs font-semibold text-rose-200">
+                    {actionErr}
+                  </div>
+                )}
+
+                {/* Console Tabs */}
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'overview' as ConsoleTab, label: 'Overview', icon: LayoutDashboard },
+                    { id: 'jobs' as ConsoleTab, label: `Jobs (${jobs.length})`, icon: Briefcase },
+                    { id: 'banner' as ConsoleTab, label: 'Broadcast Banner', icon: Bell },
+                    { id: 'picks' as ConsoleTab, label: 'Featured Picks', icon: Star },
+                    { id: 'inbox' as ConsoleTab, label: `Inbox (${feedbackList.length})`, icon: MessageSquare },
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    const active = consoleTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        onClick={() => setConsoleTab(tab.id)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
+                          active
+                            ? 'border-[#4aff8a]/65 bg-[#4aff8a]/15 text-white'
+                            : 'border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/[0.1]'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 text-[#4aff8a]" />
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {consoleTab === 'overview' && (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                      { label: 'Active Jobs', value: String(jobs.length) },
+                      { label: 'Student Messages', value: String(feedbackList.length) },
+                      { label: 'Banner Status', value: bannerText ? 'LIVE' : 'OFF' },
+                      { label: 'Featured Picks', value: hasPicks ? 'ACTIVE' : 'EMPTY' },
+                    ].map((stat) => (
+                      <div key={stat.label} className="glass-panel rounded-2xl p-5 space-y-1">
+                        <div className="text-xs font-mono uppercase text-slate-300">{stat.label}</div>
+                        <div className="text-3xl font-black text-white">{stat.value}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {consoleTab === 'jobs' && (
+                  <div className="space-y-5">
+                    <form onSubmit={handleAddJob} className="glass-panel rounded-2xl p-6 space-y-4">
+                      <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                        <Plus className="h-4 w-4 text-[#4aff8a]" /> Publish Live Job / Internship
+                      </h3>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <input
+                          required
+                          value={newRole}
+                          onChange={(e) => setNewRole(e.target.value)}
+                          placeholder="Role (e.g. Frontend Intern)"
+                          className="rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                        />
+                        <input
+                          required
+                          value={newCompany}
+                          onChange={(e) => setNewCompany(e.target.value)}
+                          placeholder="Company"
+                          className="rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                        />
+                        <input
+                          value={newTag}
+                          onChange={(e) => setNewTag(e.target.value)}
+                          placeholder="Tag (Internship / Fresher / Remote)"
+                          className="rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                        />
+                        <input
+                          value={newUrl}
+                          onChange={(e) => setNewUrl(e.target.value)}
+                          placeholder="Apply URL (https://...)"
+                          className="rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="rounded-xl bg-[#4aff8a] px-5 py-2.5 text-sm font-bold text-[#041008] hover:brightness-110 disabled:opacity-60 transition"
+                      >
+                        {saving ? 'Publishing...' : 'Publish Live'}
+                      </button>
+                    </form>
+
+                    <div className="glass-panel rounded-2xl p-6 space-y-3">
+                      <h3 className="text-base font-bold text-white">Published Jobs ({jobs.length})</h3>
+                      {jobs.length === 0 ? (
+                        <p className="text-sm text-slate-300">No jobs published yet.</p>
+                      ) : (
+                        jobs.map((job) => (
+                          <div
+                            key={job.id}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"
+                          >
+                            <div>
+                              <div className="font-semibold text-white">{job.role}</div>
+                              <div className="text-xs text-slate-300">
+                                {job.company} · {job.tag}
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => void handleDeleteJob(job.id)}
+                              disabled={saving}
+                              aria-label="Delete job"
+                              className="rounded-lg border border-rose-500/35 bg-rose-500/15 p-2 text-rose-200 hover:bg-rose-500/25 transition"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {consoleTab === 'banner' && (
+                  <form onSubmit={handleSaveBanner} className="glass-panel rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 className="text-lg font-bold text-white">Live Broadcast Banner</h3>
+                    <p className="text-xs text-slate-300">
+                      Ye message sabhi students ko Founder page ke top par dikhega. Blank chhod ke save karne par hide ho jayega.
+                    </p>
+                    <textarea
+                      value={draftBanner}
+                      onChange={(e) => setDraftBanner(e.target.value)}
+                      rows={3}
+                      placeholder="e.g. Sunday 8 PM: Live DSA Sprint + Resume Review!"
+                      className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="rounded-xl bg-[#4aff8a] px-5 py-2.5 text-sm font-bold text-[#041008] hover:brightness-110 disabled:opacity-60 transition"
+                    >
+                      {saving ? 'Saving...' : 'Publish Banner'}
+                    </button>
+                  </form>
+                )}
+
+                {consoleTab === 'picks' && (
+                  <form onSubmit={handleSavePicks} className="glass-panel rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 className="text-lg font-bold text-white">Featured Picks (Live)</h3>
+                    <div className="space-y-3">
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-200">DSA Pick</label>
+                        <input
+                          value={draftPicks.dsa}
+                          onChange={(e) => setDraftPicks((p) => ({ ...p, dsa: e.target.value }))}
+                          placeholder="e.g. Sliding Window — Longest Substring"
+                          className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-200">Roadmap Pick</label>
+                        <input
+                          value={draftPicks.roadmap}
+                          onChange={(e) => setDraftPicks((p) => ({ ...p, roadmap: e.target.value }))}
+                          placeholder="e.g. Full-Stack MERN (Chai aur Code)"
+                          className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-200">Studio Project Pick</label>
+                        <input
+                          value={draftPicks.studio}
+                          onChange={(e) => setDraftPicks((p) => ({ ...p, studio: e.target.value }))}
+                          placeholder="e.g. Realtime Expense Tracker with Supabase"
+                          className="w-full rounded-xl border border-white/15 bg-[#070d14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 outline-none focus:border-[#4aff8a]"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="rounded-xl bg-[#4aff8a] px-5 py-2.5 text-sm font-bold text-[#041008] hover:brightness-110 disabled:opacity-60 transition"
+                    >
+                      {saving ? 'Saving...' : 'Save Featured Picks'}
+                    </button>
+                  </form>
+                )}
+
+                {consoleTab === 'inbox' && (
+                  <div className="glass-panel rounded-2xl p-6 space-y-3">
+                    <h3 className="text-lg font-bold text-white">Student Feedback Inbox</h3>
+                    {feedbackList.length === 0 ? (
+                      <p className="text-sm text-slate-300">No messages yet.</p>
+                    ) : (
+                      feedbackList.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4"
+                        >
+                          <div className="space-y-1">
+                            <div className="text-xs font-mono text-[#4aff8a]">{item.topic}</div>
+                            <p className="text-sm text-white leading-relaxed">{item.message}</p>
+                            <div className="text-[11px] text-slate-400">
+                              {new Date(item.created_at).toLocaleString()}
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => void handleDeleteFeedback(item.id)}
+                            aria-label="Delete feedback"
+                            className="rounded-lg border border-rose-500/35 bg-rose-500/15 p-2 text-rose-200 hover:bg-rose-500/25 transition shrink-0"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
