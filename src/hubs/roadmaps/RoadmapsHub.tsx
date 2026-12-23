@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   GitBranch,
   CheckCircle2,
@@ -84,7 +84,19 @@ const TRACKS: Track[] = [
 
 export const RoadmapsHub: React.FC = () => {
   const { state, toggleNode, setRoadmapNote } = useZeyloq();
-  const [activeTrackId, setActiveTrackId] = useState(TRACKS[0].id);
+  const resolveTrackFromGoal = (goal: string): string => {
+    const g = goal.toLowerCase();
+    if (g.includes('ai') || g.includes('ml') || g.includes('llm') || g.includes('genai')) return 'ai';
+    if (g.includes('cyber') || g.includes('appsec') || g.includes('pentest') || g.includes('sec')) return 'sec';
+    if (g.includes('cloud') || g.includes('devops') || g.includes('sre') || g.includes('architect')) return 'cloud';
+    if (g.includes('data') || g.includes('bi') || g.includes('dba') || g.includes('analytics')) return 'data';
+    if (g.includes('backend') || g.includes('dsa') || g.includes('embedded') || g.includes('qa') || g.includes('product')) return 'dsa';
+    return 'fs';
+  };
+  const [activeTrackId, setActiveTrackId] = useState<string>(() => resolveTrackFromGoal(state.goal));
+  useEffect(() => {
+    setActiveTrackId(resolveTrackFromGoal(state.goal));
+  }, [state.goal]);
 
   const track = TRACKS.find((t) => t.id === activeTrackId) ?? TRACKS[0];
   const totalNodes = track.phases.length * 4;
