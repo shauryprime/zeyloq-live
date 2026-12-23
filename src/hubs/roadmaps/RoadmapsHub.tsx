@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { GitBranch, CheckCircle2, Circle, StickyNote } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { GitBranch, CheckCircle2, Circle, StickyNote, ArrowRight, Clock } from 'lucide-react';
 import { useZeyloq } from '../../core/store';
 
 interface Track {
@@ -77,11 +77,27 @@ export const RoadmapsHub: React.FC = () => {
 
   const track = TRACKS.find((t) => t.id === activeTrackId) ?? TRACKS[0];
   const totalNodes = track.phases.length * 4;
+
   const doneInTrack = track.phases.reduce((acc, p, pi) => {
     return acc + p.nodes.filter((_, ni) => state.completedNodes.includes(`${track.id}-${pi + 1}-${ni + 1}`)).length;
   }, 0);
+
+  const trackPct = Math.round((doneInTrack / totalNodes) * 100);
   const remaining = totalNodes - doneInTrack;
   const estWeeks = Math.max(0, Math.ceil((remaining * 2.5) / Math.max(1, state.dailyHours * 5)));
+
+  const nextNode = useMemo(() => {
+    for (let pi = 0; pi < track.phases.length; pi++) {
+      const p = track.phases[pi];
+      for (let ni = 0; ni < p.nodes.length; ni++) {
+        const id = `${track.id}-${pi + 1}-${ni + 1}`;
+        if (!state.completedNodes.includes(id)) {
+          return { id, label: p.nodes[ni], phaseTitle: p.title, effort: pi === 0 ? '~1.5h' : pi === 3 ? '~3h' : '~2h' };
+        }
+      }
+    }
+    return null;
+  }, [track, state.completedNodes]);
 
   return (
     <div className="space-y-6 pb-16">
@@ -90,30 +106,32 @@ export const RoadmapsHub: React.FC = () => {
           <p className="font-mono text-xs tracking-[0.28em] text-[#2cf3ff] uppercase mb-2 flex items-center gap-2">
             <GitBranch className="h-3.5 w-3.5" /> 03 · Roadmaps
           </p>
-          <h1 className="text-3xl md:text-5xl font-bold">6 Tracks · 96 Interactive Nodes</h1>
-          <p className="text-sm text-white/65 mt-2">
-            Every checked node adds <span className="text-[#4aff8a] font-mono">+25 XP</span> and updates your live ETA.
+          <h1 className="text-3xl md:text-5xl font-black">6 Tracks · 96 Interactive Nodes</h1>
+          <p className="text-sm text-white/75 mt-2">
+            Every checked node adds <span className="text-[#4aff8a] font-mono font-bold">+25 XP</span> and updates your live ETA.
           </p>
         </div>
-        <div className="glass-panel rounded-xl px-4 py-3 text-right">
-          <div className="font-mono text-xs text-white/50">Track ETA ({state.dailyHours}h/day)</div>
+        <div className="glass-panel rounded-xl px-4 py-3 text-right min-w-[160px]">
+          <div className="font-mono text-xs text-white/65">Track ETA ({state.dailyHours}h/day)</div>
           <div className="font-mono text-xl font-bold text-[#2cf3ff]">
             {remaining === 0 ? 'Complete!' : `~${estWeeks} weeks`}
           </div>
-          <div className="text-[11px] text-white/55">{doneInTrack}/{totalNodes} done</div>
+          <div className="text-xs text-white/70">{doneInTrack}/{totalNodes} done ({trackPct}%)</div>
+          <div className="mt-1.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-full bg-[#2cf3ff] transition-all" style={{ width: `${trackPct}%` }} />
+          </div>
         </div>
       </div>
 
-      {/* Track Tabs */}
       <div className="flex flex-wrap gap-2">
         {TRACKS.map((t) => (
           <button
             key={t.id}
             onClick={() => setActiveTrackId(t.id)}
-            className={`rounded-full border px-4 py-1.5 text-xs font-medium transition ${
+            className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
               activeTrackId === t.id
                 ? 'border-[#2cf3ff] bg-[#2cf3ff]/20 text-white'
-                : 'border-white/15 bg-white/5 text-white/65 hover:bg-white/10'
+                : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/10'
             }`}
           >
             {t.name}
@@ -121,43 +139,88 @@ export const RoadmapsHub: React.FC = () => {
         ))}
       </div>
 
-      {/* 4 Phases */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {track.phases.map((phase, pi) => (
-          <div key={phase.title} className="glass-panel rounded-2xl p-5 space-y-3">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-[#2cf3ff]">{phase.title}</h2>
-            <div className="space-y-2">
-              {phase.nodes.map((node, ni) => {
-                const nodeId = `${track.id}-${pi + 1}-${ni + 1}`;
-                const done = state.completedNodes.includes(nodeId);
-                return (
-                  <button
-                    key={nodeId}
-                    onClick={() => toggleNode(nodeId)}
-                    className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
-                      done
-                        ? 'border-[#4aff8a]/40 bg-[#4aff8a]/10 text-white'
-                        : 'border-white/10 bg-white/[0.03] text-white/80 hover:bg-white/[0.07]'
-                    }`}
-                  >
-                    {done ? (
-                      <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
-                    ) : (
-                      <Circle className="h-4 w-4 text-white/40 shrink-0" />
-                    )}
-                    <span className={done ? 'line-through opacity-80' : ''}>{node}</span>
-                    <span className="ml-auto font-mono text-[11px] text-[#4aff8a]">+25</span>
-                  </button>
-                );
-              })}
-            </div>
+      {nextNode ? (
+        <div className="glass-panel rounded-2xl p-5 border border-[#4aff8a]/35 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-mono text-[11px] font-bold tracking-widest text-[#4aff8a] uppercase">
+              Continue Where You Left Off · Next Best Action
+            </p>
+            <h2 className="text-xl font-bold text-white">{nextNode.label}</h2>
+            <p className="text-xs text-white/75 flex items-center gap-3">
+              <span>{nextNode.phaseTitle}</span>
+              <span className="inline-flex items-center gap-1 font-mono text-[#2cf3ff]">
+                <Clock className="h-3.5 w-3.5" /> Est. {nextNode.effort}
+              </span>
+            </p>
           </div>
-        ))}
+          <button
+            onClick={() => toggleNode(nextNode.id)}
+            className="inline-flex items-center gap-2 rounded-full border border-[#4aff8a]/60 bg-[#4aff8a]/20 px-5 py-2.5 text-xs font-mono font-bold text-[#4aff8a] hover:bg-[#4aff8a]/30 transition"
+          >
+            Mark Complete (+25 XP) <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ) : (
+        <div className="glass-panel rounded-2xl p-5 border border-[#4aff8a]/50 text-center text-sm font-bold text-[#4aff8a]">
+          🎉 {track.name} track complete! Pick another track or build a project in Studio.
+        </div>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {track.phases.map((phase, pi) => {
+          const pDone = phase.nodes.filter((_, ni) => state.completedNodes.includes(`${track.id}-${pi + 1}-${ni + 1}`)).length;
+          const pPct = Math.round((pDone / phase.nodes.length) * 100);
+          return (
+            <div key={phase.title} className="glass-panel rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#2cf3ff]">{phase.title}</h2>
+                <span className="font-mono text-xs text-white/75">{pDone}/{phase.nodes.length}</span>
+              </div>
+              <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+                <div className="h-full bg-[#4aff8a] transition-all" style={{ width: `${pPct}%` }} />
+              </div>
+              <div className="space-y-2 pt-1">
+                {phase.nodes.map((node, ni) => {
+                  const nodeId = `${track.id}-${pi + 1}-${ni + 1}`;
+                  const done = state.completedNodes.includes(nodeId);
+                  const isNext = nextNode?.id === nodeId;
+                  return (
+                    <button
+                      key={nodeId}
+                      onClick={() => toggleNode(nodeId)}
+                      className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                        done
+                          ? 'border-[#4aff8a]/40 bg-[#4aff8a]/12 text-white'
+                          : isNext
+                            ? 'border-[#2cf3ff]/60 bg-[#2cf3ff]/12 text-white'
+                            : 'border-white/15 bg-white/[0.04] text-white/85 hover:bg-white/[0.09]'
+                      }`}
+                    >
+                      {done ? (
+                        <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
+                      ) : (
+                        <Circle className={`h-4 w-4 shrink-0 ${isNext ? 'text-[#2cf3ff]' : 'text-white/45'}`} />
+                      )}
+                      <span className={done ? 'line-through opacity-80' : 'font-medium'}>{node}</span>
+                      {isNext && !done && (
+                        <span className="ml-auto rounded-full bg-[#2cf3ff]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2cf3ff]">
+                          NEXT
+                        </span>
+                      )}
+                      {(!isNext || done) && (
+                        <span className="ml-auto font-mono text-xs text-[#4aff8a]">+25</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Personal Notes Drawer */}
       <div className="glass-panel rounded-2xl p-5 space-y-2">
-        <label className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#ffd479]">
+        <label className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#ffd479]">
           <StickyNote className="h-4 w-4" /> Personal Notes — {track.name}
         </label>
         <textarea
@@ -165,7 +228,7 @@ export const RoadmapsHub: React.FC = () => {
           value={state.roadmapNotes[track.id] ?? ''}
           onChange={(e) => setRoadmapNote(track.id, e.target.value)}
           placeholder="Save links, revision traps, or weak topics for this track (auto-saved on device)..."
-          className="w-full rounded-xl border border-white/15 bg-black/40 p-3 text-sm text-white placeholder:text-white/35 outline-none focus:border-[#2cf3ff]"
+          className="w-full rounded-xl border border-white/20 bg-black/50 p-3 text-sm text-white placeholder:text-white/45 outline-none focus:border-[#2cf3ff]"
         />
       </div>
     </div>
