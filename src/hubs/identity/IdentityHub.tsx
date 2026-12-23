@@ -261,7 +261,7 @@ export const IdentityHub: React.FC = () => {
               >
                 Explore Founder <ArrowUpRight className="h-4 w-4" />
               </button>
-              <button
+           
                
               <a
                 href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
