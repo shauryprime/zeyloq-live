@@ -124,7 +124,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             onClick={() => setCommandTab('overview')}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition ${
               commandTab === 'overview'
-                ? 'bg-white text-[#061018] shadow-sm'
+                ? 'bg-gradient-to-r from-[#e6f6f2] to-[#dceef7] text-[#081c26] shadow-sm'
                 : 'text-white/80 hover:text-white'
             }`}
           >
@@ -135,7 +135,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             onClick={() => setCommandTab('mission')}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition ${
               commandTab === 'mission'
-                ? 'bg-white text-[#061018] shadow-sm'
+                ? 'bg-gradient-to-r from-[#e6f6f2] to-[#dceef7] text-[#081c26] shadow-sm'
                 : 'text-white/80 hover:text-white'
             }`}
           >
@@ -154,10 +154,10 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
         </div>
 
         {/* Crisp white XP & Streak pill */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.94] px-3.5 py-1.5 text-xs font-mono font-bold text-[#061018] shadow-[0_6px_24px_rgba(0,0,0,0.3)]">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#a7f3d0]/30 bg-gradient-to-r from-[#132c3d]/[0.86] to-[#123333]/[0.86] backdrop-blur-xl px-3.5 py-1.5 text-xs font-mono font-bold text-[#f0f9ff] shadow-[0_6px_24px_rgba(0,0,0,0.3)]">
           <span>{state.xp} XP</span>
-          <span className="h-3 w-px bg-[#061018]/20" />
-          <span className="inline-flex items-center gap-1 text-[#b45309]">
+          <span className="h-3 w-px bg-white/25" />
+          <span className="inline-flex items-center gap-1 text-[#fde68a]">
             <Flame className="h-3.5 w-3.5" /> {state.streak}d
           </span>
         </div>
@@ -165,9 +165,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
       {/* TAB 1: PURE CINEMATIC 3D HERO — NO BOX BEHIND HEADLINE, NO TASK CLUTTER */}
       {commandTab === 'overview' && (
-        <section className="min-h-[76vh] flex flex-col justify-between gap-10">
+        <section className="min-h-[74vh] flex flex-col justify-between gap-8">
           {/* Open floating headline over the live spinning 3D ring */}
-          <div className="max-w-3xl pt-6 sm:pt-12 space-y-6">
+          <div className="max-w-3xl pt-2 sm:pt-6 space-y-5">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#060b10]/[0.68] backdrop-blur-md px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.2em] text-[#4aff8a] uppercase">
                 <span className="h-2 w-2 rounded-full bg-[#4aff8a] animate-pulse" />
@@ -175,7 +175,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </span>
               <button
                 onClick={onOpenOnboarding}
-                className="rounded-full border border-white/25 bg-white/[0.92] px-3.5 py-1.5 font-mono text-xs font-bold text-[#061018] hover:bg-white transition"
+                className="rounded-full border border-[#7dd3fc]/30 bg-[#132a3c]/[0.82] backdrop-blur-md px-3.5 py-1.5 font-mono text-xs font-semibold text-[#e0f2fe] hover:bg-[#1a3a52]/[0.9] transition"
               >
                 {state.onboardingDone ? 'Edit Path' : 'Quick Setup'}
               </button>
@@ -195,46 +195,46 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 : `Welcome${greetingName}. Clear roadmaps, Hindi-first learning, real DSA practice, and live founder-curated jobs — built to ship your career.`}
             </p>
 
-            {/* Primary CTAs — Crisp White + Dark Glass */}
+            {/* Primary CTAs — Soft Ice-Mint + Navy Glass */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 onClick={openMission}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black tracking-wide text-[#061018] uppercase shadow-[0_10px_34px_rgba(255,255,255,0.22)] hover:bg-[#eaf2f7] hover:-translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#e6f7f2] to-[#d6edf7] px-6 py-3 text-sm font-extrabold tracking-wide text-[#08202c] uppercase shadow-[0_10px_30px_rgba(125,211,252,0.22)] hover:brightness-105 hover:-translate-y-0.5 transition"
               >
                 <Target className="h-4 w-4 text-[#0b8a42]" />
                 {plan.allDone ? 'View Today Summary' : "Start Today's Plan →"}
               </button>
               <button
                 onClick={onOpenTunnel}
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#060b10]/[0.72] backdrop-blur-xl px-6 py-3 text-sm font-bold tracking-wide text-white uppercase hover:bg-white/15 hover:-translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 rounded-full border border-[#7dd3fc]/30 bg-[#0f2536]/[0.76] backdrop-blur-xl px-6 py-3 text-sm font-bold tracking-wide text-[#e8f6fb] uppercase hover:bg-[#17364d]/[0.85] hover:-translate-y-0.5 transition"
               >
                 {state.lang === 'hi' ? '10 हब देखें' : 'Explore 10 Hubs'}
               </button>
             </div>
           </div>
 
-          {/* Crisp bottom launchpad: 1 white hero card + 2 dark frosted cards (balanced, airy, exciting!) */}
+          {/* Cohesive bottom launchpad: elevated navy-teal-emerald glass cards */}
           <div className="space-y-4">
             <div className="grid gap-3.5 sm:grid-cols-3">
               <button
                 onClick={() => onOpenHub('roadmaps')}
-                className="group rounded-2xl bg-white/[0.96] p-5 text-left text-[#061018] shadow-[0_16px_48px_rgba(0,0,0,0.45)] hover:-translate-y-1 transition"
+                className="group rounded-2xl border border-[#6ee7b7]/35 bg-gradient-to-br from-[#193d4a]/[0.84] via-[#15353c]/[0.80] to-[#102736]/[0.86] backdrop-blur-xl p-5 text-left shadow-[0_16px_46px_rgba(0,0,0,0.42)] hover:border-[#6ee7b7]/60 hover:-translate-y-1 transition"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#061018] text-[#4aff8a]">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#6ee7b7]/40 bg-[#6ee7b7]/[0.18] text-[#a7f3d0]">
                     <Compass className="h-5 w-5" />
                   </span>
-                  <ArrowRight className="h-4 w-4 text-[#061018]/60 group-hover:translate-x-1 transition" />
+                  <ArrowRight className="h-4 w-4 text-[#bae6fd]/80 group-hover:translate-x-1 group-hover:text-[#a7f3d0] transition" />
                 </div>
-                <div className="text-lg font-black tracking-tight">Career Roadmaps</div>
-                <p className="mt-1 text-sm text-[#061018]/75 font-medium">
+                <div className="text-lg font-bold tracking-tight text-[#f0f9ff]">Career Roadmaps</div>
+                <p className="mt-1 text-sm text-[#d6edf7]/90">
                   Step-by-step Hindi-first paths from zero to job-ready.
                 </p>
               </button>
 
               <button
                 onClick={() => onOpenHub('arena')}
-                className="group glass-panel rounded-2xl p-5 text-left bg-[#060b10]/[0.82] hover:-translate-y-1 transition"
+                className="group rounded-2xl border border-[#7dd3fc]/25 bg-gradient-to-br from-[#10263a]/[0.82] to-[#0d1f30]/[0.84] backdrop-blur-xl p-5 text-left shadow-[0_16px_46px_rgba(0,0,0,0.42)] hover:border-[#7dd3fc]/50 hover:-translate-y-1 transition"
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2cf3ff]/40 bg-[#2cf3ff]/[0.14] text-[#2cf3ff]">
@@ -250,7 +250,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
               <button
                 onClick={() => onOpenHub('radar')}
-                className="group glass-panel rounded-2xl p-5 text-left bg-[#060b10]/[0.82] hover:-translate-y-1 transition"
+                className="group rounded-2xl border border-[#6ee7b7]/25 bg-gradient-to-br from-[#102c2e]/[0.82] to-[#0c2028]/[0.84] backdrop-blur-xl p-5 text-left shadow-[0_16px_46px_rgba(0,0,0,0.42)] hover:border-[#6ee7b7]/50 hover:-translate-y-1 transition"
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#4aff8a]/40 bg-[#4aff8a]/[0.14] text-[#4aff8a]">
@@ -576,7 +576,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 <BarChart3 className="h-4 w-4" /> My Career Status
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-white/[0.94] p-2.5 text-[#061018]">
+                <div className="rounded-xl border border-[#a7f3d0]/30 bg-gradient-to-br from-[#e6f7f2] to-[#d6edf7] p-2.5 text-[#08202c]">
                   <div className="text-lg font-black">{state.completedNodes.length}</div>
                   <div className="text-[11px] font-bold text-[#061018]/70">Nodes</div>
                 </div>
