@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Swords, Heart, Trophy, CheckCircle2, AlertTriangle, Target } from 'lucide-react';
+import { Swords, Heart, Trophy, CheckCircle2, AlertTriangle, Target, ExternalLink } from 'lucide-react';
 import { useZeyloq } from '../../core/store';
 
 interface DsaQ {
@@ -7,33 +7,35 @@ interface DsaQ {
   title: string;
   pattern: 'Sliding Window' | 'Binary Search' | 'Trees' | 'DP' | 'Graphs' | 'Two Pointers';
   diff: 'Easy' | 'Medium' | 'Hard';
+  url: string;
+  platform: 'LeetCode' | 'GFG';
 }
 
 const DSA_QS: DsaQ[] = [
-  { id: 'sw-1', title: 'Max Sum Subarray of Size K', pattern: 'Sliding Window', diff: 'Easy' },
-  { id: 'sw-2', title: 'Longest Substring Without Repeat', pattern: 'Sliding Window', diff: 'Medium' },
-  { id: 'sw-3', title: 'Minimum Window Substring', pattern: 'Sliding Window', diff: 'Hard' },
-  { id: 'sw-4', title: 'Permutation in String', pattern: 'Sliding Window', diff: 'Medium' },
-  { id: 'tp-1', title: 'Valid Palindrome', pattern: 'Two Pointers', diff: 'Easy' },
-  { id: 'tp-2', title: '3Sum', pattern: 'Two Pointers', diff: 'Medium' },
-  { id: 'tp-3', title: 'Container With Most Water', pattern: 'Two Pointers', diff: 'Medium' },
-  { id: 'tp-4', title: 'Trapping Rain Water', pattern: 'Two Pointers', diff: 'Hard' },
-  { id: 'bs-1', title: 'Binary Search Classic', pattern: 'Binary Search', diff: 'Easy' },
-  { id: 'bs-2', title: 'Search in Rotated Sorted Array', pattern: 'Binary Search', diff: 'Medium' },
-  { id: 'bs-3', title: 'Koko Eating Bananas', pattern: 'Binary Search', diff: 'Medium' },
-  { id: 'bs-4', title: 'Median of Two Sorted Arrays', pattern: 'Binary Search', diff: 'Hard' },
-  { id: 'tr-1', title: 'Invert Binary Tree', pattern: 'Trees', diff: 'Easy' },
-  { id: 'tr-2', title: 'Level Order Traversal (BFS)', pattern: 'Trees', diff: 'Medium' },
-  { id: 'tr-3', title: 'Validate Binary Search Tree', pattern: 'Trees', diff: 'Medium' },
-  { id: 'tr-4', title: 'Lowest Common Ancestor', pattern: 'Trees', diff: 'Medium' },
-  { id: 'gr-1', title: 'Number of Islands', pattern: 'Graphs', diff: 'Medium' },
-  { id: 'gr-2', title: 'Course Schedule (Topo Sort)', pattern: 'Graphs', diff: 'Medium' },
-  { id: 'gr-3', title: 'Rotting Oranges', pattern: 'Graphs', diff: 'Medium' },
-  { id: 'gr-4', title: 'Dijkstra Shortest Path', pattern: 'Graphs', diff: 'Hard' },
-  { id: 'dp-1', title: 'Climbing Stairs', pattern: 'DP', diff: 'Easy' },
-  { id: 'dp-2', title: 'House Robber', pattern: 'DP', diff: 'Medium' },
-  { id: 'dp-3', title: 'Coin Change', pattern: 'DP', diff: 'Medium' },
-  { id: 'dp-4', title: 'Longest Common Subsequence', pattern: 'DP', diff: 'Medium' }
+  { id: 'sw-1', title: 'Max Sum Subarray of Size K', pattern: 'Sliding Window', diff: 'Easy', url: 'https://www.geeksforgeeks.org/problems/max-sum-subarray-of-size-k5313/1', platform: 'GFG' },
+  { id: 'sw-2', title: 'Longest Substring Without Repeat', pattern: 'Sliding Window', diff: 'Medium', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/', platform: 'LeetCode' },
+  { id: 'sw-3', title: 'Minimum Window Substring', pattern: 'Sliding Window', diff: 'Hard', url: 'https://leetcode.com/problems/minimum-window-substring/', platform: 'LeetCode' },
+  { id: 'sw-4', title: 'Permutation in String', pattern: 'Sliding Window', diff: 'Medium', url: 'https://leetcode.com/problems/permutation-in-string/', platform: 'LeetCode' },
+  { id: 'tp-1', title: 'Valid Palindrome', pattern: 'Two Pointers', diff: 'Easy', url: 'https://leetcode.com/problems/valid-palindrome/', platform: 'LeetCode' },
+  { id: 'tp-2', title: '3Sum', pattern: 'Two Pointers', diff: 'Medium', url: 'https://leetcode.com/problems/3sum/', platform: 'LeetCode' },
+  { id: 'tp-3', title: 'Container With Most Water', pattern: 'Two Pointers', diff: 'Medium', url: 'https://leetcode.com/problems/container-with-most-water/', platform: 'LeetCode' },
+  { id: 'tp-4', title: 'Trapping Rain Water', pattern: 'Two Pointers', diff: 'Hard', url: 'https://leetcode.com/problems/trapping-rain-water/', platform: 'LeetCode' },
+  { id: 'bs-1', title: 'Binary Search Classic', pattern: 'Binary Search', diff: 'Easy', url: 'https://leetcode.com/problems/binary-search/', platform: 'LeetCode' },
+  { id: 'bs-2', title: 'Search in Rotated Sorted Array', pattern: 'Binary Search', diff: 'Medium', url: 'https://leetcode.com/problems/search-in-rotated-sorted-array/', platform: 'LeetCode' },
+  { id: 'bs-3', title: 'Koko Eating Bananas', pattern: 'Binary Search', diff: 'Medium', url: 'https://leetcode.com/problems/koko-eating-bananas/', platform: 'LeetCode' },
+  { id: 'bs-4', title: 'Median of Two Sorted Arrays', pattern: 'Binary Search', diff: 'Hard', url: 'https://leetcode.com/problems/median-of-two-sorted-arrays/', platform: 'LeetCode' },
+  { id: 'tr-1', title: 'Invert Binary Tree', pattern: 'Trees', diff: 'Easy', url: 'https://leetcode.com/problems/invert-binary-tree/', platform: 'LeetCode' },
+  { id: 'tr-2', title: 'Level Order Traversal (BFS)', pattern: 'Trees', diff: 'Medium', url: 'https://leetcode.com/problems/binary-tree-level-order-traversal/', platform: 'LeetCode' },
+  { id: 'tr-3', title: 'Validate Binary Search Tree', pattern: 'Trees', diff: 'Medium', url: 'https://leetcode.com/problems/validate-binary-search-tree/', platform: 'LeetCode' },
+  { id: 'tr-4', title: 'Lowest Common Ancestor', pattern: 'Trees', diff: 'Medium', url: 'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/', platform: 'LeetCode' },
+  { id: 'gr-1', title: 'Number of Islands', pattern: 'Graphs', diff: 'Medium', url: 'https://leetcode.com/problems/number-of-islands/', platform: 'LeetCode' },
+  { id: 'gr-2', title: 'Course Schedule (Topo Sort)', pattern: 'Graphs', diff: 'Medium', url: 'https://leetcode.com/problems/course-schedule/', platform: 'LeetCode' },
+  { id: 'gr-3', title: 'Rotting Oranges', pattern: 'Graphs', diff: 'Medium', url: 'https://leetcode.com/problems/rotting-oranges/', platform: 'LeetCode' },
+  { id: 'gr-4', title: 'Dijkstra Shortest Path', pattern: 'Graphs', diff: 'Hard', url: 'https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1', platform: 'GFG' },
+  { id: 'dp-1', title: 'Climbing Stairs', pattern: 'DP', diff: 'Easy', url: 'https://leetcode.com/problems/climbing-stairs/', platform: 'LeetCode' },
+  { id: 'dp-2', title: 'House Robber', pattern: 'DP', diff: 'Medium', url: 'https://leetcode.com/problems/house-robber/', platform: 'LeetCode' },
+  { id: 'dp-3', title: 'Coin Change', pattern: 'DP', diff: 'Medium', url: 'https://leetcode.com/problems/coin-change/', platform: 'LeetCode' },
+  { id: 'dp-4', title: 'Longest Common Subsequence', pattern: 'DP', diff: 'Medium', url: 'https://leetcode.com/problems/longest-common-subsequence/', platform: 'LeetCode' }
 ];
 
 const QUIZ_QS = [
@@ -115,7 +117,7 @@ export const ArenaHub: React.FC = () => {
           <p className="font-mono text-xs tracking-[0.28em] text-[#2cf3ff] uppercase mb-2 flex items-center gap-2">
             <Swords className="h-3.5 w-3.5" /> 05 · DSA Arena
           </p>
-          <h1 className="text-3xl md:text-5xl font-black">24 Patterns + Weak Areas</h1>
+          <h1 className="text-3xl md:text-5xl font-black">24 Patterns + Direct Links</h1>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           <div className="rounded-full border border-[#4aff8a]/40 bg-[#4aff8a]/12 px-3.5 py-1.5 text-xs font-mono font-bold text-[#4aff8a] inline-flex items-center gap-1.5">
@@ -212,16 +214,32 @@ export const ArenaHub: React.FC = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="text-xs font-mono text-white/65">{q.pattern} · {q.diff}</div>
-                        <div className="font-bold text-sm flex items-center gap-1.5 mt-0.5 text-white">
-                          {solved && <CheckCircle2 className="h-4 w-4 text-[#4aff8a]" />}
-                          {q.title}
-                        </div>
+                        <a
+                          href={q.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-sm flex items-center gap-1.5 mt-0.5 text-white hover:text-[#2cf3ff] transition"
+                        >
+                          {solved && <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />}
+                          <span>{q.title}</span>
+                          <ExternalLink className="h-3.5 w-3.5 text-white/50 shrink-0" />
+                        </a>
                       </div>
-                      {rev && (
-                        <span className="rounded bg-white/10 px-2 py-0.5 text-[11px] font-mono text-[#ffd479]">
-                          Due {rev.nextDue}
-                        </span>
-                      )}
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <a
+                          href={q.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#2cf3ff]/45 bg-[#2cf3ff]/15 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#7df9ff] hover:bg-[#2cf3ff]/25 transition"
+                        >
+                          {q.platform} <ExternalLink className="h-3 w-3" />
+                        </a>
+                        {rev && (
+                          <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-mono text-[#ffd479]">
+                            Due {rev.nextDue}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <div className="flex gap-1.5">
                       {(['hard', 'good', 'easy'] as const).map((lvl) => (
