@@ -570,3 +570,579 @@ export const FounderPage: React.FC<FounderPageProps> = ({
                     </p>
                   </div>
                 </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className={`${surfaceCardClass} p-6 space-y-2.5`}>
+                    <div className="inline-flex rounded-lg border border-[#5eead4]/[0.3] bg-[#2dd4bf]/[0.14] p-2">
+                      <Target className="h-5 w-5 text-[#5eead4]" />
+                    </div>
+                    <div className="text-sm font-bold text-white">Calm Focus</div>
+                    <p className="text-sm text-slate-200">
+                      Tab-first navigation on phone and desktop with zero endless scroll walls.
+                    </p>
+                  </div>
+                  <div className={`${surfaceCardClass} p-6 space-y-2.5`}>
+                    <div className="inline-flex rounded-lg border border-amber-300/[0.32] bg-amber-400/[0.12] p-2">
+                      <Sparkles className="h-5 w-5 text-amber-300" />
+                    </div>
+                    <div className="text-sm font-bold text-white">Zero Fake Hype</div>
+                    <p className="text-sm text-slate-200">
+                      Every metric reflects real progress, solved problems, and shipped work.
+                    </p>
+                  </div>
+                  <div className={`${surfaceCardClass} p-6 space-y-2.5`}>
+                    <div className="inline-flex rounded-lg border border-sky-300/[0.3] bg-sky-400/[0.14] p-2">
+                      <Layers className="h-5 w-5 text-sky-300" />
+                    </div>
+                    <div className="text-sm font-bold text-white">Hindi-First Clarity</div>
+                    <p className="text-sm text-slate-200">
+                      One-shot courses prioritize trusted Indian Hindi/Hinglish educators.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {publicTab === 'projects' && (
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Zeyloq Flagship Card — Selective Champagne-Gold Prestige Border */}
+                <div className="relative overflow-hidden rounded-2xl border border-amber-300/[0.38] bg-gradient-to-br from-[#122b3d]/[0.86] via-[#0c2130]/[0.86] to-[#1a221d]/[0.78] backdrop-blur-xl p-6 space-y-3 shadow-[0_18px_45px_-22px_rgba(251,191,36,0.22),inset_0_1px_0_rgba(253,230,138,0.25)]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-300/[0.75] via-[#fde68a]/[0.5] to-transparent"
+                  />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/[0.14] border border-amber-300/[0.45] px-3 py-0.5 font-mono text-xs font-bold text-amber-200">
+                    <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                    ACTIVE FLAGSHIP · LIVE
+                  </span>
+                  <h3 className="text-2xl font-bold text-white">Zeyloq — 3D Career OS</h3>
+                  <p className="text-sm text-slate-200">
+                    10-Hub Career OS with daily missions, DSA pattern folders, Hindi-first learning links, Resume ATS scorer, and live Supabase Founder Console.
+                  </p>
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <a
+                      href="https://zeyloq-live.vercel.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#34d399] via-[#2dd4bf] to-[#38bdf8] px-4 py-2 text-sm font-bold text-[#04141d] hover:brightness-110 transition"
+                    >
+                      Open Live App <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                    <a
+                      href="https://github.com/shauryprime/zeyloq-live"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#7dd3fc]/[0.28] bg-[#123047]/[0.72] px-4 py-2 text-sm font-semibold text-white hover:bg-[#193d58]/[0.85] transition"
+                    >
+                      <Github className="h-4 w-4" /> Repository
+                    </a>
+                  </div>
+                </div>
+
+                {/* HorizonStack — Cool Sky-Blue Identity (distinct from Zeyloq flagship gold) */}
+                <div className={`${surfaceCardClass} p-6 space-y-3`}>
+                  <span className="inline-block rounded-full bg-sky-500/[0.16] border border-sky-400/[0.42] px-3 py-0.5 font-mono text-xs font-bold text-sky-300">
+                    SEPARATE PROJECT · LIVE
+                  </span>
+                  <h3 className="text-2xl font-bold text-white">HorizonStack</h3>
+                  <p className="text-sm text-slate-200">
+                    Independent web platform focused on clean learning experiences — strictly separate from Zeyloq.
+                  </p>
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <a
+                      href="https://horizonstack.vercel.app"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-300/[0.45] bg-sky-400/[0.18] px-4 py-2 text-sm font-bold text-sky-100 hover:bg-sky-400/[0.28] transition"
+                    >
+                      Visit HorizonStack <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                    <a
+                      href="https://github.com/shauryprime/Horizonstack"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#7dd3fc]/[0.25] bg-[#123047]/[0.72] px-4 py-2 text-sm font-semibold text-white hover:bg-[#193d58]/[0.85] transition"
+                    >
+                      <Github className="h-4 w-4" /> Repository
+                    </a>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {publicTab === 'connect' && (
+              <div className="grid gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-5 space-y-3">
+                  <a
+                    href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${surfaceCardClass} flex items-center justify-between p-4 hover:border-[#38bdf8]/[0.45] hover:bg-[#133249]/[0.85] transition`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Linkedin className="h-5 w-5 text-sky-400" />
+                      <div>
+                        <div className="text-sm font-bold text-white">LinkedIn</div>
+                        <div className="text-xs text-slate-300">Connect &amp; Message</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-slate-300" />
+                  </a>
+                  <a
+                    href="https://github.com/shauryprime"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${surfaceCardClass} flex items-center justify-between p-4 hover:border-[#7dd3fc]/[0.45] hover:bg-[#133249]/[0.85] transition`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Github className="h-5 w-5 text-white" />
+                      <div>
+                        <div className="text-sm font-bold text-white">GitHub</div>
+                        <div className="text-xs text-slate-300">@shauryprime</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-slate-300" />
+                  </a>
+                  <a
+                    href="mailto:shaurysrivastava78@gmail.com"
+                    className={`${surfaceCardClass} flex items-center justify-between p-4 hover:border-[#5eead4]/[0.45] hover:bg-[#133249]/[0.85] transition`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Mail className="h-5 w-5 text-[#5eead4]" />
+                      <div>
+                        <div className="text-sm font-bold text-white">Email</div>
+                        <div className="text-xs text-slate-300 break-all">shaurysrivastava78@gmail.com</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-slate-300" />
+                  </a>
+                </div>
+
+                <form
+                  onSubmit={handleSubmitFeedback}
+                  className={`lg:col-span-7 ${surfaceCardClass} p-6 space-y-4`}
+                >
+                  <h3 className="text-xl font-bold text-white">Send Direct Feedback</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {['Feature Idea', 'Bug Report', 'Hindi Course Request', 'Collaboration'].map((t) => (
+                      <button
+                        type="button"
+                        key={t}
+                        onClick={() => setFbTopic(t)}
+                        className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                          fbTopic === t
+                            ? 'border border-[#6ee7b7]/[0.6] bg-[#6ee7b7]/[0.18] text-[#a7f3d0]'
+                            : 'border border-[#7dd3fc]/[0.20] bg-[#0b2030]/[0.7] text-slate-200 hover:bg-[#133047]/[0.82]'
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    rows={4}
+                    value={fbText}
+                    onChange={(e) => setFbText(e.target.value)}
+                    placeholder="Share your feedback, bug, or what feature Zeyloq should add next..."
+                    className={inputClass}
+                    required
+                    minLength={3}
+                    maxLength={2000}
+                  />
+                  {fbStatus && (
+                    <div
+                      className={`rounded-xl px-4 py-2.5 text-sm font-medium ${
+                        fbStatus.type === 'ok'
+                          ? 'bg-teal-500/[0.15] border border-teal-400/[0.4] text-[#5eead4]'
+                          : 'bg-rose-500/[0.15] border border-rose-400/[0.4] text-rose-200'
+                      }`}
+                    >
+                      {fbStatus.text}
+                    </div>
+                  )}
+                  <button type="submit" disabled={fbBusy} className={primaryBtnClass}>
+                    <Send className="h-4 w-4" /> {fbBusy ? 'Sending...' : 'Submit Feedback'}
+                  </button>
+                </form>
+              </div>
+            )}
+          </>
+        ) : !userEmail ? (
+          /* UNIFIED SINGLE SIGN-IN */
+          <section className={`mx-auto max-w-md ${heroCardClass} p-7 sm:p-8 space-y-5`}>
+            <div className="space-y-1.5 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2dd4bf]/[0.16] border border-[#5eead4]/[0.45] text-[#5eead4] shadow-[0_0_24px_-8px_rgba(45,212,191,0.65)]">
+                <LogIn className="h-6 w-6" />
+              </div>
+              <h2 className="text-2xl font-bold text-white">
+                {authMode === 'signin' ? 'Sign in to Zeyloq' : 'Create Student Account'}
+              </h2>
+              <p className="text-sm text-slate-200">
+                {authMode === 'signin'
+                  ? 'One login for students & Founder. Admin Console unlocks automatically for verified Founder accounts.'
+                  : 'Free student account. Sync features and updates stay cleanly tied to your email.'}
+              </p>
+            </div>
+
+            {!isCloudSyncActive ? (
+              <div className="rounded-xl border border-amber-400/[0.4] bg-amber-500/[0.15] p-4 text-sm text-amber-100">
+                Supabase environment variables are not active in this build.
+              </div>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-slate-200">Email</span>
+                  <input
+                    type="email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className={inputClass}
+                    required
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-xs font-semibold text-slate-200">Password</span>
+                  <input
+                    type="password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className={inputClass}
+                    required
+                  />
+                </label>
+                {authMsg && (
+                  <div
+                    className={`rounded-xl px-3.5 py-2.5 text-sm ${
+                      authMsg.type === 'ok'
+                        ? 'bg-teal-500/[0.15] border border-teal-400/[0.4] text-[#5eead4]'
+                        : 'bg-rose-500/[0.15] border border-rose-400/[0.4] text-rose-200'
+                    }`}
+                  >
+                    {authMsg.text}
+                  </div>
+                )}
+                <button type="submit" disabled={authLoading} className={`w-full ${primaryBtnClass}`}>
+                  {authLoading
+                    ? authMode === 'signin'
+                      ? 'Signing in...'
+                      : 'Creating account...'
+                    : authMode === 'signin'
+                      ? 'Sign In'
+                      : 'Create Account'}
+                </button>
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode((m) => (m === 'signin' ? 'signup' : 'signin'));
+                      setAuthMsg(null);
+                    }}
+                    className="text-xs font-semibold text-[#5eead4] hover:underline"
+                  >
+                    {authMode === 'signin'
+                      ? 'New student? Create a free account'
+                      : 'Already have an account? Sign in'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+        ) : !isAdmin ? (
+          /* Signed in as regular user — zero admin controls exposed */
+          <section className={`mx-auto max-w-lg ${heroCardClass} p-8 text-center space-y-4`}>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#5eead4]/[0.45] bg-[#2dd4bf]/[0.16]">
+              <CheckCircle2 className="h-7 w-7 text-[#5eead4]" />
+            </div>
+            <h2 className="text-2xl font-bold text-white">Account Active</h2>
+            <p className="text-sm text-slate-200">
+              Signed in as <strong className="text-white">{userEmail}</strong> (Standard Account). Admin controls are restricted to verified Founder accounts via database RLS.
+            </p>
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#7dd3fc]/[0.28] bg-[#123047]/[0.78] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#193d58]/[0.9] transition"
+            >
+              <LogOut className="h-4 w-4" /> Sign Out
+            </button>
+          </section>
+        ) : (
+          /* LIVE FOUNDER ADMIN CONSOLE — Selective Champagne-Gold Verified Banner */
+          <section className="space-y-6">
+            <div className="relative overflow-hidden rounded-2xl border border-amber-300/[0.42] bg-gradient-to-r from-[#13293a]/[0.88] via-[#102636]/[0.86] to-[#1d251b]/[0.82] backdrop-blur-xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-[0_14px_38px_-20px_rgba(251,191,36,0.28),inset_0_1px_0_rgba(253,230,138,0.25)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-300/[0.75] via-[#fde68a]/[0.4] to-[#5eead4]/[0.55]"
+              />
+              <div className="flex items-center gap-3">
+                <div className="rounded-xl border border-amber-300/[0.42] bg-amber-400/[0.14] p-2 shrink-0">
+                  <ShieldCheck className="h-6 w-6 text-amber-300" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 text-base font-bold text-white">
+                    Founder Admin Console
+                    <span className="rounded-full border border-amber-300/[0.45] bg-amber-400/[0.14] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-200">
+                      Verified Live
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-200">
+                    Verified as {userEmail} · Protected by PostgreSQL RLS
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#7dd3fc]/[0.28] bg-[#123047]/[0.78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#193d58]/[0.9] transition"
+              >
+                <LogOut className="h-4 w-4" /> Sign Out
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-b border-[#7dd3fc]/[0.18] pb-3">
+              {consoleTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setConsoleTab(tab.id)}
+                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                    consoleTab === tab.id
+                      ? 'border border-[#6ee7b7]/[0.62] bg-gradient-to-r from-[#2dd4bf]/[0.24] to-[#38bdf8]/[0.18] text-white shadow-[0_0_20px_-8px_rgba(45,212,191,0.55)]'
+                      : 'border border-[#7dd3fc]/[0.18] bg-[#0e2436]/[0.65] text-slate-200 hover:border-[#7dd3fc]/[0.35] hover:bg-[#133047]/[0.78]'
+                  }`}
+                >
+                  {tab.icon} {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {consoleTab === 'overview' && (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { label: 'Active Jobs (Live)', value: jobs.filter((j) => j.is_active).length, accent: 'text-[#5eead4]' },
+                  { label: 'Feedback Inbox', value: feedbackList.length, accent: 'text-sky-300' },
+                  { label: 'Local XP', value: state.xp, accent: 'text-amber-300' },
+                  { label: 'DSA Solved (Local)', value: state.solvedDsa.length, accent: 'text-[#6ee7b7]' }
+                ].map((m) => (
+                  <div key={m.label} className={`${surfaceCardClass} p-6`}>
+                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-300">
+                      {m.label}
+                    </div>
+                    <div className={`font-mono text-3xl font-black mt-2 ${m.accent}`}>
+                      {m.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {consoleTab === 'jobs' && (
+              <div className="grid gap-6 lg:grid-cols-12">
+                <form
+                  onSubmit={handleAddJob}
+                  className={`lg:col-span-5 ${surfaceCardClass} p-6 space-y-3.5`}
+                >
+                  <h3 className="text-lg font-bold text-white">Publish Live Job</h3>
+                  <input
+                    type="text"
+                    placeholder="Role (e.g. SDE Intern)"
+                    value={newRole}
+                    onChange={(e) => setNewRole(e.target.value)}
+                    className={inputClass}
+                    required
+                    minLength={2}
+                    maxLength={120}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Company"
+                    value={newCompany}
+                    onChange={(e) => setNewCompany(e.target.value)}
+                    className={inputClass}
+                    required
+                    minLength={2}
+                    maxLength={100}
+                  />
+                  <div className="flex gap-2">
+                    <select
+                      value={newTag}
+                      onChange={(e) => setNewTag(e.target.value)}
+                      className="rounded-xl border border-[#7dd3fc]/[0.24] bg-[#0a1d2c]/[0.92] px-3 py-2.5 text-sm text-white outline-none focus:border-[#5eead4]"
+                    >
+                      <option>Internship</option>
+                      <option>Full-Time</option>
+                      <option>Hackathon</option>
+                      <option>Remote</option>
+                    </select>
+                    <input
+                      type="url"
+                      placeholder="https://apply-link"
+                      value={newUrl}
+                      onChange={(e) => setNewUrl(e.target.value)}
+                      className={`flex-1 ${inputClass}`}
+                    />
+                  </div>
+                  {jobMsg && <div className="text-sm text-[#5eead4]">{jobMsg}</div>}
+                  <button type="submit" disabled={jobBusy} className={primaryBtnClass}>
+                    <Plus className="h-4 w-4" /> {jobBusy ? 'Publishing...' : 'Publish Live'}
+                  </button>
+                </form>
+
+                <div className={`lg:col-span-7 ${surfaceCardClass} p-6 space-y-3`}>
+                  <h3 className="text-lg font-bold text-white">All Jobs ({jobs.length})</h3>
+                  {jobs.length === 0 ? (
+                    <p className="text-sm text-slate-300">No jobs published yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {jobs.map((j) => (
+                        <div
+                          key={j.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[#7dd3fc]/[0.18] bg-[#0b2030]/[0.78] p-3.5"
+                        >
+                          <div>
+                            <div className="text-sm font-bold text-white flex items-center gap-2">
+                              {j.role}
+                              {!j.is_active && (
+                                <span className="rounded bg-slate-700 px-2 py-0.5 text-[11px] font-mono text-slate-200">
+                                  Hidden
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs text-slate-300">
+                              {j.company} · <span className="text-[#5eead4]">{j.tag}</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => void handleToggleJob(j)}
+                              title={j.is_active ? 'Hide job' : 'Show job'}
+                              className="rounded-lg border border-[#7dd3fc]/[0.22] p-2 text-slate-200 hover:bg-white/[0.1]"
+                            >
+                              {j.is_active ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                            </button>
+                            <button
+                              onClick={() => void handleDeleteJob(j.id)}
+                              title="Delete job"
+                              className="rounded-lg border border-[#7dd3fc]/[0.22] p-2 text-rose-300 hover:bg-rose-500/[0.2]"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {consoleTab === 'banner' && (
+              <div className={`${surfaceCardClass} p-6 space-y-4`}>
+                <h3 className="text-lg font-bold text-white">Live Broadcast Banner</h3>
+                <input
+                  type="text"
+                  value={bannerText}
+                  onChange={(e) => setBannerText(e.target.value)}
+                  placeholder="Leave empty to hide banner on Zeyloq"
+                  className={inputClass}
+                />
+                {bannerText.trim() && (
+                  <div className="rounded-xl border border-teal-400/[0.4] bg-teal-500/[0.15] px-4 py-2.5 text-sm font-medium text-[#5eead4]">
+                    Preview: {bannerText}
+                  </div>
+                )}
+                <div className="flex items-center gap-3">
+                  <button onClick={() => void handleSaveBanner()} className={primaryBtnClass}>
+                    Save Live Banner
+                  </button>
+                  {bannerStatus && <span className="text-sm text-[#5eead4]">{bannerStatus}</span>}
+                </div>
+              </div>
+            )}
+
+            {consoleTab === 'picks' && (
+              <div className={`${surfaceCardClass} p-6 space-y-4`}>
+                <h3 className="flex items-center gap-2 text-lg font-bold text-white">
+                  <Star className="h-5 w-5 text-amber-300" />
+                  Featured Picks (Live)
+                </h3>
+                <div className="grid gap-3 md:grid-cols-3">
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-amber-200">DSA Pick</span>
+                    <input
+                      type="text"
+                      value={picks.dsa}
+                      onChange={(e) => setPicks({ ...picks, dsa: e.target.value })}
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-[#5eead4]">Roadmap Pick</span>
+                    <input
+                      type="text"
+                      value={picks.roadmap}
+                      onChange={(e) => setPicks({ ...picks, roadmap: e.target.value })}
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-xs font-semibold text-sky-300">Studio Pick</span>
+                    <input
+                      type="text"
+                      value={picks.studio}
+                      onChange={(e) => setPicks({ ...picks, studio: e.target.value })}
+                      className={inputClass}
+                    />
+                  </label>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button onClick={() => void handleSavePicks()} className={primaryBtnClass}>
+                    Save Featured Picks
+                  </button>
+                  {picksStatus && <span className="text-sm text-[#5eead4]">{picksStatus}</span>}
+                </div>
+              </div>
+            )}
+
+            {consoleTab === 'inbox' && (
+              <div className={`${surfaceCardClass} p-6 space-y-3`}>
+                <h3 className="text-lg font-bold text-white">
+                  Student Feedback Inbox ({feedbackList.length})
+                </h3>
+                {feedbackList.length === 0 ? (
+                  <p className="text-sm text-slate-300">No feedback messages yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {feedbackList.map((f) => (
+                      <div
+                        key={f.id}
+                        className="rounded-xl border border-[#7dd3fc]/[0.18] bg-[#0b2030]/[0.78] p-4 flex items-start justify-between gap-4"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 text-xs font-mono text-[#5eead4]">
+                            <span>{f.topic}</span>
+                            <span className="text-slate-400">
+                              · {new Date(f.created_at).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                          <p className="text-sm text-slate-100 whitespace-pre-wrap">{f.message}</p>
+                        </div>
+                        <button
+                          onClick={() => void handleDeleteFeedback(f.id)}
+                          title="Delete feedback"
+                          className="rounded-lg border border-[#7dd3fc]/[0.22] p-2 text-rose-300 hover:bg-rose-500/[0.2] shrink-0"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+    </div>,
+    document.body
+  );
+};
+
+export default FounderPage;
