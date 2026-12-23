@@ -1,5 +1,20 @@
 import React, { useState } from 'react';
-import { Award, Copy, Download, Calculator, Braces, RotateCcw, Mail, Github, Linkedin } from 'lucide-react';
+import {
+  Award,
+  Copy,
+  Download,
+  Calculator,
+  Braces,
+  RotateCcw,
+  Mail,
+  Github,
+  Linkedin,
+  ArrowUpRight,
+  X,
+  Sparkles,
+  Target,
+  Compass
+} from 'lucide-react';
 import { getRank } from '../../core/hubs';
 import { useZeyloq } from '../../core/store';
 
@@ -8,6 +23,9 @@ export const IdentityHub: React.FC = () => {
   const rank = getRank(state.xp);
   const [copied, setCopied] = useState(false);
   const [imgErr, setImgErr] = useState(false);
+
+  const [founderOpen, setFounderOpen] = useState(false);
+  const [founderTab, setFounderTab] = useState<'story' | 'vision' | 'mission' | 'connect'>('story');
 
   const [cgpa, setCgpa] = useState(8.2);
   const [scale, setScale] = useState<'aktu' | 'cbse'>('aktu');
@@ -42,12 +60,12 @@ export const IdentityHub: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-8 pb-16">
       <div>
         <p className="font-mono text-xs tracking-[0.28em] text-[#ffd479] uppercase mb-2 flex items-center gap-2">
-          <Award className="h-3.5 w-3.5" /> 10 · Identity, Founder &amp; Tools
+          <Award className="h-3.5 w-3.5" /> 10 · Identity, Leadership &amp; Tools
         </p>
-        <h1 className="text-3xl md:text-5xl font-bold">Proof-of-Work &amp; Daily Tools</h1>
+        <h1 className="text-3xl md:text-5xl font-black tracking-tight">Proof-of-Work &amp; Daily Tools</h1>
       </div>
 
       <div className="glass-panel rounded-2xl p-6 space-y-4 border-[#ffd479]/35">
@@ -59,7 +77,7 @@ export const IdentityHub: React.FC = () => {
             <div className="text-2xl font-bold mt-1">
               {state.name ? `${state.name} · ` : ''}{state.goal} Builder
             </div>
-            <div className="text-xs text-white/60 mt-0.5">
+            <div className="text-xs text-white/75 mt-0.5">
               {state.year} · {state.level} · Best Streak: {state.bestStreak}d
             </div>
           </div>
@@ -70,13 +88,13 @@ export const IdentityHub: React.FC = () => {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd479] px-4 py-2 text-xs font-semibold text-black"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd479] px-4 py-2 text-xs font-bold text-black"
             >
               <Copy className="h-3.5 w-3.5" /> {copied ? 'Copied!' : 'Copy Summary'}
             </button>
             <button
               onClick={exportJson}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold hover:bg-white/15"
             >
               <Download className="h-3.5 w-3.5" /> Export My Data (JSON)
             </button>
@@ -91,9 +109,9 @@ export const IdentityHub: React.FC = () => {
             { l: 'Tracked Jobs', v: state.kanban.length, c: '#ffd479' },
             { l: 'Best Streak', v: `${state.bestStreak}d`, c: '#4aff8a' }
           ].map((stat) => (
-            <div key={stat.l} className="rounded-xl bg-white/5 p-3">
+            <div key={stat.l} className="rounded-xl bg-white/5 border border-white/10 p-3">
               <div className="font-mono text-2xl font-bold" style={{ color: stat.c }}>{stat.v}</div>
-              <div className="text-[11px] text-white/55 mt-0.5">{stat.l}</div>
+              <div className="text-xs text-white/75 mt-0.5">{stat.l}</div>
             </div>
           ))}
         </div>
@@ -112,12 +130,12 @@ export const IdentityHub: React.FC = () => {
               max="10"
               value={cgpa}
               onChange={(e) => setCgpa(Number(e.target.value))}
-              className="w-24 rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none"
+              className="w-24 rounded-xl border border-white/20 bg-black/60 px-3 py-2 text-sm outline-none"
             />
             <select
               value={scale}
               onChange={(e) => setScale(e.target.value as 'aktu' | 'cbse')}
-              className="flex-1 rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs outline-none"
+              className="flex-1 rounded-xl border border-white/20 bg-black/60 px-3 py-2 text-xs outline-none"
             >
               <option value="aktu">AKTU (×10)</option>
               <option value="cbse">Standard (×9.5)</option>
@@ -130,8 +148,8 @@ export const IdentityHub: React.FC = () => {
           <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#ffd479]">
             <Calculator className="h-4 w-4" /> CTC → Monthly In-Hand
           </div>
-          <label className="block text-xs text-white/60">
-            Annual CTC: <span className="text-white font-mono">₹{ctcLpa} LPA</span>
+          <label className="block text-xs text-white/80">
+            Annual CTC: <span className="text-white font-mono font-bold">₹{ctcLpa} LPA</span>
             <input
               type="range"
               min={3}
@@ -144,7 +162,7 @@ export const IdentityHub: React.FC = () => {
           <div className="text-3xl font-mono font-bold text-[#ffd479]">
             ~₹{monthlyEst.toLocaleString('en-IN')}/mo
           </div>
-          <p className="text-[11px] text-white/50">Rough estimate assuming ~78% fixed take-home before custom deductions.</p>
+          <p className="text-xs text-white/70">Rough estimate assuming ~78% fixed take-home before custom deductions.</p>
         </div>
 
         <div className="glass-panel rounded-2xl p-5 space-y-2.5">
@@ -155,87 +173,60 @@ export const IdentityHub: React.FC = () => {
             rows={3}
             value={jsonIn}
             onChange={(e) => setJsonIn(e.target.value)}
-            className="w-full rounded-xl border border-white/15 bg-black/50 p-2 text-xs font-mono outline-none"
+            className="w-full rounded-xl border border-white/20 bg-black/60 p-2 text-xs font-mono outline-none"
           />
           <button
             onClick={formatJson}
-            className="rounded-lg bg-[#b16dff]/25 border border-[#b16dff]/50 px-3 py-1.5 text-xs font-medium text-white hover:bg-[#b16dff]/35"
+            className="rounded-lg bg-[#b16dff]/25 border border-[#b16dff]/50 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#b16dff]/35"
           >
             Validate &amp; Pretty Print
           </button>
-          {jsonErr && <div className="text-[11px] text-[#ff6b81]">{jsonErr}</div>}
+          {jsonErr && <div className="text-xs text-[#ff6b81]">{jsonErr}</div>}
           {jsonOut && (
-            <pre className="rounded-lg bg-black/60 p-2 text-[10px] font-mono text-[#4aff8a] max-h-24 overflow-auto">
+            <pre className="rounded-lg bg-black/70 p-2 text-[11px] font-mono text-[#4aff8a] max-h-24 overflow-auto">
               {jsonOut}
             </pre>
           )}
         </div>
       </div>
 
-      <section className="glass-panel rounded-3xl p-6 sm:p-7 border border-[#4aff8a]/25">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          <div className="relative shrink-0">
-            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-[#4aff8a]/50 via-[#2cf3ff]/35 to-[#b16dff]/40 blur-sm" />
-            <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-2xl overflow-hidden border border-white/20 bg-[#07090d] flex items-center justify-center">
-              {!imgErr ? (
-               <img
-                 src="https://github.com/shauryprime.png?size=400"
-                  alt="Shaury Srivastava — Founder & CEO of ZEYLOQ"
-                  onError={() => setImgErr(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="font-mono text-2xl font-bold text-[#4aff8a]">SS</span>
-              )}
-            </div>
-          </div>
-
-          <div className="flex-1 text-center sm:text-left space-y-2.5">
-            <p className="font-mono text-[10px] tracking-[0.26em] text-[#4aff8a] uppercase">
-              About ZEYLOQ · Founder &amp; CEO
-            </p>
-            <h2 className="text-2xl font-bold text-white">Shaury Srivastava</h2>
-            <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-2xl">
-              B.Tech CSE student at Dr. A.P.J. Abdul Kalam Technical University (AKTU), Lucknow. Building ZEYLOQ to turn scattered student prep into one clear daily action system — learn, practice, build, apply, repeat.
-            </p>
-            <div className="flex flex-wrap justify-center sm:justify-start gap-2.5 pt-1">
-              <a
-                href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#2cf3ff]/40 bg-[#2cf3ff]/10 px-3.5 py-1.5 text-xs text-[#2cf3ff] hover:bg-[#2cf3ff]/20 transition"
-              >
-                <Linkedin className="h-3.5 w-3.5" /> LinkedIn
-              </a>
-              <a
-                href="https://github.com/shauryprime"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs text-white/85 hover:bg-white/15 transition"
-              >
-                <Github className="h-3.5 w-3.5" /> GitHub
-              </a>
-              <a
-                href="mailto:shaurysrivastava78@gmail.com"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#4aff8a]/40 bg-[#4aff8a]/10 px-3.5 py-1.5 text-xs text-[#4aff8a] hover:bg-[#4aff8a]/20 transition"
-              >
-                <Mail className="h-3.5 w-3.5" /> Email
-              </a>
-            </div>
-          </div>
+      {/* THE FOUNDER & CEO — HorizonStack-Grade Circular Orbital Showcase */}
+      <section className="pt-4 space-y-6">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-4 py-1 rounded-full bg-[#4aff8a]/12 border border-[#4aff8a]/40 font-mono text-[11px] font-bold uppercase tracking-[0.24em] text-[#4aff8a]">
+            Leadership · Architect of ZEYLOQ
+          </span>
+          <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
+            The Founder &amp; CEO
+          </h2>
         </div>
-      </section>
 
-      <div className="flex justify-end">
-        <button
-          onClick={resetDemo}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-white/60 hover:text-white"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> Reset Local Progress
-        </button>
-      </div>
-    </div>
-  );
-};
+        <div className="glass-panel rounded-3xl p-7 sm:p-10 grid md:grid-cols-12 gap-8 items-center border-[#4aff8a]/30">
+          <div className="md:col-span-5 flex justify-center">
+            <div className="p-3 rounded-full border-2 border-dashed border-[#4aff8a]/70 shadow-[0_0_46px_-8px_rgba(74,255,138,0.55)]">
+              <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-full overflow-hidden bg-[#070a0f] border-2 border-white/15 flex items-center justify-center">
+                {!imgErr ? (
+                  <img
+                    src="https://github.com/shauryprime.png?size=400"
+                    alt="Shaury Srivastava — Founder & CEO of ZEYLOQ"
+                    onError={() => setImgErr(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="font-mono text-4xl font-black text-[#4aff8a]">SS</span>
+                )}
+              </div>
+            </div>
+          </div>
 
-export default IdentityHub;
+          <div className="md:col-span-7 text-center md:text-left space-y-3.5">
+            <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+              Shaury Srivastava
+            </h3>
+            <div className="text-base sm:text-lg font-bold bg-gradient-to-r from-[#4aff8a] via-[#2cf3ff] to-white bg-clip-text text-transparent">
+              Founder &amp; CEO · B.Tech CSE
+            </div>
+            <div className="text-sm font-medium text-white/80">
+              Dr. A.P.J. Abdul Kalam Technical University, Lucknow
+            </div>
+            <p className="
