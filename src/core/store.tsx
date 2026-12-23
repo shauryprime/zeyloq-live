@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang } from './i18n';
-
+import { isCloudSyncActive, supabase } from './supabase';
 export type KanbanStage = 'saved' | 'applied' | 'oa' | 'interview' | 'offer';
 
 export interface KanbanItem {
