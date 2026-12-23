@@ -26,6 +26,7 @@ import { OnboardingModal } from './components/OnboardingModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { SettingsModal } from './components/SettingsModal';
 import { FounderPage } from './components/FounderPage';
+import { ZeyloqChatbot } from './components/ZeyloqChatbot';
 
 const CommandHub = lazy(() => import('./hubs/command/CommandHub'));
 const AtlasHub = lazy(() => import('./hubs/atlas/AtlasHub'));
