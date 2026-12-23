@@ -7,9 +7,8 @@ import {
   Braces,
   RotateCcw,
   Github,
-  Linkedin,
-  ArrowUpRight,
-  ShieldCheck
+Linkedin,
+  ArrowUpRight
 } from 'lucide-react';
 import { getRank } from '../../core/hubs';
 import { useZeyloq } from '../../core/store';
@@ -263,14 +262,7 @@ export const IdentityHub: React.FC = () => {
                 Explore Founder <ArrowUpRight className="h-4 w-4" />
               </button>
               <button
-                onClick={() => {
-                  setFounderMode('console');
-                  setFounderOpen(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#2cf3ff]/40 bg-[#2cf3ff]/12 hover:bg-[#2cf3ff]/22 px-4 py-2.5 text-sm font-semibold text-[#2cf3ff] transition"
-              >
-                <ShieldCheck className="h-4 w-4" /> Founder Console
-              </button>
+               
               <a
                 href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
                 target="_blank"
