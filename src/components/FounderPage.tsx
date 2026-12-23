@@ -479,6 +479,7 @@ export const FounderPage: React.FC<FounderPageProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            {(isAdmin || adminUnlocked) && (
             <div className="flex rounded-lg border border-white/15 bg-white/[0.05] p-0.5">
               <button
                 onClick={() => setMode('public')}
@@ -500,8 +501,9 @@ export const FounderPage: React.FC<FounderPageProps> = ({
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Console
-              </button>
+              </button> 
             </div>
+      )}
             <button
               onClick={onClose}
               aria-label="Close Founder Page"
@@ -569,7 +571,7 @@ export const FounderPage: React.FC<FounderPageProps> = ({
                     <Github className="h-3.5 w-3.5" /> GitHub <ArrowUpRight className="h-3 w-3" />
                   </a>
                   <a
-                    href="https://www.linkedin.com"
+                    href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/[0.12] transition"
