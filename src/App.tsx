@@ -334,7 +334,7 @@ export const App: React.FC = () => {
       {/* Sleek Dark-Glass Header matched natively to the 3D world */}
       <header className="no-print sticky top-0 z-30 border-b border-white/15 bg-[#05080d]/[0.72] backdrop-blur-2xl shadow-[0_8px_36px_rgba(0,0,0,0.45)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-5 py-3.5">
-          {/* Left: Menu + Glowing Zeyloq Brand */}
+          {/* Left: Menu + Hex Prism Zeyloq Brand */}
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMenuOpen(true)}
@@ -346,12 +346,44 @@ export const App: React.FC = () => {
             <button
               onClick={() => jumpToHub('command')}
               className="flex items-center gap-2.5 group"
+              aria-label="Zeyloq Home"
             >
-              <span className="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#4aff8a]/80 bg-[#4aff8a]/15 shadow-[0_0_18px_rgba(74,255,138,0.4)] group-hover:scale-105 transition">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#4aff8a]" />
-              </span>
-              <span className="text-lg sm:text-xl font-black tracking-[0.2em] text-white">
-                ZEY<span className="text-[#4aff8a]">LOQ</span>
+              <svg
+                viewBox="0 0 40 40"
+                className="h-9 w-9 shrink-0 drop-shadow-[0_0_14px_rgba(74,255,138,0.45)] transition-transform duration-200 group-hover:scale-105"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id="zlq-ring" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="50%" stopColor="#4aff8a" />
+                    <stop offset="100%" stopColor="#2cf3ff" />
+                  </linearGradient>
+                  <linearGradient id="zlq-core" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#0f1722" />
+                    <stop offset="100%" stopColor="#05080d" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M20 2.5L35.2 11.2V28.8L20 37.5L4.8 28.8V11.2L20 2.5Z"
+                  fill="url(#zlq-core)"
+                  stroke="url(#zlq-ring)"
+                  strokeWidth="2.4"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M12.5 13.5H27.5L14.5 26.5H27.5"
+                  stroke="url(#zlq-ring)"
+                  strokeWidth="3.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="27.5" cy="13.5" r="1.9" fill="#ffffff" />
+                <circle cx="12.5" cy="26.5" r="1.9" fill="#4aff8a" />
+              </svg>
+              <span className="flex items-baseline gap-0.5 text-lg sm:text-xl font-black tracking-[0.22em] text-white">
+                ZEY<span className="bg-gradient-to-r from-white via-[#4aff8a] to-[#2cf3ff] bg-clip-text text-transparent">LOQ</span>
               </span>
             </button>
           </div>
@@ -397,8 +429,8 @@ export const App: React.FC = () => {
               onClick={() => setAccountOpen(true)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
                 isFounderAdmin
-                  ? 'bg-[#4aff8a] text-[#04060a] shadow-[0_0_20px_rgba(74,255,138,0.3)] hover:brightness-110'
-                  : 'border border-white/25 bg-white/[0.12] text-white hover:bg-white/20'
+                  ? 'bg-[#4aff8a] text-[#04060a] shadow-[0_0_20px_rgba(74,255,138,0.35)] hover:brightness-110'
+                  : 'bg-white text-[#061018] shadow-[0_4px_18px_rgba(255,255,255,0.18)] hover:bg-[#e8f0f5]'
               }`}
               title="Student / Founder Account"
             >
@@ -416,9 +448,13 @@ export const App: React.FC = () => {
 
         {/* Live Broadcast Banner controlled by Founder Admin Console */}
         {liveBanner.trim() && (
-          <div className="border-t border-[#4aff8a]/25 bg-[#061116]/90 text-[#4aff8a] px-4 py-1.5 text-center text-xs sm:text-sm font-semibold flex items-center justify-center gap-2">
-            <Bell className="h-3.5 w-3.5 shrink-0" />
-            <span>{liveBanner}</span>
+          <div className="border-t border-white/70 bg-gradient-to-r from-[#eaf2f7] via-white to-[#eaf2f7] text-[#061018] px-4 py-2 text-center text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5 shadow-[0_4px_20px_rgba(0,0,0,0.28)]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#061018] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#4aff8a] uppercase shrink-0">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4aff8a] animate-pulse" />
+              Live
+            </span>
+            <Bell className="h-3.5 w-3.5 text-[#0f354b] shrink-0" />
+            <span className="text-[#061018] font-bold">{liveBanner}</span>
           </div>
         )}
       </header>
