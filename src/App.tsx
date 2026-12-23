@@ -332,7 +332,7 @@ export const App: React.FC = () => {
       <NeonCursor disabled={state.reducedMotion || state.quality3d === 'lite'} />
 
       {/* Sleek Dark-Glass Header matched natively to the 3D world */}
-      <header className="no-print sticky top-0 z-30 border-b border-white/15 bg-[#05080d]/[0.72] backdrop-blur-2xl shadow-[0_8px_36px_rgba(0,0,0,0.45)]">
+      <header className="no-print sticky top-0 z-30 border-b border-[#7dd3fc]/15 bg-[#091622]/[0.78] backdrop-blur-2xl shadow-[0_8px_36px_rgba(0,0,0,0.45)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-5 py-3.5">
           {/* Left: Menu + Hex Prism Zeyloq Brand */}
           <div className="flex items-center gap-3">
@@ -430,7 +430,7 @@ export const App: React.FC = () => {
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition ${
                 isFounderAdmin
                   ? 'bg-[#4aff8a] text-[#04060a] shadow-[0_0_20px_rgba(74,255,138,0.35)] hover:brightness-110'
-                  : 'bg-white text-[#061018] shadow-[0_4px_18px_rgba(255,255,255,0.18)] hover:bg-[#e8f0f5]'
+                  : 'bg-gradient-to-r from-[#e6f6f2] to-[#dceef7] text-[#081c26] shadow-[0_4px_16px_rgba(125,211,252,0.18)] hover:brightness-105'
               }`}
               title="Student / Founder Account"
             >
@@ -446,15 +446,15 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Broadcast Banner controlled by Founder Admin Console */}
+        {/* Live Broadcast Banner — sleek navy-teal-emerald frosted glass matched to 3D */}
         {liveBanner.trim() && (
-          <div className="border-t border-white/70 bg-gradient-to-r from-[#eaf2f7] via-white to-[#eaf2f7] text-[#061018] px-4 py-2 text-center text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5 shadow-[0_4px_20px_rgba(0,0,0,0.28)]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#061018] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#4aff8a] uppercase shrink-0">
+          <div className="border-t border-[#7dd3fc]/20 bg-gradient-to-r from-[#0d2233]/[0.88] via-[#133339]/[0.88] to-[#0d2233]/[0.88] backdrop-blur-xl text-[#eef6f9] px-4 py-2 text-center text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6ee7b7]/35 bg-[#6ee7b7]/[0.14] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#a7f3d0] uppercase shrink-0">
               <span className="h-1.5 w-1.5 rounded-full bg-[#4aff8a] animate-pulse" />
               Live
             </span>
-            <Bell className="h-3.5 w-3.5 text-[#0f354b] shrink-0" />
-            <span className="text-[#061018] font-bold">{liveBanner}</span>
+            <Bell className="h-3.5 w-3.5 text-[#bae6fd] shrink-0" />
+            <span className="text-[#f0f9ff] font-medium tracking-wide">{liveBanner}</span>
           </div>
         )}
       </header>
