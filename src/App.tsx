@@ -335,39 +335,46 @@ export const App: React.FC = () => {
       />
 
       <NeonCursor disabled={state.reducedMotion || state.quality3d === 'lite'} />
-
-      <header className="no-print sticky top-0 z-30 border-b border-white/10 bg-[#050507]/70 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+<header className="no-print sticky top-0 z-30 border-b border-white/15 bg-[#04060a]/85 backdrop-blur-2xl shadow-[0_8px_40px_rgba(0,0,0,0.55)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
+          {/* Bold Glowing Brand Mark */}
           <button
             onClick={() => jumpToHub('command')}
-            className="flex items-center gap-2 font-bold tracking-[0.18em] text-sm"
+            className="flex items-center gap-3 group"
           >
-            <span className="h-2.5 w-2.5 rounded-full bg-[#4aff8a] shadow-[0_0_12px_#4aff8a]" />
-            ZEYLOQ
+            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#4aff8a]/80 bg-[#4aff8a]/15 shadow-[0_0_20px_rgba(74,255,138,0.45)] group-hover:scale-105 transition">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#4aff8a]" />
+            </span>
+            <span className="text-lg sm:text-xl font-black tracking-[0.22em] text-white">
+              ZEY<span className="text-[#4aff8a]">LOQ</span>
+            </span>
+            <span className="hidden sm:inline-block rounded-full border border-[#4aff8a]/35 bg-[#4aff8a]/10 px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-[#4aff8a] uppercase">
+              OS v2
+            </span>
           </button>
 
+          {/* Crisp High-Contrast Action Pills */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
                 setViewMode((m) => (m === 'scroll' ? 'single' : 'scroll'));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                 viewMode === 'scroll'
-                  ? 'border-[#4aff8a]/50 bg-[#4aff8a]/15 text-[#4aff8a]'
-                  : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10'
+                  ? 'border-[#4aff8a]/70 bg-[#4aff8a]/20 text-[#4aff8a] shadow-[0_0_16px_rgba(74,255,138,0.2)]'
+                  : 'border-white/20 bg-white/10 text-white hover:bg-white/15'
               }`}
-              title="Toggle Scroll-Driven All Worlds vs Single Hub"
             >
               <Layers className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{viewMode === 'scroll' ? 'Scroll Mode' : 'Tab Mode'}</span>
             </button>
             <button
               onClick={scrollToTunnel}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                 viewMode === 'tunnel'
-                  ? 'border-[#b16dff] bg-[#b16dff]/20 text-white'
-                  : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10'
+                  ? 'border-[#b16dff] bg-[#b16dff]/25 text-white'
+                  : 'border-white/20 bg-white/10 text-white hover:bg-white/15'
               }`}
             >
               <Grid className="h-3.5 w-3.5" />
@@ -375,7 +382,7 @@ export const App: React.FC = () => {
             </button>
             <button
               onClick={() => setPaletteOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/15"
               title="Command Palette (Ctrl+K)"
             >
               <Command className="h-3.5 w-3.5" />
@@ -383,35 +390,39 @@ export const App: React.FC = () => {
             </button>
             <button
               onClick={() => updateState('lang', state.lang === 'en' ? 'hi' : 'en')}
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-mono text-white/80 hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-mono font-bold text-white hover:bg-white/15"
             >
               <Globe className="h-3.5 w-3.5" />
               {state.lang.toUpperCase()}
             </button>
             <button
               onClick={() => updateState('quality3d', state.quality3d === 'full' ? 'lite' : 'full')}
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-mono text-[#4aff8a] hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#4aff8a]/50 bg-[#4aff8a]/15 px-3.5 py-2 text-xs font-mono font-bold text-[#4aff8a] hover:bg-[#4aff8a]/25"
             >
-              <Sparkles className="h-3 w-3" />
+              <Sparkles className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{state.quality3d === 'full' ? t.fullMode : t.liteMode}</span>
             </button>
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 pb-2.5 scrollbar-none">
-          {HUBS.map((h) => (
-            <button
-              key={h.id}
-              onClick={() => jumpToHub(h.id)}
-              className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-mono transition ${
-                activeHub === h.id && viewMode !== 'tunnel'
-                  ? 'border-white/45 bg-white/15 text-white'
-                  : 'border-white/10 bg-transparent text-white/55 hover:text-white'
-              }`}
-            >
-              <span style={{ color: h.accent }}>{h.num}</span> {h.title}
-            </button>
-          ))}
+        {/* Bolder, Brighter Hub Chip Bar */}
+        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-5 pb-3 scrollbar-none">
+          {HUBS.map((h) => {
+            const isAct = activeHub === h.id && viewMode !== 'tunnel';
+            return (
+              <button
+                key={h.id}
+                onClick={() => jumpToHub(h.id)}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-mono font-semibold tracking-wide transition ${
+                  isAct
+                    ? 'bg-white/15 text-white border-white/60 shadow-[0_0_16px_rgba(255,255,255,0.12)]'
+                    : 'border-white/15 bg-black/40 text-white/75 hover:text-white hover:border-white/35'
+                }`}
+              >
+                <span style={{ color: h.accent }}>{h.num}</span> {h.title}
+              </button>
+            );
+          })}
         </div>
       </header>
 
