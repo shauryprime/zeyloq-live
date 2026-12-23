@@ -1,11 +1,11 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Command, Grid, Globe, Sparkles, Search, X, Layers } from 'lucide-react';
+import { Command, Grid, Globe, Sparkles, Search, X, Layers, Settings } from 'lucide-react';
 import { HUBS, type HubId, type SceneMode } from './core/hubs';
 import { UI_TEXT } from './core/i18n';
 import { useZeyloq } from './core/store';
 import { SceneCanvas } from './scene3d/SceneCanvas';
 import { OnboardingModal } from './components/OnboardingModal';
-
+import { SettingsModal } from './components/SettingsModal';
 const CommandHub = lazy(() => import('./hubs/command/CommandHub'));
 const AtlasHub = lazy(() => import('./hubs/atlas/AtlasHub'));
 const RoadmapsHub = lazy(() => import('./hubs/roadmaps/RoadmapsHub'));
@@ -167,7 +167,7 @@ export const App: React.FC = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQ, setPaletteQ] = useState('');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-
+const [settingsOpen, setSettingsOpen] = useState(false);
   const [sceneBlend, setSceneBlend] = useState<{
     mode: SceneMode;
     nextMode?: SceneMode;
@@ -243,6 +243,7 @@ export const App: React.FC = () => {
       } else if (e.key === 'Escape') {
         setPaletteOpen(false);
         setOnboardingOpen(false);
+        setSettingsOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -401,6 +402,14 @@ export const App: React.FC = () => {
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{state.quality3d === 'full' ? t.fullMode : t.liteMode}</span>
+            </button>
+            <button
+              onClick={() => setSettingsOpen(true)}
+              className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 transition"
+              title="Central Settings"
+              aria-label="Open Settings"
+            >
+              <Settings className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -610,6 +619,14 @@ export const App: React.FC = () => {
       </main>
 
       <OnboardingModal open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onEditProfile={() => {
+          setSettingsOpen(false);
+          setOnboardingOpen(true);
+        }}
+      />
 
       {paletteOpen && (
         <div className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/70 backdrop-blur-sm p-4 pt-24">
