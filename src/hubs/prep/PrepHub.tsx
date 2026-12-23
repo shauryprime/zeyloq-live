@@ -1,5 +1,30 @@
 import React, { useState } from 'react';
-import { BookOpen, Layers, MessageSquare, Zap, CheckCircle2, Circle, ClipboardCheck } from 'lucide-react';
+import {
+  BookOpen,
+  Layers,
+  MessageSquare,
+  Zap,
+  CheckCircle2,
+  Circle,
+  ClipboardCheck,
+  ExternalLink,
+  Youtube
+} from 'lucide-react';
+
+const TAG_LINKS: Record<string, { label: string; url: string }> = {
+  OS: { label: 'Love Babbar OS (HI)', url: 'https://www.youtube.com/watch?v=3obEP8eLsCw' },
+  DBMS: { label: 'Love Babbar DBMS (HI)', url: 'https://www.youtube.com/watch?v=dl00fOOYLOM' },
+  CN: { label: 'Core CS 1-Shot (HI)', url: 'https://www.youtube.com/watch?v=c8lY_qmXxpI' },
+  OOP: { label: 'Gate Smashers OOP (HI)', url: 'https://www.youtube.com/watch?v=zCja0Jd52KU' }
+};
+
+const QUICK_ONE_SHOTS = [
+  { label: 'OS 1-Shot (Babbar)', url: 'https://www.youtube.com/watch?v=3obEP8eLsCw' },
+  { label: 'OS Interview Qs (GS)', url: 'https://www.youtube.com/watch?v=h8J7X1cEG4E' },
+  { label: 'DBMS 1-Shot (Babbar)', url: 'https://www.youtube.com/watch?v=dl00fOOYLOM' },
+  { label: 'DBMS Interview Qs (GS)', url: 'https://www.youtube.com/watch?v=YeYl-s7KAFM' },
+  { label: 'All Core CS Notes (GS)', url: 'https://www.gatesmashers.com/resources' }
+];
 
 const DUAL_CARDS = [
   { tag: 'OS', q: 'Deadlock & Coffman Conditions', exam: 'Write the 4 necessary conditions (Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait) + RAG diagram and Banker’s Algorithm steps.', interview: 'How does Linux/DB actually prevent deadlocks? Lock ordering, timeouts, and wait-die/wound-wait schemes.' },
@@ -80,6 +105,23 @@ export const PrepHub: React.FC = () => {
         </div>
       </div>
 
+      <div className="glass-panel rounded-2xl p-4 border border-[#ff6b81]/30 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#ff9aa9] uppercase mr-1">
+          <Youtube className="h-4 w-4" /> Hindi One-Shots:
+        </span>
+        {QUICK_ONE_SHOTS.map((q) => (
+          <a
+            key={q.label}
+            href={q.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-mono font-semibold text-white hover:border-[#ff6b81]/60 hover:bg-[#ff6b81]/20 transition"
+          >
+            {q.label} <ExternalLink className="h-3 w-3 opacity-75" />
+          </a>
+        ))}
+      </div>
+
       {tab === 'dual' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -102,23 +144,47 @@ export const PrepHub: React.FC = () => {
           <div className="grid gap-3 md:grid-cols-2">
             {DUAL_CARDS.map((c) => {
               const isRev = Boolean(reviewed[c.q]);
+              const link = TAG_LINKS[c.tag];
               return (
-                <button
+                <div
                   key={c.q}
                   onClick={() => setReviewed((r) => ({ ...r, [c.q]: !r[c.q] }))}
-                  className={`glass-panel rounded-xl p-4 space-y-2 text-left transition ${isRev ? 'border-[#4aff8a]/45' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setReviewed((r) => ({ ...r, [c.q]: !r[c.q] }));
+                    }
+                  }}
+                  className={`glass-panel rounded-xl p-4 space-y-2 text-left transition cursor-pointer ${isRev ? 'border-[#4aff8a]/45' : ''}`}
                 >
-                  <div className="flex items-center justify-between text-xs font-mono uppercase">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono uppercase">
                     <span className="text-[#b16dff] font-bold">{c.tag}</span>
-                    {isRev ? (
-                      <span className="inline-flex items-center gap-1 text-[#4aff8a]"><CheckCircle2 className="h-3.5 w-3.5" /> Revised</span>
-                    ) : (
-                      <span className="text-white/50">Tap to mark</span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {link && (
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#ff6b81]/50 bg-[#ff6b81]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#ffb3bf] hover:bg-[#ff6b81]/30 transition normal-case"
+                        >
+                          <Youtube className="h-3 w-3" /> {link.label}
+                        </a>
+                      )}
+                      {isRev ? (
+                        <span className="inline-flex items-center gap-1 text-[#4aff8a]">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Revised
+                        </span>
+                      ) : (
+                        <span className="text-white/50">Tap</span>
+                      )}
+                    </div>
                   </div>
                   <div className="font-bold text-sm text-white">{c.q}</div>
                   <p className="text-xs text-white/80 leading-relaxed">{mode === 'exam' ? c.exam : c.interview}</p>
-                </button>
+                </div>
               );
             })}
           </div>
