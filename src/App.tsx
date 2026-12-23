@@ -750,6 +750,10 @@ export const App: React.FC = () => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
+      <ZeyloqChatbot
+        onJumpHub={jumpToHub}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
 
       {paletteOpen && (
         <div
