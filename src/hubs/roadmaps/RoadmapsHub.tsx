@@ -1,6 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { GitBranch, CheckCircle2, Circle, StickyNote, ArrowRight, Clock } from 'lucide-react';
+import {
+  GitBranch,
+  CheckCircle2,
+  Circle,
+  StickyNote,
+  ArrowRight,
+  Clock,
+  ExternalLink,
+  Youtube,
+  BookOpen
+} from 'lucide-react';
 import { useZeyloq } from '../../core/store';
+import { getNodeResource } from '../../core/learningLinks';
 
 interface Track {
   id: string;
@@ -92,7 +103,13 @@ export const RoadmapsHub: React.FC = () => {
       for (let ni = 0; ni < p.nodes.length; ni++) {
         const id = `${track.id}-${pi + 1}-${ni + 1}`;
         if (!state.completedNodes.includes(id)) {
-          return { id, label: p.nodes[ni], phaseTitle: p.title, effort: pi === 0 ? '~1.5h' : pi === 3 ? '~3h' : '~2h' };
+          return {
+            id,
+            label: p.nodes[ni],
+            phaseTitle: p.title,
+            effort: pi === 0 ? '~1.5h' : pi === 3 ? '~3h' : '~2h',
+            resource: getNodeResource(id, p.nodes[ni])
+          };
         }
       }
     }
@@ -106,9 +123,9 @@ export const RoadmapsHub: React.FC = () => {
           <p className="font-mono text-xs tracking-[0.28em] text-[#2cf3ff] uppercase mb-2 flex items-center gap-2">
             <GitBranch className="h-3.5 w-3.5" /> 03 · Roadmaps
           </p>
-          <h1 className="text-3xl md:text-5xl font-black">6 Tracks · 96 Interactive Nodes</h1>
+          <h1 className="text-3xl md:text-5xl font-black">6 Tracks · 96 Linked Nodes</h1>
           <p className="text-sm text-white/75 mt-2">
-            Every checked node adds <span className="text-[#4aff8a] font-mono font-bold">+25 XP</span> and updates your live ETA.
+            Har topic par direct free <span className="text-[#ff6b81] font-semibold">YouTube 1-Shot</span> (short courses) ya <span className="text-[#2cf3ff] font-semibold">Official Guide</span> (deep topics) link attached hai.
           </p>
         </div>
         <div className="glass-panel rounded-xl px-4 py-3 text-right min-w-[160px]">
@@ -146,23 +163,42 @@ export const RoadmapsHub: React.FC = () => {
               Continue Where You Left Off · Next Best Action
             </p>
             <h2 className="text-xl font-bold text-white">{nextNode.label}</h2>
-            <p className="text-xs text-white/75 flex items-center gap-3">
+            <p className="text-xs text-white/75 flex flex-wrap items-center gap-3">
               <span>{nextNode.phaseTitle}</span>
               <span className="inline-flex items-center gap-1 font-mono text-[#2cf3ff]">
                 <Clock className="h-3.5 w-3.5" /> Est. {nextNode.effort}
               </span>
             </p>
           </div>
-          <button
-            onClick={() => toggleNode(nextNode.id)}
-            className="inline-flex items-center gap-2 rounded-full border border-[#4aff8a]/60 bg-[#4aff8a]/20 px-5 py-2.5 text-xs font-mono font-bold text-[#4aff8a] hover:bg-[#4aff8a]/30 transition"
-          >
-            Mark Complete (+25 XP) <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={nextNode.resource.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-mono font-bold transition ${
+                nextNode.resource.kind === 'youtube'
+                  ? 'border-[#ff6b81]/60 bg-[#ff6b81]/20 text-[#ffb3bf] hover:bg-[#ff6b81]/30'
+                  : 'border-[#2cf3ff]/60 bg-[#2cf3ff]/20 text-[#7df9ff] hover:bg-[#2cf3ff]/30'
+              }`}
+            >
+              {nextNode.resource.kind === 'youtube' ? (
+                <Youtube className="h-3.5 w-3.5" />
+              ) : (
+                <BookOpen className="h-3.5 w-3.5" />
+              )}
+              Open {nextNode.resource.label} <ExternalLink className="h-3 w-3" />
+            </a>
+            <button
+              onClick={() => toggleNode(nextNode.id)}
+              className="inline-flex items-center gap-2 rounded-full border border-[#4aff8a]/60 bg-[#4aff8a]/20 px-5 py-2.5 text-xs font-mono font-bold text-[#4aff8a] hover:bg-[#4aff8a]/30 transition"
+            >
+              Mark Complete (+25 XP) <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       ) : (
         <div className="glass-panel rounded-2xl p-5 border border-[#4aff8a]/50 text-center text-sm font-bold text-[#4aff8a]">
-          🎉 {track.name} track complete! Pick another track or build a project in Studio.
+          {track.name} track complete! Pick another track or build a project in Studio.
         </div>
       )}
 
@@ -184,11 +220,11 @@ export const RoadmapsHub: React.FC = () => {
                   const nodeId = `${track.id}-${pi + 1}-${ni + 1}`;
                   const done = state.completedNodes.includes(nodeId);
                   const isNext = nextNode?.id === nodeId;
+                  const res = getNodeResource(nodeId, node);
                   return (
-                    <button
+                    <div
                       key={nodeId}
-                      onClick={() => toggleNode(nodeId)}
-                      className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                      className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${
                         done
                           ? 'border-[#4aff8a]/40 bg-[#4aff8a]/12 text-white'
                           : isNext
@@ -196,21 +232,45 @@ export const RoadmapsHub: React.FC = () => {
                             : 'border-white/15 bg-white/[0.04] text-white/85 hover:bg-white/[0.09]'
                       }`}
                     >
-                      {done ? (
-                        <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
-                      ) : (
-                        <Circle className={`h-4 w-4 shrink-0 ${isNext ? 'text-[#2cf3ff]' : 'text-white/45'}`} />
-                      )}
-                      <span className={done ? 'line-through opacity-80' : 'font-medium'}>{node}</span>
-                      {isNext && !done && (
-                        <span className="ml-auto rounded-full bg-[#2cf3ff]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2cf3ff]">
-                          NEXT
+                      <button
+                        onClick={() => toggleNode(nodeId)}
+                        className="flex flex-1 items-center gap-2.5 text-left min-w-0"
+                      >
+                        {done ? (
+                          <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
+                        ) : (
+                          <Circle className={`h-4 w-4 shrink-0 ${isNext ? 'text-[#2cf3ff]' : 'text-white/45'}`} />
+                        )}
+                        <span className={`truncate ${done ? 'line-through opacity-80' : 'font-medium'}`}>
+                          {node}
                         </span>
-                      )}
-                      {(!isNext || done) && (
-                        <span className="ml-auto font-mono text-xs text-[#4aff8a]">+25</span>
-                      )}
-                    </button>
+                        {isNext && !done && (
+                          <span className="rounded-full bg-[#2cf3ff]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2cf3ff] shrink-0">
+                            NEXT
+                          </span>
+                        )}
+                      </button>
+
+                      <a
+                        href={res.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-mono font-bold shrink-0 transition ${
+                          res.kind === 'youtube'
+                            ? 'border-[#ff6b81]/50 bg-[#ff6b81]/15 text-[#ffadb9] hover:bg-[#ff6b81]/30'
+                            : 'border-[#2cf3ff]/45 bg-[#2cf3ff]/15 text-[#7df9ff] hover:bg-[#2cf3ff]/30'
+                        }`}
+                        title={res.label}
+                      >
+                        {res.kind === 'youtube' ? (
+                          <Youtube className="h-3 w-3" />
+                        ) : (
+                          <BookOpen className="h-3 w-3" />
+                        )}
+                        <span className="hidden sm:inline">{res.kind === 'youtube' ? 'YT' : 'Guide'}</span>
+                        <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    </div>
                   );
                 })}
               </div>
