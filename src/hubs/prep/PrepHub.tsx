@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Layers, MessageSquare, Zap } from 'lucide-react';
+import { BookOpen, Layers, MessageSquare, Zap, CheckCircle2, Circle, ClipboardCheck } from 'lucide-react';
 
 const DUAL_CARDS = [
   { tag: 'OS', q: 'Deadlock & Coffman Conditions', exam: 'Write the 4 necessary conditions (Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait) + RAG diagram and Banker’s Algorithm steps.', interview: 'How does Linux/DB actually prevent deadlocks? Lock ordering, timeouts, and wait-die/wound-wait schemes.' },
@@ -34,10 +34,23 @@ const HR_VAULT = [
   { title: 'Why should we hire you?', star: 'Match 2 skills from JD + prove ownership with a live GitHub/deployed link instead of generic adjectives.' }
 ];
 
+const READINESS_CHECKS = [
+  'Can explain 2 shipped projects end-to-end (architecture + trade-offs)',
+  'Revised OS, DBMS, CN & OOP high-frequency Q&As',
+  'Comfortable explaining time & space complexity out loud',
+  'Prepared 3 concise STAR behavioral stories',
+  'Practiced 2–3 mock coding problems under a timer'
+];
+
 export const PrepHub: React.FC = () => {
-  const [tab, setTab] = useState<'dual' | 'apt' | 'sd' | 'hr'>('dual');
+  const [tab, setTab] = useState<'dual' | 'apt' | 'sd' | 'hr' | 'check'>('dual');
   const [mode, setMode] = useState<'exam' | 'interview'>('interview');
   const [picked, setPicked] = useState<Record<number, number>>({});
+  const [reviewed, setReviewed] = useState<Record<string, boolean>>({});
+  const [checked, setChecked] = useState<boolean[]>([false, false, false, false, false]);
+
+  const reviewedCount = Object.values(reviewed).filter(Boolean).length;
+  const readyCount = checked.filter(Boolean).length;
 
   return (
     <div className="space-y-6 pb-16">
@@ -46,19 +59,20 @@ export const PrepHub: React.FC = () => {
           <p className="font-mono text-xs tracking-[0.28em] text-[#b16dff] uppercase mb-2 flex items-center gap-2">
             <BookOpen className="h-3.5 w-3.5" /> 06 · Prep Bridge
           </p>
-          <h1 className="text-3xl md:text-5xl font-bold">Exam → Interview Bridge</h1>
+          <h1 className="text-3xl md:text-5xl font-black">Exam → Interview Bridge</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           {[
-            { k: 'dual', label: 'Core CS (8)' },
+            { k: 'dual', label: `Core CS (${reviewedCount}/${DUAL_CARDS.length})` },
             { k: 'apt', label: 'Aptitude Lab' },
             { k: 'sd', label: 'System Design' },
-            { k: 'hr', label: 'HR STAR Vault' }
+            { k: 'hr', label: 'HR STAR Vault' },
+            { k: 'check', label: `Readiness (${readyCount}/5)` }
           ].map((t) => (
             <button
               key={t.k}
               onClick={() => setTab(t.k as typeof tab)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs ${tab === t.k ? 'border-[#b16dff] bg-[#b16dff]/20 text-white' : 'border-white/15 bg-white/5 text-white/65'}`}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold ${tab === t.k ? 'border-[#b16dff] bg-[#b16dff]/25 text-white' : 'border-white/15 bg-white/5 text-white/75'}`}
             >
               {t.label}
             </button>
@@ -68,28 +82,45 @@ export const PrepHub: React.FC = () => {
 
       {tab === 'dual' && (
         <div className="space-y-4">
-          <div className="flex gap-2">
-            <button
-              onClick={() => setMode('exam')}
-              className={`rounded-full border px-4 py-1.5 text-xs font-medium ${mode === 'exam' ? 'border-[#ffd479] bg-[#ffd479]/20 text-[#ffd479]' : 'border-white/15 bg-white/5 text-white/65'}`}
-            >
-              University Exam Mode
-            </button>
-            <button
-              onClick={() => setMode('interview')}
-              className={`rounded-full border px-4 py-1.5 text-xs font-medium ${mode === 'interview' ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]' : 'border-white/15 bg-white/5 text-white/65'}`}
-            >
-              Product Interview Mode
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex gap-2">
+              <button
+                onClick={() => setMode('exam')}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${mode === 'exam' ? 'border-[#ffd479] bg-[#ffd479]/20 text-[#ffd479]' : 'border-white/15 bg-white/5 text-white/75'}`}
+              >
+                University Exam Mode
+              </button>
+              <button
+                onClick={() => setMode('interview')}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${mode === 'interview' ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]' : 'border-white/15 bg-white/5 text-white/75'}`}
+              >
+                Product Interview Mode
+              </button>
+            </div>
+            <span className="font-mono text-xs text-white/70">Tap any card to mark revised</span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
-            {DUAL_CARDS.map((c) => (
-              <div key={c.q} className="glass-panel rounded-xl p-4 space-y-2">
-                <div className="text-[10px] font-mono uppercase text-[#b16dff]">{c.tag}</div>
-                <div className="font-semibold text-sm">{c.q}</div>
-                <p className="text-xs text-white/75 leading-relaxed">{mode === 'exam' ? c.exam : c.interview}</p>
-              </div>
-            ))}
+            {DUAL_CARDS.map((c) => {
+              const isRev = Boolean(reviewed[c.q]);
+              return (
+                <button
+                  key={c.q}
+                  onClick={() => setReviewed((r) => ({ ...r, [c.q]: !r[c.q] }))}
+                  className={`glass-panel rounded-xl p-4 space-y-2 text-left transition ${isRev ? 'border-[#4aff8a]/45' : ''}`}
+                >
+                  <div className="flex items-center justify-between text-xs font-mono uppercase">
+                    <span className="text-[#b16dff] font-bold">{c.tag}</span>
+                    {isRev ? (
+                      <span className="inline-flex items-center gap-1 text-[#4aff8a]"><CheckCircle2 className="h-3.5 w-3.5" /> Revised</span>
+                    ) : (
+                      <span className="text-white/50">Tap to mark</span>
+                    )}
+                  </div>
+                  <div className="font-bold text-sm text-white">{c.q}</div>
+                  <p className="text-xs text-white/80 leading-relaxed">{mode === 'exam' ? c.exam : c.interview}</p>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -98,10 +129,10 @@ export const PrepHub: React.FC = () => {
         <div className="grid gap-3 md:grid-cols-2">
           {APTITUDE.map((item, qi) => (
             <div key={item.q} className="glass-panel rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-[#2cf3ff]">
+              <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#2cf3ff]">
                 <Zap className="h-3.5 w-3.5" /> Quant / Logic #{qi + 1}
               </div>
-              <p className="text-sm font-medium">{item.q}</p>
+              <p className="text-sm font-semibold text-white">{item.q}</p>
               <div className="grid grid-cols-2 gap-2">
                 {item.opts.map((o, oi) => {
                   const chosen = picked[qi] === oi;
@@ -110,12 +141,12 @@ export const PrepHub: React.FC = () => {
                     <button
                       key={o}
                       onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))}
-                      className={`rounded-lg border px-3 py-1.5 text-xs transition ${
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                         picked[qi] !== undefined && right
-                          ? 'border-[#4aff8a] bg-[#4aff8a]/15 text-[#4aff8a]'
+                          ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]'
                           : chosen && !right
-                          ? 'border-[#ff6b81] bg-[#ff6b81]/15 text-[#ff6b81]'
-                          : 'border-white/15 bg-white/5 hover:bg-white/10'
+                          ? 'border-[#ff6b81] bg-[#ff6b81]/20 text-[#ff8fa3]'
+                          : 'border-white/20 bg-white/5 hover:bg-white/10'
                       }`}
                     >
                       {o}
@@ -132,10 +163,10 @@ export const PrepHub: React.FC = () => {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SD_BLOCKS.map((b) => (
             <div key={b.name} className="glass-panel rounded-xl p-4 space-y-1.5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#2cf3ff]">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#2cf3ff]">
                 <Layers className="h-4 w-4" /> {b.name}
               </div>
-              <p className="text-xs text-white/70">{b.desc}</p>
+              <p className="text-xs text-white/80 leading-relaxed">{b.desc}</p>
             </div>
           ))}
         </div>
@@ -145,12 +176,43 @@ export const PrepHub: React.FC = () => {
         <div className="grid gap-3 md:grid-cols-3">
           {HR_VAULT.map((h) => (
             <div key={h.title} className="glass-panel rounded-xl p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#ffd479]">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#ffd479]">
                 <MessageSquare className="h-4 w-4" /> {h.title}
               </div>
-              <p className="text-xs text-white/75 leading-relaxed">{h.star}</p>
+              <p className="text-xs text-white/80 leading-relaxed">{h.star}</p>
             </div>
           ))}
+        </div>
+      )}
+
+      {tab === 'check' && (
+        <div className="glass-panel rounded-2xl p-6 max-w-2xl space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-mono font-bold uppercase tracking-wider text-[#4aff8a] inline-flex items-center gap-2">
+              <ClipboardCheck className="h-4 w-4" /> Interview Readiness Checklist
+            </h2>
+            <span className="font-mono text-xs text-white/80">{readyCount} / 5 Ready</span>
+          </div>
+          <div className="space-y-2">
+            {READINESS_CHECKS.map((item, idx) => (
+              <button
+                key={item}
+                onClick={() => setChecked((c) => c.map((v, i) => (i === idx ? !v : v)))}
+                className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                  checked[idx]
+                    ? 'border-[#4aff8a]/50 bg-[#4aff8a]/12 text-white'
+                    : 'border-white/15 bg-black/40 text-white/85 hover:bg-white/5'
+                }`}
+              >
+                {checked[idx] ? (
+                  <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
+                ) : (
+                  <Circle className="h-4 w-4 text-white/40 shrink-0" />
+                )}
+                <span className={checked[idx] ? 'line-through opacity-80' : ''}>{item}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
