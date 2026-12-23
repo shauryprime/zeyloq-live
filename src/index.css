@@ -9,8 +9,8 @@
 html,
 body {
   min-height: 100%;
-  background: #050507;
-  color: #f7faf8;
+  background: #0b1620;
+  color: #f8fafc;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -21,62 +21,84 @@ body {
   background: transparent;
 }
 
-/* Stronger frosted glass so text ALWAYS pops over bright 3D scenes */
+/* Professional calm frosted cards: 3D stays visible around edges, text sits on a solid readable backing */
 .glass-panel {
-  background: rgba(7, 9, 13, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  background: rgba(11, 21, 32, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  box-shadow: 0 12px 36px rgba(2, 10, 18, 0.42);
 }
 
 .glass-panel:hover {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(248, 250, 252, 0.34);
 }
 
-/* Global 3D-safe readability boost across ALL 10 hubs */
-main h1,
+/* Crisp, larger, zero-strain typography across ALL 10 hubs */
+main h1 {
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
 main h2,
 main h3 {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
-  font-weight: 800;
+  color: #f8fafc;
+  font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 main p,
-main span,
-main button,
-main label,
-main a {
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+main li,
+main label {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(241, 245, 249, 0.94);
+  text-shadow: none;
 }
 
+main span,
+main button,
+main a {
+  text-shadow: none;
+}
+
+/* Lift all dim/faded white utilities so every label reads cleanly */
 main .text-white\/40,
 main .text-white\/45,
 main .text-white\/50 {
-  color: rgba(240, 245, 242, 0.76) !important;
+  color: rgba(226, 232, 240, 0.85) !important;
   font-weight: 500;
 }
 
 main .text-white\/55,
 main .text-white\/60 {
-  color: rgba(245, 248, 246, 0.84) !important;
+  color: rgba(241, 245, 249, 0.9) !important;
   font-weight: 500;
 }
 
 main .text-white\/65,
-main .text-white\/70 {
-  color: rgba(248, 250, 249, 0.9) !important;
+main .text-white\/70,
+main .text-white\/75 {
+  color: rgba(248, 250, 252, 0.95) !important;
 }
 
+/* Stop tiny unreadable micro-text everywhere */
 main .text-\[10px\] {
-  font-size: 11px !important;
-}
-main .text-\[11px\] {
   font-size: 12px !important;
 }
+main .text-\[11px\] {
+  font-size: 12.5px !important;
+}
+main .text-xs {
+  font-size: 13.5px !important;
+  line-height: 1.45;
+}
 
+/* Tone down noisy neon glows for a calmer executive finish */
 .neon-text {
-  text-shadow: 0 0 24px rgba(74, 255, 138, 0.45);
+  text-shadow: 0 0 14px rgba(13, 148, 136, 0.35);
 }
 
 .scrollbar-none::-webkit-scrollbar {
@@ -112,6 +134,7 @@ main .text-\[11px\] {
   main label,
   main a {
     text-shadow: none !important;
+    color: #111827 !important;
   }
   .no-print {
     display: none !important;
