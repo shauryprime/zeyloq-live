@@ -178,8 +178,8 @@ export const IdentityHub: React.FC = () => {
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-[#4aff8a]/50 via-[#2cf3ff]/35 to-[#b16dff]/40 blur-sm" />
             <div className="relative h-28 w-28 sm:h-32 sm:w-32 rounded-2xl overflow-hidden border border-white/20 bg-[#07090d] flex items-center justify-center">
               {!imgErr ? (
-                <img
-                  src="/founder.png"
+               <img
+                 src="https://github.com/shauryprime.png?size=400"
                   alt="Shaury Srivastava — Founder & CEO of ZEYLOQ"
                   onError={() => setImgErr(true)}
                   className="h-full w-full object-cover"
