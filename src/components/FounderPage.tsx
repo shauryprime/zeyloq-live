@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -30,7 +31,6 @@ import {
   X
 } from 'lucide-react';
 import { useZeyloq } from '../core/store';
-const FOUNDER_PHOTO = 'https://github.com/shauryprime.png?size=400';
 import { isCloudSyncActive, supabase } from '../core/supabase';
 import {
   checkIsFounderAdmin,
@@ -50,6 +50,8 @@ import {
   type FounderFeedback,
   type FounderJob
 } from '../core/founderApi';
+
+const FOUNDER_PHOTO = 'https://github.com/shauryprime.png?size=400';
 
 export interface FounderPageProps {
   open: boolean;
@@ -73,7 +75,6 @@ export const FounderPage: React.FC<FounderPageProps> = ({
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('overview');
   const [imgErr, setImgErr] = useState(false);
 
-  // Unified Account / Admin Auth State (no secret keyboard shortcuts!)
   const [authLoading, setAuthLoading] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -81,13 +82,11 @@ export const FounderPage: React.FC<FounderPageProps> = ({
   const [loginPassword, setLoginPassword] = useState('');
   const [authMsg, setAuthMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Public Feedback state (saves straight to Supabase founder_feedback)
   const [fbTopic, setFbTopic] = useState('Feature Idea');
   const [fbText, setFbText] = useState('');
   const [fbBusy, setFbBusy] = useState(false);
   const [fbStatus, setFbStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Live Admin Console Data
   const [jobs, setJobs] = useState<FounderJob[]>([]);
   const [newRole, setNewRole] = useState('');
   const [newCompany, setNewCompany] = useState('');
@@ -292,8 +291,8 @@ export const FounderPage: React.FC<FounderPageProps> = ({
     { id: 'inbox', label: `Feedback (${feedbackList.length})`, icon: <Inbox className="h-4 w-4" /> }
   ];
 
-  return (
-    <div className="no-print fixed inset-0 z-50 overflow-y-auto bg-[#07131e] text-white">
+  return createPortal(
+    <div className="no-print fixed inset-0 z-[999] overflow-y-auto bg-[#07131e] text-white">
       <header className="sticky top-0 z-20 border-b border-slate-300/80 bg-[#f1f7fb]/96 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <button
@@ -1002,7 +1001,8 @@ export const FounderPage: React.FC<FounderPageProps> = ({
           </section>
         )}
       </main>
-    </div>
+    </div>,
+    document.body
   );
 };
 
