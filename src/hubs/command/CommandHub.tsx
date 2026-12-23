@@ -1,24 +1,77 @@
-import React, { useEffect, useState } from 'react';
-import { Flame, PauseCircle, PlayCircle, RotateCcw, CheckCircle2, Circle, Timer, BarChart3 } from 'lucide-react';
-import { HUBS, getRank, type HubId } from '../../core/hubs';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Flame,
+  PauseCircle,
+  PlayCircle,
+  RotateCcw,
+  CheckCircle2,
+  Circle,
+  Timer,
+  BarChart3,
+  ArrowRight,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
+  Target,
+  AlertTriangle,
+  SkipForward
+} from 'lucide-react';
+import { getRank, type HubId } from '../../core/hubs';
 import { useZeyloq } from '../../core/store';
+import {
+  formatMinutes,
+  generateDailyMission,
+  type MissionPriority,
+  type MissionTask
+} from '../../core/missionEngine';
 
 interface Props {
   onOpenHub: (id: HubId) => void;
   onOpenTunnel: () => void;
+  onOpenOnboarding: () => void;
 }
 
-const FOCUS_TASKS: Record<string, string> = {
-  'Full-Stack / SDE': 'Ship your first Two-Pointer Sliding Window solution + README note',
-  'Data / AI Engineer': 'Write a SQL window function query + clean 1 Kaggle CSV notebook',
-  'Cloud / DevOps': 'Dockerize a Node/Python app and run a multi-stage build locally',
-  'Cybersecurity': 'Analyze HTTP headers on a test lab and complete 1 OWASP room'
+const TIME_CHIPS: { value: 30 | 60 | 120 | 180 | 240; label: string }[] = [
+  { value: 30, label: '30m' },
+  { value: 60, label: '1h' },
+  { value: 120, label: '2h' },
+  { value: 180, label: '3h' },
+  { value: 240, label: '4h+' }
+];
+
+const PRIORITY_STYLES: Record<MissionPriority, string> = {
+  P0: 'border-[#ff6b81]/50 bg-[#ff6b81]/15 text-[#ff8fa3]',
+  P1: 'border-[#4aff8a]/40 bg-[#4aff8a]/12 text-[#4aff8a]',
+  P2: 'border-[#2cf3ff]/40 bg-[#2cf3ff]/12 text-[#2cf3ff]',
+  P3: 'border-[#b16dff]/40 bg-[#b16dff]/12 text-[#d2a8ff]'
 };
 
-export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel }) => {
-  const { state, updateState, toggleMicro, addXp } = useZeyloq();
+const PRIORITY_ICON: Record<MissionPriority, string> = {
+  P0: '🔥',
+  P1: '📚',
+  P2: '🚀',
+  P3: '✨'
+};
+
+export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnboarding }) => {
+  const {
+    state,
+    updateState,
+    setDailyMinutes,
+    completeMissionTask,
+    skipMissionTask,
+    keepRolledOverTask,
+    dismissRolledOverTask,
+    addXp
+  } = useZeyloq();
+
+  const plan = useMemo(() => generateDailyMission(state), [state]);
   const rank = getRank(state.xp);
-  const progressPct = Math.min(100, Math.round((state.xp / rank.next) * 100));
+  const rankPct = Math.min(100, Math.round((state.xp / rank.next) * 100));
+
+  const [focusMode, setFocusMode] = useState(false);
+  const [deskOpen, setDeskOpen] = useState(false);
 
   const [pomoSec, setPomoSec] = useState(25 * 60);
   const [pomoMode, setPomoMode] = useState<'focus' | 'break'>('focus');
@@ -44,27 +97,33 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel }) => {
   const mm = String(Math.floor(pomoSec / 60)).padStart(2, '0');
   const ss = String(pomoSec % 60).padStart(2, '0');
 
-  const micros = [
-    'Learn: Trace 1 Sliding Window pattern template (20 min)',
-    'Practice: Solve 2 medium problems without peeking (45 min)',
-    'Proof: Commit clean notes + edge cases to GitHub (15 min)'
-  ];
+  const remainingTasks = plan.tasks.filter((t) => !state.missionCompletedIds.includes(t.id));
+  const currentTask: MissionTask | undefined = remainingTasks[0];
+  const nextTask: MissionTask | undefined = remainingTasks[1];
 
-  const todayTask = FOCUS_TASKS[state.goal] ?? FOCUS_TASKS['Full-Stack / SDE'];
-  const doneCount = state.microDone.filter(Boolean).length;
-  const weeklyDone = state.completedNodes.length + state.solvedDsa.length + doneCount;
-  const weeklyGoal = Math.max(7, state.dailyHours * 5);
+  const greetingName = state.name ? `, ${state.name}` : '';
+  const weeklyDone = state.completedNodes.length + state.solvedDsa.length + plan.completedCount;
+  const weeklyGoal = Math.max(7, Math.round(state.dailyHours * 5));
   const weeklyPct = Math.min(100, Math.round((weeklyDone / weeklyGoal) * 100));
 
   return (
-    <div className="space-y-16 pb-16">
-      <section className="min-h-[78vh] flex flex-col justify-between">
+    <div className="space-y-8 pb-8">
+      <section className="min-h-[80vh] flex flex-col justify-between">
         <div className="grid gap-10 lg:grid-cols-12 items-center my-auto pt-4">
-          <div className="lg:col-span-6 space-y-6">
-            <p className="font-mono text-[11px] tracking-[0.28em] text-[#4aff8a]/90 uppercase flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4aff8a]" />
-              {state.lang === 'hi' ? 'फेज़ 01 · इंटरैक्टिव 3D करियर OS' : 'PHASE 01 · INTERACTIVE 3D CAREER OS'}
-            </p>
+          <div className="lg:col-span-6 space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-mono text-[11px] tracking-[0.26em] text-[#4aff8a]/90 uppercase flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#4aff8a]" />
+                {state.lang === 'hi' ? 'फेज़ 01 · इंटरैक्टिव 3D करियर OS' : 'INTERACTIVE 3D CAREER OS'}
+              </p>
+              <button
+                onClick={onOpenOnboarding}
+                className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-white/60 hover:text-white hover:border-white/30 transition"
+              >
+                {state.onboardingDone ? 'Edit Path' : 'Quick Setup'}
+              </button>
+            </div>
+
             <h1 className="text-5xl sm:text-6xl xl:text-[5.5rem] font-black tracking-tight leading-[0.94] uppercase">
               <span className="block text-white">BUILD</span>
               <span className="block bg-gradient-to-r from-white via-[#4aff8a] to-[#2cf3ff] bg-clip-text text-transparent">
@@ -72,18 +131,25 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel }) => {
               </span>
               <span className="block text-white">HIRES.</span>
             </h1>
+
             <p className="text-sm md:text-base text-white/70 max-w-md leading-relaxed">
               {state.lang === 'hi'
-                ? 'एक साफ दैनिक मिशन, डिप्लॉय करने लायक प्रोजेक्ट्स, ATS-क्लीन रिज़्यूमे, और verified अवसर — एक तेज़ 3D वर्कस्पेस में।'
-                : 'One clear daily mission, deployable anti-clone projects, ATS-clean resumes, and verified opportunities — engineered inside a cinematic 3D workspace.'}
+                ? `नमस्ते${greetingName} — आज का बिल्कुल साफ़ मिशन, deployable प्रोजेक्ट्स, और verified अवसर।`
+                : `Welcome back${greetingName}. One clear daily mission, deployable projects, and zero overwhelm.`}
             </p>
+
             <div className="flex flex-wrap gap-3 pt-1">
-              <a
-                href="#command-desk"
-                className="inline-flex items-center gap-2 rounded-full border border-[#4aff8a]/60 bg-[#4aff8a]/15 px-5 py-2.5 text-xs font-mono tracking-wider text-[#4aff8a] uppercase transition hover:bg-[#4aff8a]/25"
+              <button
+                onClick={() => setFocusMode((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-full border border-[#4aff8a]/65 bg-[#4aff8a]/15 px-5 py-2.5 text-xs font-mono tracking-wider text-[#4aff8a] uppercase transition hover:bg-[#4aff8a]/25"
               >
-                {state.lang === 'hi' ? 'कैलिब्रेशन खोलें →' : 'Start Calibration →'}
-              </a>
+                <Target className="h-3.5 w-3.5" />
+                {focusMode
+                  ? 'Exit Focus Mode'
+                  : plan.allDone
+                    ? 'View Today Summary'
+                    : "Start Today's Plan →"}
+              </button>
               <button
                 onClick={onOpenTunnel}
                 className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-5 py-2.5 text-xs font-mono tracking-wider text-white/90 uppercase transition hover:bg-white/10"
@@ -91,141 +157,285 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel }) => {
                 {state.lang === 'hi' ? '10 हब देखें' : 'Explore 10 Hubs'}
               </button>
             </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-2">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-white/40 mr-1.5">
+                Today:
+              </span>
+              {TIME_CHIPS.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setDailyMinutes(opt.value)}
+                  className={`rounded-full border px-2.5 py-1 font-mono text-[10px] transition ${
+                    state.dailyMinutes === opt.value
+                      ? 'border-[#2cf3ff]/60 bg-[#2cf3ff]/15 text-[#2cf3ff]'
+                      : 'border-white/10 bg-black/30 text-white/55 hover:text-white hover:border-white/25'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8">
-            <div className="glass-panel rounded-2xl p-6 space-y-4 shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
-              <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="text-white/50 uppercase tracking-wider">
-                  {state.year} · {state.dailyHours * 60} MIN/DAY
+            <div className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                <span className="text-white/55 uppercase tracking-wider">
+                  TODAY’S MISSION · {formatMinutes(plan.totalMinutes)}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd479]/40 bg-[#ffd479]/10 px-2.5 py-0.5 text-[#ffd479]">
-                  {state.xp} XP · <Flame className="h-3 w-3" /> {state.streak}
+                  {state.xp} XP · <Flame className="h-3 w-3" /> {state.streak}d
                 </span>
               </div>
 
-              <div>
-                <h2 className="text-lg font-bold leading-snug text-white">
-                  {state.examMode ? 'Exam Mode Active — Streaks Protected' : todayTask}
-                </h2>
-                <p className="font-mono text-[10px] tracking-widest text-white/45 uppercase mt-1">
-                  Today’s 1 Action · Goal: {state.goal}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                {micros.map((label, idx) => {
-                  const done = state.microDone[idx];
-                  return (
+              {plan.rolledOverCount > 0 && !focusMode && (
+                <div className="rounded-xl border border-[#ffd479]/30 bg-[#ffd479]/10 px-3 py-2 text-[11px] text-[#ffe29e] flex flex-wrap items-center justify-between gap-2">
+                  <span>{plan.rolledOverCount} task(s) carried over gently.</span>
+                  <div className="flex items-center gap-1.5 font-mono text-[10px]">
                     <button
-                      key={label}
-                      onClick={() => toggleMicro(idx as 0 | 1 | 2)}
-                      className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
-                        done
-                          ? 'border-[#4aff8a]/40 bg-[#4aff8a]/10 text-white'
-                          : 'border-white/10 bg-black/30 text-white/75 hover:bg-white/[0.06]'
-                      }`}
+                      onClick={() => state.rolledOverTaskIds.forEach(keepRolledOverTask)}
+                      className="rounded border border-[#4aff8a]/40 px-2 py-0.5 text-[#4aff8a] hover:bg-[#4aff8a]/15"
                     >
-                      {done ? (
-                        <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
-                      ) : (
-                        <Circle className="h-4 w-4 text-white/35 shrink-0" />
-                      )}
-                      <span className={done ? 'line-through opacity-80' : ''}>{label}</span>
+                      KEEP
                     </button>
-                  );
-                })}
-              </div>
+                    <button
+                      onClick={() => state.rolledOverTaskIds.forEach(dismissRolledOverTask)}
+                      className="rounded border border-white/20 px-2 py-0.5 text-white/70 hover:bg-white/10"
+                    >
+                      SKIP
+                    </button>
+                  </div>
+                </div>
+              )}
 
-              <div className="flex items-center justify-between pt-1">
-                <button
-                  onClick={() => updateState('examMode', !state.examMode)}
-                  className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition ${
-                    state.examMode
-                      ? 'border-[#ffd479] bg-[#ffd479]/15 text-[#ffd479]'
-                      : 'border-[#b16dff]/40 bg-[#b16dff]/10 text-[#b16dff]'
-                  }`}
-                >
-                  Exam Mode: {state.examMode ? 'ON' : 'OFF'}
-                </button>
-                <span className="font-mono text-[11px] text-[#4aff8a]">{doneCount} / 3 DONE</span>
+              {focusMode ? (
+                plan.allDone ? (
+                  <div className="space-y-4 py-2">
+                    <div className="rounded-xl border border-[#4aff8a]/40 bg-[#4aff8a]/10 p-4 space-y-1.5">
+                      <p className="font-mono text-[10px] tracking-widest text-[#4aff8a] uppercase">
+                        ✓ TODAY COMPLETE
+                      </p>
+                      <h2 className="text-lg font-bold text-white">
+                        {plan.completedCount} / {plan.tasks.length} tasks done
+                      </h2>
+                      <p className="text-xs text-white/75">
+                        +{state.todayXpEarned} XP today · 🔥 {state.streak} day streak
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-[10px] tracking-widest text-white/45 uppercase">
+                        Tomorrow’s Preview
+                      </p>
+                      {plan.tomorrowPreview.map((line) => (
+                        <div key={line} className="text-xs text-white/70 flex items-center gap-2">
+                          <span className="h-1 w-1 rounded-full bg-[#2cf3ff]" />
+                          {line}
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      onClick={() => setFocusMode(false)}
+                      className="w-full rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-mono text-white/80 hover:bg-white/10"
+                    >
+                      Back to Mission Overview
+                    </button>
+                  </div>
+                ) : currentTask ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-white/50">
+                      <span>TODAY — {plan.completedCount} / {plan.tasks.length} COMPLETE</span>
+                      <span className={`rounded-full border px-2 py-0.5 ${PRIORITY_STYLES[currentTask.priority]}`}>
+                        {currentTask.priority} · {currentTask.priorityLabel}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-[#4aff8a]/35 bg-black/40 p-4 space-y-2">
+                      <p className="font-mono text-[10px] text-[#4aff8a] uppercase tracking-widest">
+                        CURRENT TASK
+                      </p>
+                      <h2 className="text-base font-bold text-white">
+                        {PRIORITY_ICON[currentTask.priority]} {currentTask.title}
+                      </h2>
+                      <p className="text-xs text-white/70">{currentTask.subtitle}</p>
+                      <p className="text-[11px] font-mono text-white/45">
+                        Estimated: {formatMinutes(currentTask.estimatedMin)} · +{currentTask.xpReward} XP
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => onOpenHub(currentTask.hub)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#2cf3ff]/40 bg-[#2cf3ff]/15 py-2 text-xs font-mono text-[#2cf3ff] hover:bg-[#2cf3ff]/25"
+                      >
+                        {currentTask.actionLabel} <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => completeMissionTask(currentTask.id, currentTask.xpReward, currentTask.category)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#4aff8a]/50 bg-[#4aff8a]/20 py-2 text-xs font-mono text-[#4aff8a] hover:bg-[#4aff8a]/30"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Mark Done
+                      </button>
+                      <button
+                        onClick={() => skipMissionTask(currentTask.id)}
+                        title="Skip for today"
+                        className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-white/55 hover:text-white"
+                      >
+                        <SkipForward className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {nextTask && (
+                      <div className="rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-[11px] text-white/55">
+                        <span className="font-mono text-[9px] uppercase tracking-wider text-white/40 mr-2">
+                          Next:
+                        </span>
+                        {nextTask.title} ({formatMinutes(nextTask.estimatedMin)})
+                      </div>
+                    )}
+                  </div>
+                ) : null
+              ) : (
+                <div className="space-y-2.5">
+                  {plan.tasks.map((task) => {
+                    const done = state.missionCompletedIds.includes(task.id);
+                    return (
+                      <div
+                        key={task.id}
+                        className={`rounded-xl border px-3 py-2.5 transition ${
+                          done
+                            ? 'border-[#4aff8a]/35 bg-[#4aff8a]/10'
+                            : 'border-white/10 bg-black/35 hover:border-white/25'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <button
+                            onClick={() => completeMissionTask(task.id, task.xpReward, task.category)}
+                            aria-label={`Mark ${task.title} complete`}
+                            className="mt-0.5 shrink-0"
+                          >
+                            {done ? (
+                              <CheckCircle2 className="h-4 w-4 text-[#4aff8a]" />
+                            ) : (
+                              <Circle className="h-4 w-4 text-white/35 hover:text-[#4aff8a]" />
+                            )}
+                          </button>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`text-xs font-semibold truncate ${
+                                  done ? 'line-through text-white/60' : 'text-white'
+                                }`}
+                              >
+                                {PRIORITY_ICON[task.priority]} {task.title}
+                              </span>
+                              <span className={`shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[9px] ${PRIORITY_STYLES[task.priority]}`}>
+                                {task.priority}
+                              </span>
+                            </div>
+                            <div className="mt-1 flex items-center justify-between gap-2">
+                              <span className="text-[11px] text-white/55 truncate">
+                                {task.subtitle}
+                              </span>
+                              <button
+                                onClick={() => onOpenHub(task.hub)}
+                                className="shrink-0 font-mono text-[10px] text-[#2cf3ff] hover:underline"
+                              >
+                                {task.actionLabel} →
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="space-y-2 pt-1">
+                <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#4aff8a] to-[#2cf3ff] transition-all duration-300"
+                    style={{ width: `${plan.progressPct}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <button
+                    onClick={() => updateState('examMode', !state.examMode)}
+                    className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition ${
+                      state.examMode
+                        ? 'border-[#ffd479] bg-[#ffd479]/15 text-[#ffd479]'
+                        : 'border-[#b16dff]/40 bg-[#b16dff]/10 text-[#b16dff]'
+                    }`}
+                  >
+                    Exam Mode: {state.examMode ? 'ON' : 'OFF'}
+                  </button>
+                  <span className="font-mono text-[11px] text-[#4aff8a]">
+                    {plan.completedCount} / {plan.tasks.length} DONE
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-8 font-mono text-[10px] tracking-[0.22em] text-white/45 uppercase">
-          <span>01 // COMMAND · OBSIDIAN &amp; NEON CORE</span>
-          <span>SCROLL TO EXPLORE ALL 10 WORLDS ↓</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-6 font-mono text-[10px] tracking-[0.2em] text-white/45 uppercase">
+          <span>01 // COMMAND · {state.goal}</span>
+          <button
+            onClick={() => setDeskOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-white/70 hover:text-white hover:border-white/30 transition"
+          >
+            <SlidersHorizontal className="h-3 w-3" />
+            {deskOpen ? 'Hide Focus Desk' : 'Focus Timer & Insights'}
+            {deskOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          </button>
+          <span>SCROLL TO ENTER TUNNEL ↓</span>
         </div>
       </section>
 
-      <section id="command-desk" className="grid gap-4 lg:grid-cols-3 scroll-mt-24">
-        <div className="glass-panel rounded-2xl p-5 lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-white/70">Calibration &amp; Pace</h3>
-            <span className="rounded-full bg-[#4aff8a]/15 px-3 py-1 font-mono text-xs text-[#4aff8a]">
-              {rank.label} · {state.xp} XP
-            </span>
+      {deskOpen && (
+        <section className="grid gap-4 lg:grid-cols-3 pt-2">
+          <div className="glass-panel rounded-2xl p-5 space-y-3">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#ffd479]">
+              <Sparkles className="h-4 w-4" /> Smart Insights
+            </div>
+            <div className="space-y-2">
+              {plan.insights.map((ins) => (
+                <div
+                  key={ins.id}
+                  className="rounded-xl border border-white/10 bg-black/35 p-3 space-y-1.5"
+                >
+                  <p className="text-xs text-white/80 flex items-start gap-2 leading-relaxed">
+                    {ins.tone === 'urgent' || ins.tone === 'warn' ? (
+                      <AlertTriangle className="h-3.5 w-3.5 text-[#ffd479] shrink-0 mt-0.5" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 text-[#4aff8a] shrink-0 mt-0.5" />
+                    )}
+                    <span>{ins.message}</span>
+                  </p>
+                  <button
+                    onClick={() => onOpenHub(ins.hub)}
+                    className="font-mono text-[10px] text-[#2cf3ff] hover:underline"
+                  >
+                    {ins.ctaLabel} →
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label className="text-xs text-white/60 space-y-1">
-              <span>Year</span>
-              <select
-                value={state.year}
-                onChange={(e) => updateState('year', e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white outline-none"
-              >
-                {['1st Year', '2nd Year', '3rd Year', 'Final Year', 'Fresher'].map((y) => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-xs text-white/60 space-y-1">
-              <span>Primary Goal</span>
-              <select
-                value={state.goal}
-                onChange={(e) => updateState('goal', e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white outline-none"
-              >
-                {Object.keys(FOCUS_TASKS).map((g) => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-xs text-white/60 space-y-1">
-              <span>Daily Time ({state.dailyHours}h)</span>
-              <input
-                type="range"
-                min={1}
-                max={6}
-                value={state.dailyHours}
-                onChange={(e) => updateState('dailyHours', Number(e.target.value))}
-                className="w-full accent-[#4aff8a] mt-2"
-              />
-            </label>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 pt-2">
-            {HUBS.slice(1, 6).map((h) => (
-              <button
-                key={h.id}
-                onClick={() => onOpenHub(h.id)}
-                className="rounded-xl border border-white/10 bg-black/35 p-3 text-left transition hover:border-white/30"
-              >
-                <div className="font-mono text-[10px]" style={{ color: h.accent }}>{h.num}</div>
-                <div className="mt-0.5 font-semibold text-xs">{h.title}</div>
-              </button>
-            ))}
-          </div>
-        </div>
 
-        <div className="space-y-4">
           <div className="glass-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[#2cf3ff]">
-              <span className="flex items-center gap-1.5"><Timer className="h-4 w-4" /> {pomoMode === 'focus' ? 'Focus Timer' : 'Break'}</span>
+              <span className="flex items-center gap-1.5">
+                <Timer className="h-4 w-4" /> {pomoMode === 'focus' ? 'Focus Timer' : 'Break'}
+              </span>
               <span className="text-[#ffd479]">{state.streak}d streak</span>
             </div>
-            <div className="text-4xl font-mono font-bold tracking-wider text-center">{mm}:{ss}</div>
+            <div className="text-4xl font-mono font-bold tracking-wider text-center py-2">
+              {mm}:{ss}
+            </div>
             <div className="flex gap-2">
               <button
                 onClick={() => setPomoRunning((r) => !r)}
@@ -239,6 +449,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel }) => {
                   setPomoRunning(false);
                   setPomoSec(pomoMode === 'focus' ? 25 * 60 : 5 * 60);
                 }}
+                aria-label="Reset timer"
                 className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-white/75"
               >
                 <RotateCcw className="h-4 w-4" />
@@ -246,27 +457,43 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel }) => {
             </div>
           </div>
 
-          <div className="glass-panel rounded-2xl p-5 space-y-2.5">
+          <div className="glass-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#b16dff]">
-              <BarChart3 className="h-4 w-4" /> Weekly Reality
+              <BarChart3 className="h-4 w-4" /> My Career Status
             </div>
-            <div className="flex justify-between text-xs text-white/70">
-              <span>{rank.label} cap</span>
-              <span className="font-mono">{state.xp}/{rank.next}</span>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl border border-white/10 bg-black/30 p-2">
+                <div className="text-base font-bold text-[#4aff8a]">{state.completedNodes.length}</div>
+                <div className="text-[10px] text-white/50">Nodes</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/30 p-2">
+                <div className="text-base font-bold text-[#2cf3ff]">{state.solvedDsa.length}</div>
+                <div className="text-[10px] text-white/50">DSA</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/30 p-2">
+                <div className="text-base font-bold text-[#ffd479]">{state.kanban.length}</div>
+                <div className="text-[10px] text-white/50">Tracked</div>
+              </div>
             </div>
-            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div className="h-full bg-[#4aff8a]" style={{ width: `${progressPct}%` }} />
-            </div>
-            <div className="flex justify-between text-xs text-white/70 pt-1">
-              <span>Weekly load</span>
-              <span className="font-mono">{weeklyPct}%</span>
-            </div>
-            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div className="h-full bg-[#b16dff]" style={{ width: `${weeklyPct}%` }} />
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs text-white/70">
+                <span>{rank.label} cap</span>
+                <span className="font-mono">{state.xp}/{rank.next}</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div className="h-full bg-[#4aff8a]" style={{ width: `${rankPct}%` }} />
+              </div>
+              <div className="flex justify-between text-xs text-white/70 pt-1">
+                <span>Weekly action load</span>
+                <span className="font-mono">{weeklyPct}%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div className="h-full bg-[#b16dff]" style={{ width: `${weeklyPct}%` }} />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 };
