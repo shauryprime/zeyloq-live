@@ -80,6 +80,7 @@ export const FounderPage: React.FC<FounderPageProps> = ({
   const [isAdmin, setIsAdmin] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [authMsg, setAuthMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [fbTopic, setFbTopic] = useState('Feature Idea');
@@ -168,6 +169,29 @@ export const FounderPage: React.FC<FounderPageProps> = ({
     e.preventDefault();
     setAuthMsg(null);
     setAuthLoading(true);
+    if (authMode === 'signup') {
+      if (!supabase) {
+        setAuthMsg({ type: 'err', text: 'Supabase is not configured in this build.' });
+        setAuthLoading(false);
+        return;
+      }
+      const { error } = await supabase.auth.signUp({
+        email: loginEmail.trim(),
+        password: loginPassword
+      });
+      if (error) {
+        setAuthMsg({ type: 'err', text: error.message });
+        setAuthLoading(false);
+        return;
+      }
+      setLoginPassword('');
+      setAuthMsg({
+        type: 'ok',
+        text: 'Account created! Check your email to confirm (or sign in if auto-confirm is on).'
+      });
+      setAuthLoading(false);
+      return;
+    }
     const res = await signInWithEmail(loginEmail, loginPassword);
     if (!res.ok) {
       setAuthMsg({ type: 'err', text: res.error ?? 'Sign in failed.' });
@@ -705,13 +729,33 @@ export const FounderPage: React.FC<FounderPageProps> = ({
                     {authMsg.text}
                   </div>
                 )}
-                <button
+<button
                   type="submit"
                   disabled={authLoading}
                   className="w-full rounded-xl bg-[#f1f7fb] px-5 py-2.5 text-sm font-bold text-[#0f354b] hover:bg-white disabled:opacity-60 transition"
                 >
-                  {authLoading ? 'Signing in...' : 'Sign In'}
+                  {authLoading
+                    ? authMode === 'signin'
+                      ? 'Signing in...'
+                      : 'Creating account...'
+                    : authMode === 'signin'
+                      ? 'Sign In'
+                      : 'Create Account'}
                 </button>
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode((m) => (m === 'signin' ? 'signup' : 'signin'));
+                      setAuthMsg(null);
+                    }}
+                    className="text-xs font-semibold text-[#5eead4] hover:underline"
+                  >
+                    {authMode === 'signin'
+                      ? 'New student? Create a free account'
+                      : 'Already have an account? Sign in'}
+                  </button>
+                </div>
               </form>
             )}
           </section>
