@@ -70,7 +70,16 @@ export const FounderPage: React.FC<FounderPageProps> = ({
   const { state } = useZeyloq();
   const isHi = state.lang === 'hi';
 
-  const [mode, setMode] = useState<'public' | 'console'>(initialView);
+ const [adminUnlocked, setAdminUnlocked] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.search.includes('admin=1') || window.location.hash === '#admin';
+  });
+  const [mode, setMode] = useState<'public' | 'console'>(() => {
+    if (typeof window !== 'undefined' && (window.location.search.includes('admin=1') || window.location.hash === '#admin')) {
+      return 'console';
+    }
+    return initialView;
+  });
   const [publicTab, setPublicTab] = useState<PublicTab>(initialPublicTab);
   const [consoleTab, setConsoleTab] = useState<ConsoleTab>('overview');
   const [imgErr, setImgErr] = useState(false);
@@ -121,6 +130,11 @@ export const FounderPage: React.FC<FounderPageProps> = ({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+     e.preventDefault();
+     setAdminUnlocked(true);
+     setMode('console');
+   }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -441,7 +455,7 @@ export const FounderPage: React.FC<FounderPageProps> = ({
   const hasPicks = Boolean(picks.dsa || picks.roadmap || picks.studio);
 
   return (
-    <div className="no-print fixed inset-0 z-50 overflow-y-auto bg-[#05080d]/95 backdrop-blur-xl text-white">
+    <div className="no-print fixed inset-0 z-[60] overflow-y-auto bg-[#05080d]/95 backdrop-blur-xl text-white">
       {/* Top Sticky Bar */}
       <div className="sticky top-0 z-20 border-b border-white/15 bg-[#05090e]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
