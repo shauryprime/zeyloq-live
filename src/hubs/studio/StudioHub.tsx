@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
-import { Hammer, Shuffle, Database, Send, CheckCircle2, Circle, Clock, Sparkles } from 'lucide-react';
+import {
+  Hammer,
+  Shuffle,
+  Database,
+  Send,
+  CheckCircle2,
+  Circle,
+  Clock,
+  Sparkles,
+  ExternalLink,
+  Youtube,
+  BookOpen
+} from 'lucide-react';
 import { useZeyloq } from '../../core/store';
+import { BLUEPRINT_RESOURCES } from '../../core/learningLinks';
 
 interface Blueprint {
   id: string;
@@ -46,6 +59,7 @@ export const StudioHub: React.FC = () => {
   const [stepsDone, setStepsDone] = useState<Record<string, boolean[]>>({});
 
   const bp = BLUEPRINTS.find((b) => b.id === selectedId) ?? BLUEPRINTS[0];
+  const bpRes = BLUEPRINT_RESOURCES[bp.id];
   const currentSteps = stepsDone[bp.id] ?? [false, false, false, false];
   const stepPct = Math.round((currentSteps.filter(Boolean).length / 4) * 100);
 
@@ -71,8 +85,10 @@ export const StudioHub: React.FC = () => {
           <p className="font-mono text-xs tracking-[0.28em] text-[#4aff8a] uppercase mb-2 flex items-center gap-2">
             <Hammer className="h-3.5 w-3.5" /> 04 · Project Studio
           </p>
-          <h1 className="text-3xl md:text-5xl font-black">10 Build Blueprints + Workflow</h1>
-          <p className="text-sm text-white/75 mt-2">Real database schemas, endpoints, twist prompts, and shipping workflow.</p>
+          <h1 className="text-3xl md:text-5xl font-black">10 Build Blueprints + Links</h1>
+          <p className="text-sm text-white/75 mt-2">
+            Real database schemas, endpoints, twist prompts, and free <span className="text-[#ff9aa9] font-semibold">Hindi YT</span> / <span className="text-[#2cf3ff] font-semibold">Docs</span> links.
+          </p>
         </div>
         <button
           onClick={() => setTwist(TWISTS[Math.floor(Math.random() * TWISTS.length)])}
@@ -115,9 +131,9 @@ export const StudioHub: React.FC = () => {
         </div>
 
         <div className="glass-panel rounded-2xl p-5 lg:col-span-3 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
                 <span className="text-[#4aff8a] font-bold uppercase">{bp.level}</span>
                 <span className="inline-flex items-center gap-1 text-[#2cf3ff]">
                   <Clock className="h-3.5 w-3.5" /> {bp.estHours}
@@ -129,7 +145,28 @@ export const StudioHub: React.FC = () => {
               <h2 className="text-2xl font-black mt-1 text-white">{bp.title}</h2>
               <p className="text-sm text-white/80 mt-1">{bp.summary}</p>
             </div>
-            <span className="font-mono text-xs font-bold text-[#4aff8a]">{stepPct}% shipped</span>
+            <div className="flex flex-col items-end gap-2 shrink-0">
+              <span className="font-mono text-xs font-bold text-[#4aff8a]">{stepPct}% shipped</span>
+              {bpRes && (
+                <a
+                  href={bpRes.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-mono font-bold transition ${
+                    bpRes.kind === 'youtube'
+                      ? 'border-[#ff6b81]/55 bg-[#ff6b81]/20 text-[#ffb3bf] hover:bg-[#ff6b81]/30'
+                      : 'border-[#2cf3ff]/50 bg-[#2cf3ff]/20 text-[#7df9ff] hover:bg-[#2cf3ff]/30'
+                  }`}
+                >
+                  {bpRes.kind === 'youtube' ? (
+                    <Youtube className="h-3.5 w-3.5" />
+                  ) : (
+                    <BookOpen className="h-3.5 w-3.5" />
+                  )}
+                  {bpRes.label} <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2">
