@@ -274,15 +274,46 @@ export const App: React.FC = () => {
       <header className="no-print sticky top-0 z-30 border-b border-white/[0.14] bg-[#05090e]/75 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
           {/* Clean Brand Mark matching the emerald 3D world */}
-          <button
+<button
             onClick={() => jumpToHub('command')}
             className="flex items-center gap-2.5 group shrink-0"
+            aria-label="Zeyloq Home"
           >
-            <span className="relative flex h-7 w-7 items-center justify-center rounded-full border border-[#4aff8a]/80 bg-[#4aff8a]/15 shadow-[0_0_14px_rgba(74,255,138,0.35)] group-hover:scale-105 transition">
-              <span className="h-2 w-2 rounded-full bg-[#4aff8a]" />
-            </span>
-            <span className="text-lg sm:text-xl font-extrabold tracking-[0.16em] text-white">
-              ZEY<span className="text-[#4aff8a]">LOQ</span>
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="shrink-0 transition-transform duration-200 group-hover:scale-105"
+            >
+              <defs>
+                <linearGradient id="zqGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#4aff8a" />
+                  <stop offset="1" stopColor="#38bdf8" />
+                </linearGradient>
+              </defs>
+              <rect
+                x="1.5"
+                y="1.5"
+                width="29"
+                height="29"
+                rx="8"
+                fill="#07111a"
+                stroke="url(#zqGrad)"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M9.5 10.5H22.5L11.5 21.5H22.5"
+                stroke="url(#zqGrad)"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="22.5" cy="10.5" r="1.8" fill="#ffffff" />
+            </svg>
+            <span className="text-[19px] sm:text-[21px] font-black tracking-[0.14em] text-white">
+              ZEY<span className="bg-gradient-to-r from-[#4aff8a] to-[#38bdf8] bg-clip-text text-transparent">LOQ</span>
             </span>
           </button>
 
@@ -358,7 +389,7 @@ export const App: React.FC = () => {
         {/* All 10 Hubs RIGHT AT THE TOP — clean, crisp, readable tabs (no side menu) */}
         <nav
           aria-label="Hub Navigation"
-          className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto border-t border-white/[0.08] px-5 py-2 scrollbar-none"
+        className="mx-auto hidden md:flex max-w-7xl items-center gap-1 overflow-x-auto border-t border-white/[0.08] px-5 py-2 scrollbar-none"
         >
           {HUBS.map((h) => {
             const isAct = activeHub === h.id && viewMode !== 'tunnel';
