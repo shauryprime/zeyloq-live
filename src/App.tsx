@@ -161,7 +161,7 @@ const LazyViewportHub: React.FC<{
 
 export const App: React.FC = () => {
   const { state, updateState } = useZeyloq();
-  const [viewMode, setViewMode] = useState<'scroll' | 'single' | 'tunnel'>('scroll');
+ const [viewMode, setViewMode] = useState<'scroll' | 'single' | 'tunnel'>('single');
   const [activeHub, setActiveHub] = useState<HubId>('command');
   const [catFilter, setCatFilter] = useState<string>('All');
   const [paletteOpen, setPaletteOpen] = useState(false);
