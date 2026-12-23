@@ -1,5 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Swords, Heart, Trophy, CheckCircle2, AlertTriangle, Target, ExternalLink } from 'lucide-react';
+import {
+  Swords,
+  Heart,
+  Trophy,
+  CheckCircle2,
+  AlertTriangle,
+  Target,
+  ExternalLink,
+  Folder,
+  ArrowLeft,
+  Search,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
 import { useZeyloq } from '../../core/store';
 
 interface DsaQ {
@@ -10,6 +23,15 @@ interface DsaQ {
   url: string;
   platform: 'LeetCode' | 'GFG';
 }
+
+const PATTERNS: DsaQ['pattern'][] = [
+  'Sliding Window',
+  'Two Pointers',
+  'Binary Search',
+  'Trees',
+  'Graphs',
+  'DP'
+];
 
 const DSA_QS: DsaQ[] = [
   { id: 'sw-1', title: 'Max Sum Subarray of Size K', pattern: 'Sliding Window', diff: 'Easy', url: 'https://www.geeksforgeeks.org/problems/max-sum-subarray-of-size-k5313/1', platform: 'GFG' },
@@ -53,11 +75,16 @@ const QUIZ_QS = [
   { q: 'Default port for HTTPS?', opts: ['80', '22', '443', '8080'], ans: 2 }
 ];
 
+const PAGE_SIZE = 10;
+
 export const ArenaHub: React.FC = () => {
   const { state, rateDsa, addXp, updateState } = useZeyloq();
-  const [pattern, setPattern] = useState<string>('All');
+  const [activeFolder, setActiveFolder] = useState<DsaQ['pattern'] | 'ALL' | null>(null);
   const [diffFilter, setDiffFilter] = useState<'All' | 'Easy' | 'Medium' | 'Hard'>('All');
   const [statusFilter, setStatusFilter] = useState<'all' | 'unsolved' | 'weak' | 'solved'>('all');
+  const [searchQ, setSearchQ] = useState('');
+  const [page, setPage] = useState(1);
+
   const [mode, setMode] = useState<'dsa' | 'quiz'>('dsa');
   const [qi, setQi] = useState(0);
   const [lives, setLives] = useState(3);
@@ -65,6 +92,13 @@ export const ArenaHub: React.FC = () => {
   const [done, setDone] = useState(false);
 
   const dailyTarget = state.dailyMinutes <= 30 ? 1 : state.dailyMinutes <= 120 ? 2 : 3;
+
+  const todaysPick = useMemo(() => {
+    const weak = DSA_QS.filter((q) => state.dsaReviews[q.id]?.level === 'hard');
+    const unsolved = DSA_QS.filter((q) => !state.solvedDsa.includes(q.id));
+    const combined = [...weak, ...unsolved.filter((q) => !weak.some((w) => w.id === q.id))];
+    return combined.slice(0, dailyTarget);
+  }, [state.dsaReviews, state.solvedDsa, dailyTarget]);
 
   const weakAreas = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -76,16 +110,43 @@ export const ArenaHub: React.FC = () => {
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }, [state.dsaReviews]);
 
-  const filtered = DSA_QS.filter((q) => {
-    if (pattern !== 'All' && q.pattern !== pattern) return false;
-    if (diffFilter !== 'All' && q.diff !== diffFilter) return false;
-    const solved = state.solvedDsa.includes(q.id);
-    const isWeak = state.dsaReviews[q.id]?.level === 'hard';
-    if (statusFilter === 'unsolved' && solved) return false;
-    if (statusFilter === 'solved' && !solved) return false;
-    if (statusFilter === 'weak' && !isWeak) return false;
-    return true;
-  });
+  const folderStats = useMemo(() => {
+    return PATTERNS.map((pat) => {
+      const items = DSA_QS.filter((q) => q.pattern === pat);
+      const solvedCount = items.filter((q) => state.solvedDsa.includes(q.id)).length;
+      const weakCount = items.filter((q) => state.dsaReviews[q.id]?.level === 'hard').length;
+      const pct = items.length ? Math.round((solvedCount / items.length) * 100) : 0;
+      return { pattern: pat, total: items.length, solvedCount, weakCount, pct };
+    });
+  }, [state.solvedDsa, state.dsaReviews]);
+
+  const filtered = useMemo(() => {
+    const qLower = searchQ.trim().toLowerCase();
+    return DSA_QS.filter((q) => {
+      if (activeFolder && activeFolder !== 'ALL' && q.pattern !== activeFolder) return false;
+      if (diffFilter !== 'All' && q.diff !== diffFilter) return false;
+      const solved = state.solvedDsa.includes(q.id);
+      const isWeak = state.dsaReviews[q.id]?.level === 'hard';
+      if (statusFilter === 'unsolved' && solved) return false;
+      if (statusFilter === 'solved' && !solved) return false;
+      if (statusFilter === 'weak' && !isWeak) return false;
+      if (qLower && !q.title.toLowerCase().includes(qLower) && !q.pattern.toLowerCase().includes(qLower)) {
+        return false;
+      }
+      return true;
+    });
+  }, [activeFolder, diffFilter, statusFilter, searchQ, state.solvedDsa, state.dsaReviews]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const openFolder = (pat: DsaQ['pattern'] | 'ALL') => {
+    setActiveFolder(pat);
+    setPage(1);
+  };
+
+  const showRows = activeFolder !== null || searchQ.trim().length > 0;
 
   const answerQuiz = (idx: number) => {
     const correct = idx === QUIZ_QS[qi].ans;
@@ -111,49 +172,95 @@ export const ArenaHub: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-5 pb-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-[0.28em] text-[#2cf3ff] uppercase mb-2 flex items-center gap-2">
+          <p className="font-mono text-xs tracking-[0.28em] text-[#2cf3ff] uppercase mb-1.5 flex items-center gap-2">
             <Swords className="h-3.5 w-3.5" /> 05 · DSA Arena
           </p>
-          <h1 className="text-3xl md:text-5xl font-black">24 Patterns + Direct Links</h1>
+          <h1 className="text-3xl md:text-5xl font-black">Pattern Folders · Zero Scroll Wall</h1>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           <div className="rounded-full border border-[#4aff8a]/40 bg-[#4aff8a]/12 px-3.5 py-1.5 text-xs font-mono font-bold text-[#4aff8a] inline-flex items-center gap-1.5">
-            <Target className="h-3.5 w-3.5" /> Daily Target: {dailyTarget}
+            <Target className="h-3.5 w-3.5" /> Today: {dailyTarget} Qs
           </div>
           <button
             onClick={() => setMode('dsa')}
             className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${mode === 'dsa' ? 'border-[#2cf3ff] bg-[#2cf3ff]/20 text-white' : 'border-white/15 bg-white/5 text-white/75'}`}
           >
-            Pattern DSA ({state.solvedDsa.length}/{DSA_QS.length})
+            DSA ({state.solvedDsa.length}/{DSA_QS.length})
           </button>
           <button
             onClick={() => setMode('quiz')}
             className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${mode === 'quiz' ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]' : 'border-white/15 bg-white/5 text-white/75'}`}
           >
-            12-Q Quiz Battle
+            12-Q Quiz
           </button>
         </div>
       </div>
 
       {mode === 'dsa' ? (
         <>
-          {weakAreas.length > 0 && (
-            <div className="glass-panel rounded-2xl p-4 border border-[#ff6b81]/40 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#ff8fa3] uppercase">
-                <AlertTriangle className="h-4 w-4" /> Weak Areas (Marked Hard):
+          {!showRows && todaysPick.length > 0 && (
+            <div className="glass-panel rounded-2xl p-4 border border-[#4aff8a]/35 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-mono font-bold text-[#4aff8a] uppercase">
+                <span className="inline-flex items-center gap-1.5">
+                  <Target className="h-3.5 w-3.5" /> Today's DSA Pick ({todaysPick.length})
+                </span>
+                <span className="text-white/55 font-normal normal-case">Focused daily set</span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="divide-y divide-white/10">
+                {todaysPick.map((q) => (
+                  <div key={q.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <a
+                        href={q.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-bold text-white hover:text-[#2cf3ff] inline-flex items-center gap-1.5"
+                      >
+                        {q.title} <ExternalLink className="h-3.5 w-3.5 opacity-60" />
+                      </a>
+                      <div className="text-[11px] font-mono text-white/60">
+                        {q.pattern} · {q.diff}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={q.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full border border-[#2cf3ff]/45 bg-[#2cf3ff]/15 px-2.5 py-1 text-[11px] font-mono font-bold text-[#7df9ff]"
+                      >
+                        {q.platform} ↗
+                      </a>
+                      <button
+                        onClick={() => rateDsa(q.id, 'good')}
+                        className="rounded-full border border-[#4aff8a]/50 bg-[#4aff8a]/15 px-2.5 py-1 text-[11px] font-mono font-bold text-[#4aff8a]"
+                      >
+                        Done
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {weakAreas.length > 0 && !showRows && (
+            <div className="glass-panel rounded-2xl p-3.5 border border-[#ff6b81]/40 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#ff8fa3] uppercase">
+                <AlertTriangle className="h-4 w-4" /> Weak Areas:
+              </div>
+              <div className="flex flex-wrap gap-1.5">
                 {weakAreas.map(([pat, cnt]) => (
                   <button
                     key={pat}
                     onClick={() => {
-                      setPattern(pat);
                       setStatusFilter('weak');
+                      openFolder(pat as DsaQ['pattern']);
                     }}
-                    className="rounded-full border border-[#ff6b81]/50 bg-[#ff6b81]/15 px-3 py-1 text-xs font-semibold text-[#ffccd5] hover:bg-[#ff6b81]/25"
+                    className="rounded-full border border-[#ff6b81]/50 bg-[#ff6b81]/15 px-3 py-1 text-xs font-semibold text-[#ffccd5]"
                   >
                     {pat} ({cnt})
                   </button>
@@ -162,107 +269,196 @@ export const ArenaHub: React.FC = () => {
             </div>
           )}
 
-          <div className="space-y-2.5">
-            <div className="flex flex-wrap gap-2">
-              {['All', 'Sliding Window', 'Two Pointers', 'Binary Search', 'Trees', 'Graphs', 'DP'].map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPattern(p)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${pattern === p ? 'border-[#2cf3ff] bg-[#2cf3ff]/20 text-white' : 'border-white/15 bg-white/5 text-white/70 hover:text-white'}`}
-                >
-                  {p}
-                </button>
-              ))}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="relative flex-1 min-w-[200px] max-w-md">
+              <Search className="h-3.5 w-3.5 text-white/50 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                value={searchQ}
+                onChange={(e) => {
+                  setSearchQ(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search any DSA problem or pattern..."
+                className="w-full rounded-full border border-white/20 bg-black/60 pl-9 pr-4 py-2 text-xs text-white outline-none focus:border-[#2cf3ff]"
+              />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {(['All', 'Easy', 'Medium', 'Hard'] as const).map((d) => (
-                <button
-                  key={d}
-                  onClick={() => setDiffFilter(d)}
-                  className={`rounded-full border px-3 py-1 text-[11px] font-mono ${diffFilter === d ? 'border-[#ffd479] bg-[#ffd479]/20 text-[#ffd479]' : 'border-white/15 bg-black/40 text-white/70'}`}
-                >
-                  {d}
-                </button>
-              ))}
-              <span className="text-white/30 mx-1">|</span>
-              {(['all', 'unsolved', 'weak', 'solved'] as const).map((st) => (
-                <button
-                  key={st}
-                  onClick={() => setStatusFilter(st)}
-                  className={`rounded-full border px-3 py-1 text-[11px] font-mono capitalize ${statusFilter === st ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]' : 'border-white/15 bg-black/40 text-white/70'}`}
-                >
-                  {st === 'weak' ? 'Weak (Hard)' : st}
-                </button>
-              ))}
-            </div>
+            {showRows ? (
+              <button
+                onClick={() => {
+                  setActiveFolder(null);
+                  setSearchQ('');
+                  setStatusFilter('all');
+                  setDiffFilter('All');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> All Folders
+              </button>
+            ) : (
+              <button
+                onClick={() => openFolder('ALL')}
+                className="rounded-full border border-[#2cf3ff]/45 bg-[#2cf3ff]/15 px-4 py-2 text-xs font-mono font-bold text-[#7df9ff] hover:bg-[#2cf3ff]/25"
+              >
+                Browse All ({DSA_QS.length})
+              </button>
+            )}
           </div>
 
-          {filtered.length === 0 ? (
-            <div className="glass-panel rounded-2xl p-8 text-center text-sm text-white/75">
-              No problems match this filter yet. Try resetting filters to view all 24 patterns.
+          {!showRows ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {folderStats.map((f) => (
+                <button
+                  key={f.pattern}
+                  onClick={() => openFolder(f.pattern)}
+                  className="glass-panel rounded-2xl p-4 text-left border border-white/15 hover:border-[#2cf3ff]/60 transition space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2cf3ff]/40 bg-[#2cf3ff]/15 text-[#2cf3ff]">
+                        <Folder className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="font-bold text-sm text-white">{f.pattern}</div>
+                        <div className="text-[11px] font-mono text-white/60">
+                          {f.solvedCount}/{f.total} solved
+                        </div>
+                      </div>
+                    </div>
+                    {f.weakCount > 0 && (
+                      <span className="rounded-full border border-[#ff6b81]/50 bg-[#ff6b81]/15 px-2 py-0.5 text-[10px] font-mono font-bold text-[#ff9aa9]">
+                        {f.weakCount} weak
+                      </span>
+                    )}
+                  </div>
+                  <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#4aff8a] transition-all"
+                      style={{ width: `${f.pct}%` }}
+                    />
+                  </div>
+                </button>
+              ))}
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {filtered.map((q) => {
-                const rev = state.dsaReviews[q.id];
-                const solved = state.solvedDsa.includes(q.id);
-                return (
-                  <div
-                    key={q.id}
-                    className={`glass-panel rounded-xl p-4 space-y-2.5 ${rev?.level === 'hard' ? 'border-[#ff6b81]/45' : ''}`}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(['All', 'Easy', 'Medium', 'Hard'] as const).map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => {
+                        setDiffFilter(d);
+                        setPage(1);
+                      }}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-mono ${diffFilter === d ? 'border-[#ffd479] bg-[#ffd479]/20 text-[#ffd479]' : 'border-white/15 bg-black/40 text-white/70'}`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                  <span className="text-white/25">|</span>
+                  {(['all', 'unsolved', 'weak', 'solved'] as const).map((st) => (
+                    <button
+                      key={st}
+                      onClick={() => {
+                        setStatusFilter(st);
+                        setPage(1);
+                      }}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-mono capitalize ${statusFilter === st ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]' : 'border-white/15 bg-black/40 text-white/70'}`}
+                    >
+                      {st === 'weak' ? 'Weak' : st}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px] font-mono text-white/60">
+                  {filtered.length} Qs · Page {safePage}/{totalPages}
+                </span>
+              </div>
+
+              {pageItems.length === 0 ? (
+                <div className="glass-panel rounded-2xl p-8 text-center text-sm text-white/70">
+                  No matching problems in this folder. Try clearing filters.
+                </div>
+              ) : (
+                <div className="glass-panel rounded-2xl divide-y divide-white/10 overflow-hidden">
+                  {pageItems.map((q) => {
+                    const rev = state.dsaReviews[q.id];
+                    const solved = state.solvedDsa.includes(q.id);
+                    return (
+                      <div key={q.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <a
+                            href={q.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-sm inline-flex items-center gap-1.5 text-white hover:text-[#2cf3ff] transition"
+                          >
+                            {solved && <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />}
+                            <span className="truncate">{q.title}</span>
+                            <ExternalLink className="h-3 w-3 opacity-50 shrink-0" />
+                          </a>
+                          <div className="text-[11px] font-mono text-white/60 mt-0.5 flex flex-wrap gap-2">
+                            <span>{q.pattern}</span>
+                            <span className={q.diff === 'Easy' ? 'text-[#4aff8a]' : q.diff === 'Medium' ? 'text-[#ffd479]' : 'text-[#ff6b81]'}>
+                              {q.diff}
+                            </span>
+                            {rev && <span className="text-[#ffd479]">Due {rev.nextDue}</span>}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          <a
+                            href={q.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-full border border-[#2cf3ff]/45 bg-[#2cf3ff]/15 px-2.5 py-1 text-[11px] font-mono font-bold text-[#7df9ff]"
+                          >
+                            {q.platform} ↗
+                          </a>
+                          {(['hard', 'good', 'easy'] as const).map((lvl) => (
+                            <button
+                              key={lvl}
+                              onClick={() => rateDsa(q.id, lvl)}
+                              className={`rounded-lg border px-2 py-1 text-[11px] font-semibold capitalize transition ${
+                                rev?.level === lvl
+                                  ? lvl === 'hard'
+                                    ? 'border-[#ff6b81] bg-[#ff6b81]/25 text-white'
+                                    : lvl === 'good'
+                                      ? 'border-[#ffd479] bg-[#ffd479]/25 text-white'
+                                      : 'border-[#4aff8a] bg-[#4aff8a]/25 text-white'
+                                  : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/15'
+                              }`}
+                            >
+                              {lvl}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs font-semibold disabled:opacity-40"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-mono text-white/65">{q.pattern} · {q.diff}</div>
-                        <a
-                          href={q.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-bold text-sm flex items-center gap-1.5 mt-0.5 text-white hover:text-[#2cf3ff] transition"
-                        >
-                          {solved && <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />}
-                          <span>{q.title}</span>
-                          <ExternalLink className="h-3.5 w-3.5 text-white/50 shrink-0" />
-                        </a>
-                      </div>
-                      <div className="flex flex-col items-end gap-1 shrink-0">
-                        <a
-                          href={q.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full border border-[#2cf3ff]/45 bg-[#2cf3ff]/15 px-2.5 py-0.5 text-[11px] font-mono font-bold text-[#7df9ff] hover:bg-[#2cf3ff]/25 transition"
-                        >
-                          {q.platform} <ExternalLink className="h-3 w-3" />
-                        </a>
-                        {rev && (
-                          <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-mono text-[#ffd479]">
-                            Due {rev.nextDue}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex gap-1.5">
-                      {(['hard', 'good', 'easy'] as const).map((lvl) => (
-                        <button
-                          key={lvl}
-                          onClick={() => rateDsa(q.id, lvl)}
-                          className={`flex-1 rounded-lg border py-1.5 text-xs font-semibold capitalize transition ${
-                            rev?.level === lvl
-                              ? lvl === 'hard'
-                                ? 'border-[#ff6b81] bg-[#ff6b81]/25 text-white'
-                                : lvl === 'good'
-                                  ? 'border-[#ffd479] bg-[#ffd479]/25 text-white'
-                                  : 'border-[#4aff8a] bg-[#4aff8a]/25 text-white'
-                              : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/15'
-                          }`}
-                        >
-                          {lvl} ({lvl === 'hard' ? '1d' : lvl === 'good' ? '3d' : '7d'})
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+                    <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                  </button>
+                  <span className="font-mono text-xs text-white/70">
+                    Page {safePage} of {totalPages}
+                  </span>
+                  <button
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs font-semibold disabled:opacity-40"
+                  >
+                    Next <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </>
