@@ -1,7 +1,6 @@
-
 import React from 'react';
-import { Grid } from 'lucide-react';
-import { HUBS, type HubId } from '../core/hubs';
+import { Home, GitBranch, Swords, Briefcase, LayoutGrid } from 'lucide-react';
+import type { HubId } from '../core/hubs';
 
 interface MobileBottomNavProps {
   activeHub: HubId;
@@ -10,67 +9,58 @@ interface MobileBottomNavProps {
   onOpenAll: () => void;
 }
 
+const ITEMS: { id: HubId; label: string; Icon: React.FC<{ className?: string }> }[] = [
+  { id: 'command', label: 'Home', Icon: Home },
+  { id: 'roadmaps', label: 'Map', Icon: GitBranch },
+  { id: 'arena', label: 'DSA', Icon: Swords },
+  { id: 'radar', label: 'Jobs', Icon: Briefcase }
+];
+
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   activeHub,
   viewMode,
   onJump,
-  onOpenAll,
+  onOpenAll
 }) => {
   return (
     <nav
-      aria-label="Mobile Navigation"
-      className="no-print fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#04060a]/95 backdrop-blur-2xl md:hidden"
+      aria-label="Mobile Quick Navigation"
+      className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 border-t-2 border-slate-700 bg-[#06111b] px-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_28px_rgba(0,0,0,0.75)]"
     >
-      <div className="scrollbar-none flex items-center gap-2 overflow-x-auto px-3 py-2">
-
-        {HUBS.map((hub) => {
-          const isActive =
-            activeHub === hub.id && viewMode !== 'tunnel';
-
+      <div className="grid grid-cols-5 gap-1.5">
+        {ITEMS.map(({ id, label, Icon }) => {
+          const isAct = viewMode !== 'tunnel' && activeHub === id;
           return (
             <button
-              key={hub.id}
-              type="button"
-              onClick={() => onJump(hub.id)}
-              aria-label={`Open ${hub.title}`}
-              aria-current={isActive ? 'page' : undefined}
-              className={`flex min-w-[64px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2.5 py-2 transition-all ${
-                isActive
-                  ? 'border border-[#4aff8a]/40 bg-[#4aff8a]/10 text-[#4aff8a]'
-                  : 'border border-transparent text-white/65 hover:bg-white/10 hover:text-white'
+              key={id}
+              onClick={() => onJump(id)}
+              className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 transition ${
+                isAct
+                  ? 'bg-[#f1f7fb] text-[#0f354b]'
+                  : 'bg-[#0c1d2c] text-white hover:bg-[#142d42]'
               }`}
             >
-              <span
-                className="font-mono text-[10px] font-bold"
-                style={{ color: isActive ? hub.accent : undefined }}
-              >
-                {hub.num}
-              </span>
-
-              <span className="max-w-[70px] truncate text-[10px] font-semibold">
-                {hub.title}
+              <Icon className="h-5 w-5" />
+              <span className="text-[11px] font-bold tracking-wide leading-none">
+                {label}
               </span>
             </button>
           );
         })}
 
         <button
-          type="button"
           onClick={onOpenAll}
-          aria-label="Open all hubs"
-          aria-current={viewMode === 'tunnel' ? 'page' : undefined}
-          className={`flex min-w-[64px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border px-3 py-2 transition-all ${
+          className={`flex flex-col items-center justify-center gap-1 rounded-xl py-2 transition ${
             viewMode === 'tunnel'
-              ? 'border-[#b16dff]/50 bg-[#b16dff]/15 text-white'
-              : 'border-white/10 text-white/65 hover:bg-white/10 hover:text-white'
+              ? 'bg-[#f1f7fb] text-[#0f354b]'
+              : 'bg-[#0c1d2c] text-white hover:bg-[#142d42]'
           }`}
         >
-          <Grid className="h-4 w-4" />
-          <span className="text-[10px] font-semibold">
-            All Hubs
+          <LayoutGrid className="h-5 w-5" />
+          <span className="text-[11px] font-bold tracking-wide leading-none">
+            All 10
           </span>
         </button>
-
       </div>
     </nav>
   );
