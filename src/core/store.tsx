@@ -208,6 +208,68 @@ export const ZeyloqProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Ignore quota errors
     }
   }, [state]);
+  const cloudUserIdRef = useRef<string | null>(null);
+  const skipNextUploadRef = useRef(false);
+
+  // Pull cloud progress on login / initial load
+  useEffect(() => {
+    if (!isCloudSyncActive || !supabase) return;
+    let active = true;
+
+    const loadForSession = async (userId: string | null) => {
+      cloudUserIdRef.current = userId;
+      if (!userId || !supabase) return;
+
+      const { data, error } = await supabase
+        .from('student_state')
+        .select('state')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (!active || error) return;
+
+      if (data?.state && typeof data.state === 'object') {
+        skipNextUploadRef.current = true;
+        setState(migrateState(data.state as Partial<ZeyloqState>));
+      } else {
+        await supabase
+          .from('student_state')
+          .upsert({ user_id: userId, state, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      }
+    };
+
+    void supabase.auth.getSession().then(({ data }) => {
+      void loadForSession(data.session?.user?.id ?? null);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      void loadForSession(session?.user?.id ?? null);
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Debounced cloud auto-save (1.2s after any state change)
+  useEffect(() => {
+    const userId = cloudUserIdRef.current;
+    if (!isCloudSyncActive || !supabase || !userId) return;
+    if (skipNextUploadRef.current) {
+      skipNextUploadRef.current = false;
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void supabase
+        ?.from('student_state')
+        .upsert({ user_id: userId, state, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    }, 1200);
+
+    return () => window.clearTimeout(timer);
+  }, [state]);
 
   const value = useMemo<ZeyloqContextValue>(
     () => ({
