@@ -396,109 +396,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
-          {/* BAND 4: LIVE TODAY'S FOCUS + MINI POMODORO (Distinct Rose-Amber & Cyan Mood) */}
-          <div className="grid gap-5 lg:grid-cols-5 pt-4">
-            <div className="lg:col-span-3 relative overflow-hidden rounded-3xl border border-rose-400/[0.3] bg-gradient-to-br from-[#2d1524]/[0.76] via-[#1c1a30]/[0.72] to-[#0f2233]/[0.72] backdrop-blur-xl p-6 sm:p-7 space-y-4 shadow-[0_18px_44px_-22px_rgba(244,63,94,0.35)]">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400/80 via-amber-300/60 to-transparent" />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-rose-200">
-                  <Sparkles className="h-4 w-4 text-rose-300" />
-                  Today’s Live Focus
-                </span>
-                <span className="rounded-full border border-rose-300/[0.35] bg-rose-400/[0.14] px-3 py-0.5 font-mono text-xs font-bold text-rose-200">
-                  {plan.completedCount}/{plan.tasks.length} done
-                </span>
-              </div>
-
-              {currentTask ? (
-                <div className="space-y-3">
-                  <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
-                    {PRIORITY_ICON[currentTask.priority]} {currentTask.title}
-                  </h2>
-                  <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-                    {currentTask.subtitle}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                      onClick={() => onOpenHub(currentTask.hub)}
-                      className={primaryBtn}
-                    >
-                      {currentTask.actionLabel} <ArrowRight className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => completeMissionTask(currentTask.id, currentTask.xpReward, currentTask.category)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/[0.45] bg-emerald-400/[0.15] px-4 py-2.5 text-sm font-bold text-emerald-200 hover:bg-emerald-400/[0.25] transition"
-                    >
-                      <CheckCircle2 className="h-4 w-4" /> Mark Done (+{currentTask.xpReward} XP)
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2 py-2">
-                  <h2 className="text-2xl font-black text-emerald-200">All tasks completed for today!</h2>
-                  <p className="text-sm text-slate-200">
-                    +{state.todayXpEarned} XP earned · {state.streak} day streak running strong.
-                  </p>
-                </div>
-              )}
-
-              <div className="space-y-1.5 pt-2">
-                <div className="flex justify-between font-mono text-xs text-slate-200">
-                  <span>Daily Progress</span>
-                  <span className="font-bold text-rose-200">{plan.progressPct}%</span>
-                </div>
-                <div className="h-2 rounded-full bg-white/[0.1] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-300 transition-all duration-300"
-                    style={{ width: `${plan.progressPct}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-2 relative overflow-hidden rounded-3xl border border-cyan-400/[0.34] bg-gradient-to-br from-[#0b2a3c]/[0.78] via-[#0d2236]/[0.72] to-[#121d33]/[0.72] backdrop-blur-xl p-6 sm:p-7 flex flex-col justify-between gap-4 shadow-[0_18px_44px_-22px_rgba(34,211,238,0.35)]">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400/80 via-sky-300/60 to-transparent" />
-              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-[0.18em] text-cyan-200">
-                <span className="flex items-center gap-1.5">
-                  <Timer className="h-4 w-4 text-cyan-300" />
-                  {pomoMode === 'focus' ? 'Deep Focus Timer' : 'Break Timer'}
-                </span>
-                <span className="text-amber-200">{state.streak}d streak</span>
-              </div>
-
-              <div className="text-center py-2">
-                <div className="text-5xl sm:text-6xl font-mono font-black tracking-wider text-white drop-shadow-[0_0_24px_rgba(34,211,238,0.28)]">
-                  {mm}:{ss}
-                </div>
-                <p className="mt-1.5 text-xs text-slate-300">
-                  Complete one 25m sprint for +25 XP
-                </p>
-              </div>
-
-              <div className="flex gap-2.5">
-                <button
-                  onClick={() => setPomoRunning((r) => !r)}
-                  className={`flex-1 ${primaryBtn}`}
-                >
-                  {pomoRunning ? <PauseCircle className="h-4 w-4" /> : <PlayCircle className="h-4 w-4" />}
-                  {pomoRunning ? 'Pause' : 'Start Focus'}
-                </button>
-                <button
-                  onClick={() => {
-                    setPomoRunning(false);
-                    setPomoSec(pomoMode === 'focus' ? 25 * 60 : 5 * 60);
-                  }}
-                  aria-label="Reset timer"
-                  className="rounded-xl border border-cyan-300/[0.32] bg-cyan-950/[0.5] px-4 py-2.5 text-cyan-100 hover:bg-cyan-900/[0.6] transition"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* BAND 5: COMPLETE 10-HUB BENTO DIRECTORY */}
-          <div className="space-y-4 pt-6">
+          {/* BAND 4: COMPLETE 10-HUB BENTO DIRECTORY */}
+          <div className="space-y-5 pt-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-cyan-300 mb-1.5">
@@ -545,7 +444,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
-          {/* BAND 6: WHY ZEYLOQ + FOUNDER TRUST STRIP (Champagne-Gold Accent) */}
+          {/* BAND 5: WHY ZEYLOQ + FOUNDER TRUST STRIP (Champagne-Gold Accent) */}
           <div className="relative overflow-hidden rounded-3xl border border-amber-300/[0.28] bg-gradient-to-r from-[#1f1b12]/[0.76] via-[#131e2c]/[0.74] to-[#0f2429]/[0.76] backdrop-blur-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mt-4 shadow-[0_18px_46px_-24px_rgba(251,191,36,0.32)]">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-300/80 via-emerald-300/50 to-sky-300/60" />
             <div className="space-y-2.5 max-w-2xl">
