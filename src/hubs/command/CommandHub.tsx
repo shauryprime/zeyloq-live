@@ -225,58 +225,55 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
       {/* TAB 1: CLEAN 5-SECOND CLARITY FIRST, WORKSPACE BELOW */}
       {commandTab === 'overview' && (
         <section className="space-y-16 sm:space-y-24">
-          {/* SECTION 1: CRYSTAL-CLEAR HERO — NO CLUTTER, ZERO 3D BLEED BEHIND TEXT */}
-          <div className="min-h-[72vh] flex flex-col justify-center items-start pt-4">
-            <div className="max-w-3xl rounded-3xl border border-emerald-300/[0.22] bg-[#06121b]/[0.97] p-7 sm:p-11 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.85)] space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.32] bg-[#0a2729]/[0.98] px-3.5 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-200 uppercase">
-                <span className="h-2 w-2 rounded-full bg-emerald-300" />
-                {state.lang === 'hi' ? 'B.Tech और CS स्टूडेंट्स के लिए फ़्री' : 'Free for B.Tech & CS Students'}
-              </span>
+         {/* SECTION 1: BORDERLESS EDITORIAL HERO — FLOATS CLEANLY OVER THE AURORA CANVAS */}
+          <div className="min-h-[76vh] flex flex-col justify-center items-start max-w-4xl pt-6 space-y-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.28] bg-[#071b22]/[0.95] px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-200 uppercase">
+              <span className="h-2 w-2 rounded-full bg-emerald-300" />
+              {state.lang === 'hi' ? 'B.Tech और CS स्टूडेंट्स के लिए फ़्री' : 'Free for B.Tech & CS Students'}
+            </span>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.08] text-white">
-                {state.lang === 'hi' ? (
-                  <>
-                    अपना करियर चुनो।{' '}
-                    <span className="bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">
-                      रोडमैप फॉलो करो।
-                    </span>{' '}
-                    जॉब पाओ।
-                  </>
-                ) : (
-                  <>
-                    Pick a Tech Career.{' '}
-                    <span className="bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">
-                      Follow the Roadmap.
-                    </span>{' '}
-                    Get Hired.
-                  </>
-                )}
-              </h1>
+            <h1 className="text-4xl sm:text-6xl lg:text-[4.6rem] font-black tracking-[-0.03em] leading-[1.04] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.8)]">
+              {state.lang === 'hi' ? (
+                <>
+                  <span className="block">अपना करियर चुनो।</span>
+                  <span className="block bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent">
+                    रोडमैप फॉलो करो।
+                  </span>
+                  <span className="block">जॉब पाओ।</span>
+                </>
+              ) : (
+                <>
+                  <span className="block">Pick a Tech Career.</span>
+                  <span className="block bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent">
+                    Follow the Roadmap.
+                  </span>
+                  <span className="block">Get Hired.</span>
+                </>
+              )}
+            </h1>
 
-              <p className="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
-                {state.lang === 'hi'
-                  ? `नमस्ते${greetingName} — एक ही साफ़ जगह पर 20 करियर ट्रैक, 96 DSA सवाल, प्रोजेक्ट गाइड, ATS रिज़्यूमे और लाइव टेक जॉब्स।`
-                  : `20 career tracks, 96 DSA questions, project guides, an ATS resume builder, and live tech jobs — all in one distraction-free workspace.`}
-              </p>
+            <p className="text-base sm:text-xl text-slate-200 max-w-2xl leading-relaxed font-normal drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)]">
+              {state.lang === 'hi'
+                ? `नमस्ते${greetingName} — एक ही साफ़ जगह पर 20 करियर ट्रैक, 96 DSA सवाल, प्रोजेक्ट गाइड, ATS रिज़्यूमे और लाइव टेक जॉब्स।`
+                : `20 career tracks, 96 DSA questions, project guides, an ATS resume builder, and live tech jobs — all in one distraction-free workspace.`}
+            </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  onClick={() => onOpenHub('atlas')}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] via-[#34d399] to-[#38bdf8] px-7 py-3.5 text-sm font-extrabold tracking-wide text-[#041824] shadow-[0_12px_30px_-10px_rgba(45,212,191,0.55)] hover:brightness-110 hover:-translate-y-0.5 transition"
-                >
-                  <Compass className="h-4 w-4" />
-                  {state.lang === 'hi' ? 'अपना करियर चुनें →' : 'Choose My Career →'}
-                </button>
-                <button
-                  onClick={() => onOpenHub('roadmaps')}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.25] bg-[#0d2230]/[0.98] px-7 py-3.5 text-sm font-bold tracking-wide text-white hover:border-emerald-300/[0.5] hover:-translate-y-0.5 transition"
-                >
-                  {state.lang === 'hi' ? 'रोडमैप देखें' : 'Explore Roadmaps'}
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <button
+                onClick={() => onOpenHub('atlas')}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] via-[#34d399] to-[#38bdf8] px-8 py-3.5 text-sm font-extrabold tracking-wide text-[#041824] shadow-[0_14px_34px_-10px_rgba(45,212,191,0.55)] hover:brightness-110 hover:-translate-y-0.5 transition"
+              >
+                <Compass className="h-4 w-4" />
+                {state.lang === 'hi' ? 'अपना करियर चुनें →' : 'Choose My Career →'}
+              </button>
+              <button
+                onClick={() => onOpenHub('roadmaps')}
+                className="inline-flex items-center gap-2 rounded-full border border-white/[0.25] bg-[#091a26]/[0.92] px-8 py-3.5 text-sm font-bold tracking-wide text-white hover:border-emerald-300/[0.55] hover:-translate-y-0.5 transition"
+              >
+                {state.lang === 'hi' ? 'रोडमैप देखें' : 'Explore Roadmaps'}
+              </button>
             </div>
           </div>
-
           {/* QUIET WORKSPACE BAR — sits neatly BELOW the hero so new visitors aren't overwhelmed */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.12] bg-[#07151f]/[0.97] p-3 sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
