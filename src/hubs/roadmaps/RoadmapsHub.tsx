@@ -13,12 +13,12 @@ import {
   Filter
 } from 'lucide-react';
 import { useZeyloq } from '../../core/store';
-import { getTrackIdForGoal } from '../../core/careerMap';
 import { getNodeResource } from '../../core/learningLinks';
 
 interface Track {
   id: string;
   name: string;
+  goalLabel: string;
   role: string;
   phases: { title: string; nodes: string[] }[];
 }
@@ -27,6 +27,7 @@ const TRACKS: Track[] = [
   {
     id: 'fs',
     name: 'Full-Stack Web',
+    goalLabel: 'Full-Stack / SDE',
     role: 'Frontend / Full-Stack Intern & SDE-1',
     phases: [
       { title: 'Phase 1 · Foundations', nodes: ['HTML5 Semantic', 'Modern CSS / Flex', 'JavaScript ES6+', 'Git & GitHub'] },
@@ -36,58 +37,231 @@ const TRACKS: Track[] = [
     ]
   },
   {
-    id: 'ai',
-    name: 'AI / GenAI',
-    role: 'AI Engineer / ML Intern / Prompt Dev',
+    id: 'backend',
+    name: 'Backend / Systems',
+    goalLabel: 'Backend / Systems',
+    role: 'Backend Engineer / Systems SDE',
     phases: [
-      { title: 'Phase 1 · Python Core', nodes: ['Python Clean Code', 'NumPy & Pandas', 'Stats & Probability', 'SQL Basics'] },
-      { title: 'Phase 2 · ML Core', nodes: ['Linear/Log Reg', 'Trees & XGBoost', 'Model Eval Metrics', 'Feature Eng.'] },
-      { title: 'Phase 3 · Deep & LLM', nodes: ['PyTorch Basics', 'Transformers Intro', 'Embeddings & RAG', 'Prompt Evals'] },
-      { title: 'Phase 4 · Deploy', nodes: ['FastAPI Serving', 'Vector DBs', 'Latency & Cost', 'Portfolio Case Study'] }
+      { title: 'Phase 1 · Core Lang', nodes: ['Java / Go / Node', 'OOP & Concurrency', 'Linux & CLI', 'Git Workflows'] },
+      { title: 'Phase 2 · APIs & Data', nodes: ['REST & gRPC', 'PostgreSQL Indexing', 'Redis Caching', 'Auth & RBAC'] },
+      { title: 'Phase 3 · Scale', nodes: ['Message Queues', 'Rate Limiting', 'Docker & Compose', 'Observability'] },
+      { title: 'Phase 4 · Design', nodes: ['System Design Basics', 'Testing & Load Test', 'CI/CD Deploy', 'Capstone API'] }
     ]
   },
   {
-    id: 'dsa',
-    name: 'DSA Placement',
-    role: 'Product & Service Company OA / Interviews',
+    id: 'frontend',
+    name: 'Frontend / UI',
+    goalLabel: 'Frontend / UI',
+    role: 'Frontend / UI Engineer',
     phases: [
-      { title: 'Phase 1 · Linear', nodes: ['Arrays & Hashing', 'Two Pointers', 'Sliding Window', 'Stack & Queue'] },
-      { title: 'Phase 2 · Search/List', nodes: ['Binary Search', 'Linked Lists', 'Recursion', 'Backtracking'] },
-      { title: 'Phase 3 · Non-Linear', nodes: ['Binary Trees', 'BST & Heaps', 'Graphs BFS/DFS', 'Shortest Path'] },
-      { title: 'Phase 4 · Mastery', nodes: ['1D DP Patterns', '2D DP & Grid', 'Greedy & Intervals', 'Mock Contests'] }
+      { title: 'Phase 1 · Web Core', nodes: ['Semantic HTML', 'CSS Grid & Flex', 'Responsive Design', 'JS DOM & Async'] },
+      { title: 'Phase 2 · Framework', nodes: ['React Deep Dive', 'TypeScript Strict', 'Tailwind Systems', 'Routing & Forms'] },
+      { title: 'Phase 3 · Craft', nodes: ['Animations (Framer)', 'Web Accessibility', 'Core Web Vitals', 'Component Library'] },
+      { title: 'Phase 4 · Ship', nodes: ['Testing Library', 'Bundle Optimization', 'Edge Deployment', 'UI Portfolio'] }
     ]
   },
   {
-    id: 'cloud',
-    name: 'Cloud & DevOps',
-    role: 'DevOps / Cloud / SRE Intern',
+    id: 'mobile',
+    name: 'Mobile / Flutter',
+    goalLabel: 'Mobile / Flutter',
+    role: 'Flutter / Mobile App Developer',
     phases: [
-      { title: 'Phase 1 · Systems', nodes: ['Linux CLI', 'Networking TCP/HTTP', 'Bash Scripting', 'SSH & Firewalls'] },
-      { title: 'Phase 2 · Containers', nodes: ['Dockerfiles', 'Docker Compose', 'Image Optimization', 'Registries'] },
-      { title: 'Phase 3 · Cloud', nodes: ['AWS IAM & VPC', 'EC2 & S3', 'Managed DBs', 'Terraform IaC'] },
-      { title: 'Phase 4 · Scale', nodes: ['Kubernetes Pods', 'Helm Charts', 'Prometheus/Grafana', 'GitHub Actions'] }
+      { title: 'Phase 1 · Dart & UI', nodes: ['Dart Fundamentals', 'Widget Tree', 'Layouts & Themes', 'Navigation 2.0'] },
+      { title: 'Phase 2 · State & Data', nodes: ['Riverpod / Bloc', 'REST APIs & Dio', 'Local SQLite/Hive', 'Auth & Storage'] },
+      { title: 'Phase 3 · Native', nodes: ['Firebase Suite', 'Push Notifications', 'Permissions & Camera', 'Animations'] },
+      { title: 'Phase 4 · Release', nodes: ['Widget Testing', 'Performance Profiling', 'Play Store Release', '2 Live Apps'] }
     ]
   },
   {
-    id: 'sec',
-    name: 'Cybersecurity',
-    role: 'SOC Analyst / AppSec / Security Intern',
+    id: 'embedded',
+    name: 'Embedded / IoT',
+    goalLabel: 'Embedded / IoT',
+    role: 'Embedded Systems / IoT Engineer',
     phases: [
-      { title: 'Phase 1 · Basics', nodes: ['TCP/IP & DNS', 'Linux Internals', 'Python Scripting', 'HTTP Deep Dive'] },
-      { title: 'Phase 2 · Web Sec', nodes: ['OWASP Top 10', 'Burp Suite', 'XSS & CSRF', 'SQL Injection'] },
-      { title: 'Phase 3 · Defense', nodes: ['SIEM Basics', 'Log Analysis', 'IAM Hardening', 'Incident Response'] },
-      { title: 'Phase 4 · Labs', nodes: ['TryHackMe Path', 'CTF Writeups', 'Vuln Reporting', 'Sec Portfolio'] }
+      { title: 'Phase 1 · C & Hardware', nodes: ['C Pointers & Bits', 'Digital Logic', 'Microcontrollers', 'GPIO & Timers'] },
+      { title: 'Phase 2 · Protocols', nodes: ['UART / SPI / I2C', 'ADC & PWM', 'Interrupts & DMA', 'PCB Basics'] },
+      { title: 'Phase 3 · Firmware', nodes: ['RTOS (FreeRTOS)', 'Embedded Linux', 'MQTT & BLE', 'Power Optimization'] },
+      { title: 'Phase 4 · Ship', nodes: ['JTAG Debugging', 'Sensor Calibration', 'OTA Updates', 'Hardware Project'] }
     ]
   },
   {
     id: 'data',
     name: 'Data Analytics',
+    goalLabel: 'Data Analytics',
     role: 'Data / Business Analyst Intern',
     phases: [
       { title: 'Phase 1 · Core', nodes: ['Excel Formulas', 'Pivot Tables', 'SQL Joins', 'Window Functions'] },
       { title: 'Phase 2 · BI', nodes: ['Power BI Basics', 'DAX Measures', 'Dashboard UX', 'Storytelling'] },
       { title: 'Phase 3 · Python', nodes: ['Pandas Cleaning', 'Matplotlib/Seaborn', 'EDA Workflow', 'A/B Testing'] },
       { title: 'Phase 4 · Casework', nodes: ['Retail Case Study', 'SaaS Churn Deck', 'Resume Metrics', 'Mock Interviews'] }
+    ]
+  },
+  {
+    id: 'de',
+    name: 'Data Engineering',
+    goalLabel: 'Data Engineering',
+    role: 'Data Engineer / Analytics Eng.',
+    phases: [
+      { title: 'Phase 1 · Foundations', nodes: ['Advanced SQL', 'Python for Data', 'Linux & Bash', 'Data Modeling'] },
+      { title: 'Phase 2 · Pipelines', nodes: ['ETL / ELT Patterns', 'Apache Airflow', 'dbt Transforms', 'Data Quality'] },
+      { title: 'Phase 3 · Big Data', nodes: ['PySpark Core', 'Kafka Streaming', 'Data Lakes (Parquet)', 'Warehouse Tuning'] },
+      { title: 'Phase 4 · Cloud', nodes: ['AWS S3 / Glue', 'Docker Pipelines', 'CI/CD for Data', 'End-to-End Pipeline'] }
+    ]
+  },
+  {
+    id: 'ai',
+    name: 'AI / ML Engineering',
+    goalLabel: 'AI / ML Engineering',
+    role: 'ML Engineer / Applied AI Intern',
+    phases: [
+      { title: 'Phase 1 · Python Core', nodes: ['Python Clean Code', 'NumPy & Pandas', 'Stats & Probability', 'Linear Algebra'] },
+      { title: 'Phase 2 · ML Core', nodes: ['Linear/Log Reg', 'Trees & XGBoost', 'Model Eval Metrics', 'Feature Eng.'] },
+      { title: 'Phase 3 · Deep Learning', nodes: ['PyTorch Basics', 'CNNs & Sequence', 'Transformers Intro', 'Fine-Tuning'] },
+      { title: 'Phase 4 · MLOps', nodes: ['FastAPI Serving', 'Experiment Tracking', 'Docker & ONNX', 'ML Case Study'] }
+    ]
+  },
+  {
+    id: 'genai',
+    name: 'GenAI / LLM',
+    goalLabel: 'GenAI / LLM',
+    role: 'GenAI / LLM Application Engineer',
+    phases: [
+      { title: 'Phase 1 · LLM Core', nodes: ['Python & Async', 'Prompt Engineering', 'Tokens & Context', 'API Integration'] },
+      { title: 'Phase 2 · RAG', nodes: ['Embeddings', 'Chunking Strategy', 'Vector DBs', 'Hybrid Search'] },
+      { title: 'Phase 3 · Agents & Eval', nodes: ['Tool Calling', 'Multi-Step Agents', 'LLM Evals', 'Guardrails'] },
+      { title: 'Phase 4 · Production', nodes: ['FastAPI Streaming', 'Latency & Cost', 'Caching Prompts', 'Live AI App'] }
+    ]
+  },
+  {
+    id: 'bi',
+    name: 'BI & Reporting',
+    goalLabel: 'BI & Reporting',
+    role: 'BI Developer / Reporting Analyst',
+    phases: [
+      { title: 'Phase 1 · Data Prep', nodes: ['SQL Queries', 'Excel Power Query', 'Data Cleaning', 'KPI Design'] },
+      { title: 'Phase 2 · Modeling', nodes: ['Star Schema', 'Fact & Dim Tables', 'Relationships', 'Data Governance'] },
+      { title: 'Phase 3 · Dashboards', nodes: ['Power BI / Tableau', 'DAX / Calc Fields', 'Drill-Down UX', 'Auto Refresh'] },
+      { title: 'Phase 4 · Business', nodes: ['Executive Decks', 'Cohort Analysis', 'Stakeholder Q&A', '3 Live Dashboards'] }
+    ]
+  },
+  {
+    id: 'cloud',
+    name: 'Cloud / DevOps',
+    goalLabel: 'Cloud / DevOps',
+    role: 'Cloud Engineer / DevOps Intern',
+    phases: [
+      { title: 'Phase 1 · Systems', nodes: ['Linux CLI', 'Networking TCP/HTTP', 'Bash Scripting', 'SSH & Firewalls'] },
+      { title: 'Phase 2 · Containers', nodes: ['Dockerfiles', 'Docker Compose', 'Image Optimization', 'Registries'] },
+      { title: 'Phase 3 · Cloud', nodes: ['AWS IAM & VPC', 'EC2 & S3', 'Managed DBs', 'Terraform IaC'] },
+      { title: 'Phase 4 · Automation', nodes: ['GitHub Actions', 'Monitoring Logs', 'Cost Optimization', 'Cloud Lab Project'] }
+    ]
+  },
+  {
+    id: 'sre',
+    name: 'DevOps / SRE',
+    goalLabel: 'DevOps / SRE',
+    role: 'SRE / Platform Engineer',
+    phases: [
+      { title: 'Phase 1 · Internals', nodes: ['Linux Kernel Basics', 'DNS & Load Balancing', 'Python/Go Tooling', 'GitOps Basics'] },
+      { title: 'Phase 2 · K8s', nodes: ['Kubernetes Pods', 'Deployments & SVC', 'Helm Charts', 'Ingress & TLS'] },
+      { title: 'Phase 3 · Reliability', nodes: ['SLIs & SLOs', 'Prometheus/Grafana', 'Alerting & On-Call', 'Incident Postmortem'] },
+      { title: 'Phase 4 · Resilience', nodes: ['Chaos Testing', 'Terraform Modules', 'Multi-Region DR', 'SRE Case Study'] }
+    ]
+  },
+  {
+    id: 'sec',
+    name: 'Cybersecurity',
+    goalLabel: 'Cybersecurity',
+    role: 'SOC Analyst / Security Intern',
+    phases: [
+      { title: 'Phase 1 · Basics', nodes: ['TCP/IP & DNS', 'Linux Internals', 'Python Scripting', 'HTTP Deep Dive'] },
+      { title: 'Phase 2 · Defense', nodes: ['SIEM Basics', 'Log Analysis', 'IAM Hardening', 'Firewalls & IDS'] },
+      { title: 'Phase 3 · Threats', nodes: ['OWASP Top 10', 'Malware Basics', 'Phishing Triage', 'Incident Response'] },
+      { title: 'Phase 4 · Labs', nodes: ['TryHackMe Path', 'Blue Team Labs', 'Report Writing', 'Sec Portfolio'] }
+    ]
+  },
+  {
+    id: 'appsec',
+    name: 'AppSec / Pentest',
+    goalLabel: 'AppSec / Pentest',
+    role: 'Penetration Tester / AppSec Eng.',
+    phases: [
+      { title: 'Phase 1 · Recon', nodes: ['Linux & Bash', 'HTTP/TLS Internals', 'Subdomain Recon', 'Nmap & Enum'] },
+      { title: 'Phase 2 · Web Bugs', nodes: ['Burp Suite Pro', 'XSS & CSRF', 'SQL Injection', 'Auth / IDOR'] },
+      { title: 'Phase 3 · API & PrivEsc', nodes: ['REST/JWT Attacks', 'Linux PrivEsc', 'SSRF & RCE', 'Source Review'] },
+      { title: 'Phase 4 · Practice', nodes: ['PortSwigger Labs', 'CTF Writeups', 'PoC Reporting', 'Bug Bounty Prep'] }
+    ]
+  },
+  {
+    id: 'qa',
+    name: 'QA Automation',
+    goalLabel: 'QA Automation',
+    role: 'SDET / QA Automation Engineer',
+    phases: [
+      { title: 'Phase 1 · Testing Core', nodes: ['Test Case Design', 'Bug Lifecycle', 'JS/Python Basics', 'Git & Jira'] },
+      { title: 'Phase 2 · UI Auto', nodes: ['Playwright Core', 'Selectors & Waits', 'Page Object Model', 'Cross-Browser'] },
+      { title: 'Phase 3 · API & Perf', nodes: ['Postman & REST', 'API Automation', 'SQL Verification', 'k6 Load Testing'] },
+      { title: 'Phase 4 · CI/CD', nodes: ['GitHub Actions QA', 'Allure Reports', 'Flaky Test Fixes', 'Test Framework'] }
+    ]
+  },
+  {
+    id: 'dba',
+    name: 'Database / DBA',
+    goalLabel: 'Database / DBA',
+    role: 'Database Admin / SQL Specialist',
+    phases: [
+      { title: 'Phase 1 · SQL Mastery', nodes: ['Normalization', 'Complex Joins', 'CTEs & Windows', 'Transactions ACID'] },
+      { title: 'Phase 2 · Internals', nodes: ['B-Tree Indexing', 'Query Plans', 'Locks & Isolation', 'Vacuum & Stats'] },
+      { title: 'Phase 3 · Ops', nodes: ['Backups & PITR', 'Replication', 'High Availability', 'Security & Roles'] },
+      { title: 'Phase 4 · Cloud DB', nodes: ['Managed RDS/PG', 'Connection Pooling', 'Migration Safety', 'Tuning Case Study'] }
+    ]
+  },
+  {
+    id: 'uiux',
+    name: 'UI/UX Design',
+    goalLabel: 'UI/UX Design',
+    role: 'UI/UX / Product Designer',
+    phases: [
+      { title: 'Phase 1 · Foundations', nodes: ['Visual Hierarchy', 'Color & Type', 'Grid & Spacing', 'Figma Basics'] },
+      { title: 'Phase 2 · UX Research', nodes: ['User Interviews', 'User Flows', 'Wireframing', 'Usability Testing'] },
+      { title: 'Phase 3 · Systems', nodes: ['Auto Layout', 'Components & Vars', 'Design Systems', 'Accessibility'] },
+      { title: 'Phase 4 · Portfolio', nodes: ['Interactive Proto', '3 Case Studies', 'Handoff Specs', 'Design Critique'] }
+    ]
+  },
+  {
+    id: 'pm',
+    name: 'Product / APM',
+    goalLabel: 'Product / APM',
+    role: 'Associate Product Manager',
+    phases: [
+      { title: 'Phase 1 · Product Core', nodes: ['Problem Discovery', 'User Personas', 'PRD Writing', 'Prioritization'] },
+      { title: 'Phase 2 · Data & Tech', nodes: ['SQL for PMs', 'Funnels & Retention', 'A/B Experiments', 'API Basics'] },
+      { title: 'Phase 3 · Strategy', nodes: ['Market Sizing', 'Growth Loops', 'Pricing Models', 'Roadmapping'] },
+      { title: 'Phase 4 · Hiring', nodes: ['Product Teardowns', 'Metrics Cases', 'Mock PM Rounds', 'Live Case Deck'] }
+    ]
+  },
+  {
+    id: 'arch',
+    name: 'Solutions Architect',
+    goalLabel: 'Solutions Architect',
+    role: 'Solutions / Cloud Architect',
+    phases: [
+      { title: 'Phase 1 · Core Stack', nodes: ['Networking & DNS', 'REST/GraphQL/gRPC', 'SQL vs NoSQL', 'Security Basics'] },
+      { title: 'Phase 2 · Cloud Design', nodes: ['AWS/GCP Services', 'VPC & Hybrid Net', 'IAM & Compliance', 'Cost Modeling'] },
+      { title: 'Phase 3 · Architecture', nodes: ['Load Balancing', 'Caching & CDN', 'Event-Driven Arch', 'Multi-Region HA'] },
+      { title: 'Phase 4 · Delivery', nodes: ['Diagrams & RFCs', 'Trade-Off Reviews', 'Migration Plans', 'Case Presentations'] }
+    ]
+  },
+  {
+    id: 'game',
+    name: 'Game / 3D Dev',
+    goalLabel: 'Game / 3D Dev',
+    role: 'Game / Graphics / Three.js Dev',
+    phases: [
+      { title: 'Phase 1 · Math & Core', nodes: ['Vectors & Matrices', 'C# / TypeScript', 'Game Loop', 'Physics Basics'] },
+      { title: 'Phase 2 · Engine', nodes: ['Unity / Three.js', 'Scenes & Meshes', 'Lighting & PBR', 'Camera Controls'] },
+      { title: 'Phase 3 · Craft', nodes: ['Shaders (GLSL)', 'Animation Trees', 'Audio & Juice', 'Level Design'] },
+      { title: 'Phase 4 · Ship', nodes: ['FPS Optimization', 'WebGL/Mobile Build', 'Playtesting', 'Playable Demo'] }
     ]
   }
 ];
@@ -96,13 +270,18 @@ type NodeFilter = 'all' | 'pending' | 'done' | 'youtube';
 
 export const RoadmapsHub: React.FC = () => {
   const { state, toggleNode, setRoadmapNote } = useZeyloq();
-  const matchedTrackId = useMemo(() => getTrackIdForGoal(state.goal), [state.goal]);
-  const [activeTrackId, setActiveTrackId] = useState<string>(() => getTrackIdForGoal(state.goal));
+  const matchedTrackId = useMemo(() => {
+    const g = (state.goal || '').toLowerCase().trim();
+    return TRACKS.find((t) => t.goalLabel.toLowerCase() === g || t.name.toLowerCase() === g)?.id ?? TRACKS[0].id;
+  }, [state.goal]);
+  const [activeTrackId, setActiveTrackId] = useState<string>(() => {
+    const g = (state.goal || '').toLowerCase().trim();
+    return TRACKS.find((t) => t.goalLabel.toLowerCase() === g || t.name.toLowerCase() === g)?.id ?? TRACKS[0].id;
+  });
 
   useEffect(() => {
     setActiveTrackId(matchedTrackId);
   }, [matchedTrackId]);
-
   const [query, setQuery] = useState('');
   const [nodeFilter, setNodeFilter] = useState<NodeFilter>('all');
 
@@ -166,7 +345,7 @@ export const RoadmapsHub: React.FC = () => {
           <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Atlas</span>
           <ArrowRight className="h-3.5 w-3.5 text-emerald-300/70" />
           <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/[0.18] border border-emerald-300/45 text-emerald-100 font-semibold">
-            Roadmaps (96 Nodes)
+            Roadmaps (20 Tracks)
           </span>
           <ArrowRight className="h-3.5 w-3.5 text-emerald-300/70" />
           <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Arena</span>
@@ -177,7 +356,7 @@ export const RoadmapsHub: React.FC = () => {
               Matched Goal: {state.goal}
             </span>
           )}
-          <span className="text-emerald-200/75">{totalDoneAllTracks}/96 overall complete</span>
+          <span className="text-emerald-200/75">{totalDoneAllTracks}/{TRACKS.length * 16} overall complete</span>
         </div>
       </div>
 
@@ -188,7 +367,7 @@ export const RoadmapsHub: React.FC = () => {
             <GitBranch className="h-3.5 w-3.5" /> 03 · Roadmaps
           </p>
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white">
-            6 Tracks · 96 Linked Nodes
+            20 Career Roadmaps · 320 Milestones
           </h1>
           <p className="text-sm text-sky-100/80 mt-2 max-w-2xl">
             Har topic par direct free <span className="text-rose-300 font-semibold">Hindi YT 1-Shot</span> ya{' '}
@@ -213,7 +392,7 @@ export const RoadmapsHub: React.FC = () => {
       </div>
 
       {/* Track Switcher */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
         {TRACKS.map((t) => {
           const tDone = t.phases.reduce((acc, p, pi) => {
             return acc + p.nodes.filter((_, ni) => state.completedNodes.includes(`${t.id}-${pi + 1}-${ni + 1}`)).length;
@@ -227,7 +406,7 @@ export const RoadmapsHub: React.FC = () => {
                 setActiveTrackId(t.id);
                 setQuery('');
               }}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold transition flex items-center gap-2 ${
+              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition flex items-center gap-2 ${
                 isAct
                   ? 'border-emerald-300/60 bg-emerald-400/[0.2] text-white shadow-[0_6px_20px_rgba(52,211,153,0.18)]'
                   : 'border-white/15 bg-white/[0.05] text-sky-100/80 hover:bg-white/[0.12]'
