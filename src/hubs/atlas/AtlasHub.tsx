@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Compass, Check, Sparkles, Search, Target } from 'lucide-react';
+import { Compass, Check, Sparkles, Search, Target, ArrowRight } from 'lucide-react';
 import { useZeyloq } from '../../core/store';
 
 interface RoleItem {
@@ -38,6 +38,12 @@ const ROLES: RoleItem[] = [
   { id: 'r20', name: 'Game / Graphics Dev', goalLabel: 'Game / 3D Dev', domain: 'Product & Design', fresher: '₹4–9 LPA', mid3y: '₹11–24 LPA', skills: ['Unity/C#', 'Three.js', 'Shaders'], companies: ['Ubisoft IN', 'Zynga', 'Nazara'], difficulty: 'High', fitKey: 'design' }
 ];
 
+const diffBadge = (d: RoleItem['difficulty']) => {
+  if (d === 'Very High') return 'border-rose-300/40 bg-rose-400/[0.15] text-rose-200';
+  if (d === 'High') return 'border-amber-200/40 bg-amber-300/[0.14] text-amber-200';
+  return 'border-emerald-300/40 bg-emerald-400/[0.14] text-emerald-200';
+};
+
 export const AtlasHub: React.FC = () => {
   const { state, updateState } = useZeyloq();
   const [domain, setDomain] = useState<string>('All');
@@ -70,21 +76,37 @@ export const AtlasHub: React.FC = () => {
   const quizRec = quizAns ? ROLES.filter((r) => r.fitKey === quizAns).slice(0, 3) : [];
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-6 pb-20">
+      {/* Workflow Context Strip */}
+      <div className="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-indigo-100/80">
+          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Command</span>
+          <ArrowRight className="h-3.5 w-3.5 text-purple-300/70" />
+          <span className="px-2.5 py-0.5 rounded-full bg-purple-400/[0.2] border border-purple-300/45 text-purple-100 font-semibold">
+            Role Atlas
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 text-purple-300/70" />
+          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Roadmaps</span>
+        </div>
+        <span className="text-purple-200/75">Active target: {state.goal}</span>
+      </div>
+
+      {/* Header */}
       <div>
-        <p className="font-mono text-xs font-semibold tracking-[0.26em] text-[#b16dff] uppercase mb-2 flex items-center gap-2">
+        <p className="font-mono text-xs font-semibold tracking-[0.26em] text-purple-300 uppercase mb-2 flex items-center gap-2">
           <Compass className="h-4 w-4" /> 02 · Role Atlas
         </p>
         <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
           20 Tech Roles. Honest India Bands.
         </h1>
-        <p className="text-sm text-white/75 mt-1">
+        <p className="text-sm text-indigo-100/75 mt-1.5 max-w-2xl">
           Search by skill or company, compare up to 3 roles side-by-side, or lock one as your active OS target.
         </p>
       </div>
 
-      <div className="glass-panel rounded-2xl p-5 border border-white/15 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#b16dff]">
+      {/* Role Fit Quiz */}
+      <div className="glass-panel rounded-2xl p-5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-purple-300">
           <Sparkles className="h-4 w-4" /> Quick Role Fit Quiz
         </div>
         <p className="text-sm font-medium text-white/90">What excites you most when building tech?</p>
@@ -97,11 +119,12 @@ export const AtlasHub: React.FC = () => {
           ].map((o) => (
             <button
               key={o.k}
+              type="button"
               onClick={() => setQuizAns(o.k)}
               className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
                 quizAns === o.k
-                  ? 'border-[#b16dff] bg-[#b16dff]/25 text-white'
-                  : 'border-white/20 bg-white/10 text-white/80 hover:bg-white/15'
+                  ? 'border-purple-300/65 bg-purple-400/[0.24] text-white shadow-[0_6px_18px_rgba(192,132,252,0.2)]'
+                  : 'border-white/20 bg-white/[0.07] text-white/85 hover:bg-white/[0.14]'
               }`}
             >
               {o.label}
@@ -109,22 +132,24 @@ export const AtlasHub: React.FC = () => {
           ))}
         </div>
         {quizRec.length > 0 && (
-          <div className="pt-1 text-xs font-semibold text-[#4aff8a]">
+          <div className="pt-1 text-xs font-semibold text-emerald-300">
             Best matches: {quizRec.map((r) => r.name).join(' · ')}
           </div>
         )}
       </div>
 
+      {/* Search + Domain Filter Pills */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {['All', 'Engineering', 'Data & AI', 'Infra & Sec', 'Product & Design'].map((d) => (
             <button
               key={d}
+              type="button"
               onClick={() => setDomain(d)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${
                 domain === d
-                  ? 'border-[#b16dff] bg-[#b16dff]/25 text-white'
-                  : 'border-white/20 bg-white/5 text-white/75 hover:bg-white/15'
+                  ? 'border-purple-300/65 bg-purple-400/[0.22] text-white'
+                  : 'border-white/20 bg-white/[0.05] text-indigo-100/80 hover:bg-white/[0.12]'
               }`}
             >
               {d}
@@ -133,26 +158,29 @@ export const AtlasHub: React.FC = () => {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="h-3.5 w-3.5 text-white/50 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-purple-200/60 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search role, skill, or company"
             placeholder="Search role, skill or company..."
-            className="w-full rounded-full border border-white/20 bg-black/60 pl-9 pr-4 py-1.5 text-xs text-white outline-none focus:border-[#b16dff]"
+            className="w-full rounded-full border border-purple-200/25 bg-[#19203a]/[0.72] backdrop-blur-md pl-9 pr-4 py-2 text-xs text-white placeholder:text-indigo-100/45 outline-none focus:border-purple-300 focus:ring-2 focus:ring-purple-300/20 transition"
           />
         </div>
       </div>
 
+      {/* Role Cards or Empty State */}
       {filtered.length === 0 ? (
-        <div className="glass-panel rounded-2xl p-10 text-center border border-white/15 space-y-2">
+        <div className="glass-panel rounded-2xl p-10 text-center space-y-2">
           <p className="text-sm font-bold text-white">No matching roles found</p>
-          <p className="text-xs text-white/60">Try clearing the search or switching domain to “All”.</p>
+          <p className="text-xs text-indigo-100/65">Try clearing the search or switching domain to “All”.</p>
           <button
+            type="button"
             onClick={() => {
               setQuery('');
               setDomain('All');
             }}
-            className="mt-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+            className="mt-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition"
           >
             Reset Filters
           </button>
@@ -174,31 +202,35 @@ export const AtlasHub: React.FC = () => {
                     toggleCompare(r.id);
                   }
                 }}
-                className={`glass-panel rounded-2xl p-4 text-left border transition cursor-pointer flex flex-col justify-between gap-3 ${
+                className={`glass-panel rounded-2xl p-4 text-left transition cursor-pointer flex flex-col justify-between gap-3 ${
                   isSel
-                    ? 'border-[#b16dff] bg-[#b16dff]/15'
+                    ? 'border-purple-300/65 shadow-[0_8px_28px_rgba(192,132,252,0.18)]'
                     : isTarget
-                    ? 'border-[#4aff8a]/60 bg-[#4aff8a]/10'
-                    : 'border-white/15 hover:border-white/30'
+                    ? 'border-emerald-300/60 shadow-[0_8px_28px_rgba(74,255,138,0.15)]'
+                    : ''
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-white/60">
+                      <div className="text-xs font-mono uppercase tracking-wider text-indigo-200/70">
                         {r.domain}
                       </div>
-                      <div className="font-bold text-sm text-white mt-0.5">{r.name}</div>
+                      <div className="font-bold text-sm sm:text-base text-white mt-0.5">{r.name}</div>
                     </div>
-                    {isSel && <Check className="h-4 w-4 text-[#b16dff] shrink-0" />}
+                    {isSel && (
+                      <span className="rounded-full bg-purple-400/25 p-1 text-purple-200 shrink-0">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                    )}
                   </div>
-                  <div className="mt-2.5 text-xs font-mono font-bold text-[#4aff8a]">
+                  <div className="mt-2.5 text-xs font-mono font-bold text-emerald-300">
                     Fresher: {r.fresher}
                   </div>
-                  <div className="text-xs font-mono text-white/65">3-Yr: {r.mid3y}</div>
-                  <div className="mt-2 flex flex-wrap gap-1">
+                  <div className="text-xs font-mono text-indigo-100/70">3-Yr: {r.mid3y}</div>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {r.skills.map((s) => (
-                      <span key={s} className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/85">
+                      <span key={s} className="rounded-md bg-white/[0.08] border border-white/10 px-2 py-0.5 text-xs font-medium text-white/85">
                         {s}
                       </span>
                     ))}
@@ -206,17 +238,18 @@ export const AtlasHub: React.FC = () => {
                 </div>
 
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     updateState('goal', r.goalLabel);
                   }}
-                  className={`w-full rounded-xl border py-1.5 text-[11px] font-mono font-bold inline-flex items-center justify-center gap-1.5 transition ${
+                  className={`w-full rounded-xl border py-2 text-xs font-mono font-bold inline-flex items-center justify-center gap-1.5 transition ${
                     isTarget
-                      ? 'border-[#4aff8a]/50 bg-[#4aff8a]/20 text-[#7dffaa]'
-                      : 'border-white/15 bg-black/40 text-white/75 hover:bg-white/15 hover:text-white'
+                      ? 'border-emerald-300/55 bg-emerald-400/[0.2] text-emerald-200'
+                      : 'border-white/15 bg-[#19203a]/[0.68] text-white/80 hover:bg-purple-400/[0.16] hover:text-white'
                   }`}
                 >
-                  <Target className="h-3 w-3" />
+                  <Target className="h-3.5 w-3.5" />
                   {isTarget ? 'Active Target Goal' : 'Set as Target Goal'}
                 </button>
               </div>
@@ -225,17 +258,18 @@ export const AtlasHub: React.FC = () => {
         </div>
       )}
 
+      {/* Compare Matrix */}
       {compareRoles.length > 0 && (
-        <div className="glass-panel rounded-2xl p-5 border border-white/15 overflow-x-auto">
-          <h2 className="text-sm font-mono font-bold uppercase tracking-wider text-[#b16dff] mb-3">
+        <div className="glass-panel rounded-2xl p-5 overflow-x-auto">
+          <h2 className="text-sm font-mono font-bold uppercase tracking-wider text-purple-300 mb-3">
             Compare Matrix ({compareRoles.length}/3)
           </h2>
           <table className="w-full text-left text-xs min-w-[480px]">
             <thead>
-              <tr className="border-b border-white/15 text-white/60">
-                <th className="py-2 pr-3">Metric</th>
+              <tr className="border-b border-white/15 text-indigo-100/65">
+                <th className="py-2.5 pr-3">Metric</th>
                 {compareRoles.map((r) => (
-                  <th key={r.id} className="py-2 px-3 text-white font-bold">
+                  <th key={r.id} className="py-2.5 px-3 text-white font-bold">
                     {r.name}
                   </th>
                 ))}
@@ -243,34 +277,36 @@ export const AtlasHub: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-white/10">
               <tr>
-                <td className="py-2.5 pr-3 text-white/60">Fresher Band</td>
+                <td className="py-3 pr-3 text-indigo-100/70">Fresher Band</td>
                 {compareRoles.map((r) => (
-                  <td key={r.id} className="py-2.5 px-3 font-mono font-bold text-[#4aff8a]">
+                  <td key={r.id} className="py-3 px-3 font-mono font-bold text-emerald-300">
                     {r.fresher}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="py-2.5 pr-3 text-white/60">3-Year Band</td>
+                <td className="py-3 pr-3 text-indigo-100/70">3-Year Band</td>
                 {compareRoles.map((r) => (
-                  <td key={r.id} className="py-2.5 px-3 font-mono text-white">
+                  <td key={r.id} className="py-3 px-3 font-mono text-white">
                     {r.mid3y}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="py-2.5 pr-3 text-white/60">Hiring Examples</td>
+                <td className="py-3 pr-3 text-indigo-100/70">Hiring Examples</td>
                 {compareRoles.map((r) => (
-                  <td key={r.id} className="py-2.5 px-3 text-white/85">
+                  <td key={r.id} className="py-3 px-3 text-white/85">
                     {r.companies.join(', ')}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="py-2.5 pr-3 text-white/60">Entry Bar</td>
+                <td className="py-3 pr-3 text-indigo-100/70">Entry Bar</td>
                 {compareRoles.map((r) => (
-                  <td key={r.id} className="py-2.5 px-3 text-white/90 font-medium">
-                    {r.difficulty}
+                  <td key={r.id} className="py-3 px-3">
+                    <span className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${diffBadge(r.difficulty)}`}>
+                      {r.difficulty}
+                    </span>
                   </td>
                 ))}
               </tr>
