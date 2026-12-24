@@ -4,6 +4,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 interface Props {
   onDone: () => void;
   tagline?: string;
+  forceReplay?: boolean;
 }
 
 const SESSION_KEY = 'zeyloq_entry_seen_v1';
@@ -174,7 +175,8 @@ function buildLogoTargets(count: number, scale: number): { x: number; y: number 
 
 export const EntryLoader: React.FC<Props> = ({
   onDone,
-  tagline = 'CAREER OPERATING SYSTEM'
+  tagline = 'CAREER OPERATING SYSTEM',
+  forceReplay = false
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -268,7 +270,7 @@ export const EntryLoader: React.FC<Props> = ({
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (alreadySeen || reduced) {
+  if (!forceReplay && (alreadySeen || reduced)) {
       onDone();
       return;
     }
