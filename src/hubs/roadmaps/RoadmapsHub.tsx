@@ -152,30 +152,46 @@ export const RoadmapsHub: React.FC = () => {
   const filteredQuery = query.trim().toLowerCase();
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-6 pb-20">
+      {/* Workflow Context Strip */}
+      <div className="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-emerald-100/80">
+          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Atlas</span>
+          <ArrowRight className="h-3.5 w-3.5 text-emerald-300/70" />
+          <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/[0.18] border border-emerald-300/45 text-emerald-100 font-semibold">
+            Roadmaps (96 Nodes)
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 text-emerald-300/70" />
+          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Arena</span>
+        </div>
+        <span className="text-emerald-200/75">{totalDoneAllTracks}/96 overall complete</span>
+      </div>
+
+      {/* Header + ETA Card */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-[0.28em] text-[#7dd3fc] uppercase mb-2 flex items-center gap-2">
+          <p className="font-mono text-xs tracking-[0.26em] text-emerald-300 uppercase mb-2 flex items-center gap-2">
             <GitBranch className="h-3.5 w-3.5" /> 03 · Roadmaps
           </p>
-          <h1 className="text-3xl md:text-5xl font-black tracking-tight">6 Tracks · 96 Linked Nodes</h1>
-          <p className="text-sm text-white/75 mt-2">
-            Har topic par direct free <span className="text-[#ff9aa9] font-semibold">Hindi YT 1-Shot</span> ya{' '}
-            <span className="text-[#7dd3fc] font-semibold">Official Guide</span> attached hai.{' '}
-            <span className="text-white/55 font-mono text-xs">({totalDoneAllTracks}/96 overall done)</span>
+          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white">
+            6 Tracks · 96 Linked Nodes
+          </h1>
+          <p className="text-sm text-sky-100/80 mt-2 max-w-2xl">
+            Har topic par direct free <span className="text-rose-300 font-semibold">Hindi YT 1-Shot</span> ya{' '}
+            <span className="text-sky-300 font-semibold">Official Guide</span> attached hai.
           </p>
         </div>
-        <div className="rounded-2xl border border-[#7dd3fc]/20 bg-[#091622]/[0.82] backdrop-blur-xl px-5 py-3.5 text-right min-w-[180px]">
-          <div className="font-mono text-[11px] text-white/65">Track ETA ({state.dailyHours}h/day)</div>
-          <div className="font-mono text-2xl font-black text-[#6ee7b7]">
+        <div className="glass-panel rounded-2xl px-5 py-3.5 text-right min-w-[190px]">
+          <div className="font-mono text-xs text-sky-100/70">Track ETA ({state.dailyHours}h/day)</div>
+          <div className="font-mono text-2xl font-black text-emerald-300 mt-0.5">
             {remaining === 0 ? 'Complete!' : `~${estWeeks} weeks`}
           </div>
-          <div className="text-xs text-white/75">
+          <div className="text-xs text-white/80">
             {doneInTrack}/{totalNodes} done ({trackPct}%)
           </div>
           <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#4aff8a] to-[#7dd3fc] transition-all"
+              className="h-full bg-gradient-to-r from-[#34d399] via-[#2dd4bf] to-[#38bdf8] transition-all duration-300"
               style={{ width: `${trackPct}%` }}
             />
           </div>
@@ -192,18 +208,19 @@ export const RoadmapsHub: React.FC = () => {
           return (
             <button
               key={t.id}
+              type="button"
               onClick={() => {
                 setActiveTrackId(t.id);
                 setQuery('');
               }}
-              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition flex items-center gap-2 ${
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition flex items-center gap-2 ${
                 isAct
-                  ? 'border-[#6ee7b7]/60 bg-[#6ee7b7]/[0.18] text-white'
-                  : 'border-white/15 bg-[#091622]/[0.65] text-white/75 hover:bg-white/10'
+                  ? 'border-emerald-300/60 bg-emerald-400/[0.2] text-white shadow-[0_6px_20px_rgba(52,211,153,0.18)]'
+                  : 'border-white/15 bg-white/[0.05] text-sky-100/80 hover:bg-white/[0.12]'
               }`}
             >
               <span>{t.name}</span>
-              <span className={`font-mono text-[10px] ${isAct ? 'text-[#a7f3d0]' : 'text-white/50'}`}>
+              <span className={`font-mono text-xs ${isAct ? 'text-emerald-200' : 'text-white/55'}`}>
                 {tDone}/16
               </span>
             </button>
@@ -213,29 +230,29 @@ export const RoadmapsHub: React.FC = () => {
 
       {/* Next Best Action Card */}
       {nextNode ? (
-        <div className="rounded-2xl border border-[#6ee7b7]/35 bg-gradient-to-r from-[#0b1f2e]/[0.88] via-[#0e2a2e]/[0.88] to-[#0b1f2e]/[0.88] backdrop-blur-xl p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <p className="font-mono text-[11px] font-bold tracking-widest text-[#6ee7b7] uppercase">
-              Target: {track.role}
+        <div className="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border-emerald-300/40">
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs font-bold tracking-widest text-emerald-300 uppercase">
+              Next Milestone · {track.role}
             </p>
-            <h2 className="text-xl font-black text-white">{nextNode.label}</h2>
-            <p className="text-xs text-white/75 flex flex-wrap items-center gap-3">
+            <h2 className="text-xl sm:text-2xl font-black text-white">{nextNode.label}</h2>
+            <p className="text-xs text-sky-100/80 flex flex-wrap items-center gap-3">
               <span>{nextNode.phaseTitle}</span>
-              <span className="inline-flex items-center gap-1 font-mono text-[#7dd3fc]">
+              <span className="inline-flex items-center gap-1 font-mono text-sky-300">
                 <Clock className="h-3.5 w-3.5" /> Est. {nextNode.effort}
               </span>
-              <span className="font-mono text-white/55">{ytCountInTrack} Hindi YT links in track</span>
+              <span className="font-mono text-white/60">{ytCountInTrack} Hindi YT links in track</span>
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={nextNode.resource.url}
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-mono font-bold transition ${
                 nextNode.resource.kind === 'youtube'
-                  ? 'border-[#ff6b81]/60 bg-[#ff6b81]/20 text-[#ffb3bf] hover:bg-[#ff6b81]/30'
-                  : 'border-[#7dd3fc]/60 bg-[#7dd3fc]/[0.18] text-[#bae6fd] hover:bg-[#7dd3fc]/30'
+                  ? 'border-rose-400/55 bg-rose-400/[0.18] text-rose-200 hover:bg-rose-400/[0.28]'
+                  : 'border-sky-300/55 bg-sky-400/[0.18] text-sky-200 hover:bg-sky-400/[0.28]'
               }`}
             >
               {nextNode.resource.kind === 'youtube' ? (
@@ -246,15 +263,16 @@ export const RoadmapsHub: React.FC = () => {
               Open {nextNode.resource.label} <ExternalLink className="h-3 w-3" />
             </a>
             <button
+              type="button"
               onClick={() => toggleNode(nextNode.id)}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#e6f7f2] to-[#d6edf7] px-5 py-2.5 text-xs font-bold text-[#08202c] hover:brightness-105 transition"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#34d399] via-[#2dd4bf] to-[#38bdf8] px-5 py-2.5 text-xs font-bold text-[#041b24] shadow-[0_8px_24px_rgba(52,211,153,0.25)] hover:brightness-110 active:scale-[0.98] transition"
             >
               Mark Complete (+25 XP) <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[#4aff8a]/45 bg-[#091622]/[0.85] backdrop-blur-xl p-5 text-center text-sm font-bold text-[#6ee7b7]">
+        <div className="glass-panel rounded-2xl p-6 text-center text-sm font-bold text-emerald-300 border-emerald-300/45">
           {track.name} track complete! Pick another track or ship a project in Studio.
         </div>
       )}
@@ -262,16 +280,17 @@ export const RoadmapsHub: React.FC = () => {
       {/* Search & Filter Row */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[210px]">
-          <Search className="h-4 w-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="h-4 w-4 text-emerald-200/60 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label={`Search topics in ${track.name}`}
             placeholder={`Search topics in ${track.name}...`}
-            className="w-full rounded-xl border border-white/15 bg-[#091622]/[0.78] backdrop-blur-xl pl-10 pr-3.5 py-2 text-sm text-white placeholder:text-white/45 outline-none focus:border-[#7dd3fc]/60"
+            className="w-full rounded-xl border border-emerald-200/20 bg-[#0d2233]/[0.68] backdrop-blur-xl pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-sky-100/45 outline-none focus:border-emerald-300/60 focus:ring-2 focus:ring-emerald-300/20 transition"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Filter className="h-3.5 w-3.5 text-white/45 mr-0.5 hidden sm:block" />
+          <Filter className="h-3.5 w-3.5 text-emerald-200/60 mr-0.5 hidden sm:block" />
           {(
             [
               { id: 'all', label: 'All' },
@@ -282,11 +301,12 @@ export const RoadmapsHub: React.FC = () => {
           ).map((f) => (
             <button
               key={f.id}
+              type="button"
               onClick={() => setNodeFilter(f.id)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                 nodeFilter === f.id
-                  ? 'border-[#7dd3fc]/60 bg-[#7dd3fc]/[0.18] text-[#e0f2fe]'
-                  : 'border-white/15 bg-[#091622]/[0.65] text-white/70 hover:bg-white/10'
+                  ? 'border-sky-300/60 bg-sky-400/[0.2] text-sky-100'
+                  : 'border-white/15 bg-white/[0.05] text-sky-100/75 hover:bg-white/10'
               }`}
             >
               {f.label}
@@ -320,27 +340,24 @@ export const RoadmapsHub: React.FC = () => {
             });
 
           return (
-            <div
-              key={phase.title}
-              className="rounded-2xl border border-[#7dd3fc]/15 bg-[#091622]/[0.8] backdrop-blur-xl p-5 space-y-3"
-            >
+            <div key={phase.title} className="glass-panel rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#7dd3fc]">
+                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-sky-300">
                   {phase.title}
                 </h2>
-                <span className="font-mono text-xs text-white/75">
+                <span className="font-mono text-xs text-white/80">
                   {pDone}/{phase.nodes.length}
                 </span>
               </div>
-              <div className="h-1 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#4aff8a] to-[#7dd3fc] transition-all"
+                  className="h-full bg-gradient-to-r from-[#34d399] to-[#38bdf8] transition-all duration-300"
                   style={{ width: `${pPct}%` }}
                 />
               </div>
               <div className="space-y-2 pt-1">
                 {visibleNodes.length === 0 ? (
-                  <div className="py-4 text-center text-xs text-white/45 font-mono">
+                  <div className="py-5 text-center text-xs text-sky-100/50 font-mono">
                     No topics match current filter.
                   </div>
                 ) : (
@@ -351,26 +368,27 @@ export const RoadmapsHub: React.FC = () => {
                         key={nodeId}
                         className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition ${
                           done
-                            ? 'border-[#4aff8a]/40 bg-[#4aff8a]/[0.12] text-white'
+                            ? 'border-emerald-300/40 bg-emerald-400/[0.14] text-white'
                             : isNext
-                              ? 'border-[#7dd3fc]/60 bg-[#7dd3fc]/[0.12] text-white'
-                              : 'border-white/15 bg-white/[0.04] text-white/85 hover:bg-white/[0.08]'
+                              ? 'border-sky-300/60 bg-sky-400/[0.14] text-white'
+                              : 'border-white/15 bg-white/[0.04] text-white/90 hover:bg-white/[0.09]'
                         }`}
                       >
                         <button
+                          type="button"
                           onClick={() => toggleNode(nodeId)}
                           className="flex flex-1 items-center gap-2.5 text-left min-w-0"
                         >
                           {done ? (
-                            <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
+                            <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
                           ) : (
-                            <Circle className={`h-4 w-4 shrink-0 ${isNext ? 'text-[#7dd3fc]' : 'text-white/45'}`} />
+                            <Circle className={`h-4 w-4 shrink-0 ${isNext ? 'text-sky-300' : 'text-white/45'}`} />
                           )}
                           <span className={`truncate ${done ? 'line-through opacity-75' : 'font-medium'}`}>
                             {node}
                           </span>
                           {isNext && !done && (
-                            <span className="rounded-full bg-[#7dd3fc]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#bae6fd] shrink-0">
+                            <span className="rounded-full bg-sky-400/25 px-2 py-0.5 font-mono text-xs font-bold text-sky-100 shrink-0">
                               NEXT
                             </span>
                           )}
@@ -380,10 +398,10 @@ export const RoadmapsHub: React.FC = () => {
                           href={res.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-mono font-bold shrink-0 transition ${
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-mono font-bold shrink-0 transition ${
                             res.kind === 'youtube'
-                              ? 'border-[#ff6b81]/50 bg-[#ff6b81]/15 text-[#ffadb9] hover:bg-[#ff6b81]/30'
-                              : 'border-[#7dd3fc]/45 bg-[#7dd3fc]/15 text-[#bae6fd] hover:bg-[#7dd3fc]/30'
+                              ? 'border-rose-400/50 bg-rose-400/[0.16] text-rose-200 hover:bg-rose-400/[0.28]'
+                              : 'border-sky-300/45 bg-sky-400/[0.16] text-sky-200 hover:bg-sky-400/[0.28]'
                           }`}
                           title={res.label}
                         >
@@ -393,7 +411,7 @@ export const RoadmapsHub: React.FC = () => {
                             <BookOpen className="h-3 w-3" />
                           )}
                           <span className="hidden sm:inline">{res.kind === 'youtube' ? 'YT' : 'Guide'}</span>
-                          <ExternalLink className="h-2.5 w-2.5" />
+                          <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
                     );
@@ -406,8 +424,8 @@ export const RoadmapsHub: React.FC = () => {
       </div>
 
       {/* Personal Notes */}
-      <div className="rounded-2xl border border-[#ffd479]/25 bg-[#091622]/[0.82] backdrop-blur-xl p-5 space-y-2">
-        <label className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#ffd479]">
+      <div className="glass-panel rounded-2xl p-5 space-y-2.5 border-amber-200/30">
+        <label className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-amber-200">
           <StickyNote className="h-4 w-4" /> Personal Notes — {track.name}
         </label>
         <textarea
@@ -415,7 +433,7 @@ export const RoadmapsHub: React.FC = () => {
           value={state.roadmapNotes[track.id] ?? ''}
           onChange={(e) => setRoadmapNote(track.id, e.target.value)}
           placeholder="Save links, revision traps, or weak topics for this track (auto-saved on device)..."
-          className="w-full rounded-xl border border-white/15 bg-black/45 p-3 text-sm text-white placeholder:text-white/45 outline-none focus:border-[#7dd3fc]"
+          className="w-full rounded-xl border border-amber-200/20 bg-[#0d2233]/[0.72] p-3 text-sm text-white placeholder:text-sky-100/45 outline-none focus:border-amber-200/60 focus:ring-2 focus:ring-amber-200/15 transition"
         />
       </div>
     </div>
