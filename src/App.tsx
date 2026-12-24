@@ -28,6 +28,8 @@ import { SettingsModal } from './components/SettingsModal';
 import { FounderPage } from './components/FounderPage';
 import { ZeyloqChatbot } from './components/ZeyloqChatbot';
 import { LegalFooter } from './components/LegalFooter';
+import { Hand } from 'lucide-react';
+import { PalmControl } from './components/PalmControl';
 import { EntryLoader } from './components/EntryLoader';
 const CommandHub = lazy(() => import('./hubs/command/CommandHub'));
 const AtlasHub = lazy(() => import('./hubs/atlas/AtlasHub'));
@@ -162,6 +164,35 @@ export const App: React.FC = () => {
   const { state, updateState } = useZeyloq();
   const [viewMode, setViewMode] = useState<'scroll' | 'single' | 'tunnel'>('single');
   const [activeHub, setActiveHub] = useState<HubId>('command');
+  const [palmActive, setPalmActive] = useState(false);
+  const [palmHistory, setPalmHistory] = useState<HubId[]>([]);
+  const [entryReplay, setEntryReplay] = useState(false);
+
+  const stepHubByWave = (dir: 1 | -1) => {
+    setActiveHub((prev) => {
+      const idx = HUBS.findIndex((h) => h.id === prev);
+      const nextIdx = (idx + dir + HUBS.length) % HUBS.length;
+      setPalmHistory((hist) => [...hist.slice(-11), prev]);
+      return HUBS[nextIdx].id;
+    });
+  };
+
+  const goBackByPalm = () => {
+    setPalmHistory((hist) => {
+      if (hist.length === 0) {
+        setActiveHub('command');
+        return hist;
+      }
+      const lastId = hist[hist.length - 1];
+      setActiveHub(lastId);
+      return hist.slice(0, -1);
+    });
+  };
+
+  const replayIntroByFist = () => {
+    setEntryReplay(true);
+    setShowEntry(true);
+  };
   const [catFilter, setCatFilter] = useState<string>('All');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQ, setPaletteQ] = useState('');
@@ -412,7 +443,35 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen text-white selection:bg-[#4aff8a]/30 selection:text-white">
-      {showEntry && <EntryLoader tagline="CAREER OS" onDone={() => setShowEntry(false)} />}
+     <button
+        type="button"
+        onClick={() => setPalmActive((v) => !v)}
+        className="fixed bottom-4 left-4 z-30 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#040a12]/85 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/15 transition"
+      >
+        <Hand className="h-3.5 w-3.5 text-emerald-300" />
+        <span>{palmActive ? 'Stop Palm' : 'Palm Control'}</span>
+      </button>
+
+      <PalmControl
+        active={palmActive}
+        onToggle={setPalmActive}
+        onStepHub={stepHubByWave}
+        onBackHub={goBackByPalm}
+        onScrollTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onReplayLogo={replayIntroByFist}
+      />
+
+      {showEntry && (
+        <EntryLoader
+          key={entryReplay ? 'replay' : 'initial'}
+          tagline="CAREER OS"
+          forceReplay={entryReplay}
+          onDone={() => {
+            setShowEntry(false);
+            setEntryReplay(false);
+          }}
+        />
+      )}
       {/* Full-sharpness 3D background — NO dimming scrim! */}
       <SceneCanvas
         mode={canvasMode}
