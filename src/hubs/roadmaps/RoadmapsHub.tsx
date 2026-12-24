@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   GitBranch,
   CheckCircle2,
@@ -13,6 +13,7 @@ import {
   Filter
 } from 'lucide-react';
 import { useZeyloq } from '../../core/store';
+import { getTrackIdForGoal } from '../../core/careerMap';
 import { getNodeResource } from '../../core/learningLinks';
 
 interface Track {
@@ -95,7 +96,13 @@ type NodeFilter = 'all' | 'pending' | 'done' | 'youtube';
 
 export const RoadmapsHub: React.FC = () => {
   const { state, toggleNode, setRoadmapNote } = useZeyloq();
-  const [activeTrackId, setActiveTrackId] = useState(TRACKS[0].id);
+  const matchedTrackId = useMemo(() => getTrackIdForGoal(state.goal), [state.goal]);
+  const [activeTrackId, setActiveTrackId] = useState<string>(() => getTrackIdForGoal(state.goal));
+
+  useEffect(() => {
+    setActiveTrackId(matchedTrackId);
+  }, [matchedTrackId]);
+
   const [query, setQuery] = useState('');
   const [nodeFilter, setNodeFilter] = useState<NodeFilter>('all');
 
@@ -164,7 +171,14 @@ export const RoadmapsHub: React.FC = () => {
           <ArrowRight className="h-3.5 w-3.5 text-emerald-300/70" />
           <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Arena</span>
         </div>
-        <span className="text-emerald-200/75">{totalDoneAllTracks}/96 overall complete</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {state.goal && (
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/[0.16] border border-emerald-300/40 text-emerald-100 font-semibold">
+              Matched Goal: {state.goal}
+            </span>
+          )}
+          <span className="text-emerald-200/75">{totalDoneAllTracks}/96 overall complete</span>
+        </div>
       </div>
 
       {/* Header + ETA Card */}
@@ -220,6 +234,11 @@ export const RoadmapsHub: React.FC = () => {
               }`}
             >
               <span>{t.name}</span>
+              {t.id === matchedTrackId && (
+                <span className="rounded-full bg-emerald-300/20 border border-emerald-300/45 px-1.5 py-0.5 text-[10px] font-mono font-bold text-emerald-200">
+                  GOAL
+                </span>
+              )}
               <span className={`font-mono text-xs ${isAct ? 'text-emerald-200' : 'text-white/55'}`}>
                 {tDone}/16
               </span>
