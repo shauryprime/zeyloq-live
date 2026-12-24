@@ -9,7 +9,7 @@
 html,
 body {
   min-height: 100%;
-  background: #05060a;
+  background: #071521;
   color: #f8fafc;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   scroll-behavior: smooth;
@@ -21,71 +21,125 @@ body {
   background: transparent;
 }
 
-/* Premium translucent dark glass: 3D shines vividly while text stays crisp & readable */
+/* Smooth visual transition when switching between Hubs/Tabs */
+@keyframes zeyloqHubIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main > * {
+  animation: zeyloqHubIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Airy slate-blue / mist-teal mid-tone glass: NOT heavy dark, NOT flat white */
 .glass-panel {
-  background: rgba(7, 10, 15, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.48);
+  background: linear-gradient(
+    145deg,
+    rgba(22, 54, 78, 0.72) 0%,
+    rgba(13, 36, 54, 0.68) 60%,
+    rgba(14, 46, 58, 0.66) 100%
+  );
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 14px 40px -12px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 .glass-panel:hover {
-  border-color: rgba(74, 255, 138, 0.34);
+  border-color: rgba(110, 231, 183, 0.44);
+  box-shadow:
+    0 18px 46px -14px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-/* Clear, slightly larger headings & readable body text across all 10 hubs */
+/* Selective champagne-gold prestige accent class (use sparingly!) */
+.gold-prestige {
+  border: 1px solid rgba(252, 211, 77, 0.42);
+  box-shadow:
+    0 16px 42px -18px rgba(251, 191, 36, 0.24),
+    inset 0 1px 0 rgba(253, 230, 138, 0.26);
+}
+
+/* Clear, crisp headings & balanced readable body across all 10 hubs */
 main h1 {
   color: #ffffff;
   font-weight: 800;
   letter-spacing: -0.02em;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
 }
 
-main h2,
-main h3 {
+main h2 {
   color: #f8fafc;
   font-weight: 700;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+main h3 {
+  color: #f1f5f9;
+  font-weight: 700;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
 }
 
 main p,
 main li,
 main label {
   font-size: 0.96rem;
-  line-height: 1.58;
-  color: rgba(241, 245, 249, 0.93);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  line-height: 1.56;
+  color: rgba(241, 245, 249, 0.95);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 main .text-white\/40,
 main .text-white\/45,
 main .text-white\/50 {
-  color: rgba(226, 232, 240, 0.82) !important;
+  color: rgba(226, 232, 240, 0.85) !important;
   font-weight: 500;
 }
 
 main .text-white\/55,
 main .text-white\/60 {
-  color: rgba(241, 245, 249, 0.88) !important;
+  color: rgba(241, 245, 249, 0.9) !important;
   font-weight: 500;
 }
 
 main .text-white\/65,
 main .text-white\/70,
 main .text-white\/75 {
-  color: rgba(248, 250, 252, 0.94) !important;
+  color: rgba(248, 250, 252, 0.95) !important;
 }
 
-/* Stop tiny micro-text everywhere */
+/* Global Readable Font Floor across all 10 hubs (lifts all 74 tiny 9–11px labels) */
+main .text-\[9px\],
 main .text-\[10px\] {
-  font-size: 11.5px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
 }
 main .text-\[11px\] {
-  font-size: 12.5px !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
 }
 main .text-xs {
   font-size: 13.5px !important;
+  line-height: 1.42 !important;
+}
+
+/* Slightly calmer balanced card padding on mobile inside hubs */
+@media (max-width: 640px) {
+  main .glass-panel.p-6,
+  main .glass-panel.p-7,
+  main .glass-panel.p-8 {
+    padding: 1.1rem !important;
+  }
 }
 
 .neon-text {
@@ -105,6 +159,9 @@ main .text-xs {
   body {
     scroll-behavior: auto;
   }
+  main > * {
+    animation: none !important;
+  }
   .animate-pulse {
     animation: none !important;
   }
@@ -115,6 +172,9 @@ main .text-xs {
   #root {
     background: #ffffff !important;
     color: #111827 !important;
+  }
+  main > * {
+    animation: none !important;
   }
   main h1,
   main h2,
