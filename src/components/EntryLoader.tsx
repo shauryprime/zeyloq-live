@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 
 interface Props {
   onDone: () => void;
@@ -7,6 +8,107 @@ interface Props {
 
 const SESSION_KEY = 'zeyloq_entry_seen_v1';
 const LETTERS = ['Z', 'E', 'Y', 'L', 'O', 'Q'];
+
+// Built-in Web Audio API cinematic 3.6s intro sound (0 KB, zero copyright, synced to animation)
+function playZeyloqIntroSynth(ctx: AudioContext): void {
+  const now = ctx.currentTime;
+
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.001, now);
+  master.gain.linearRampToValueAtTime(0.42, now + 0.12);
+  master.gain.setValueAtTime(0.42, now + 2.6);
+  master.gain.exponentialRampToValueAtTime(0.001, now + 3.85);
+  master.connect(ctx.destination);
+
+  // 1. Sub-bass swell riser (0.0s -> 1.08s) + lock impact drop
+  const sub = ctx.createOscillator();
+  const subGain = ctx.createGain();
+  sub.type = 'sine';
+  sub.frequency.setValueAtTime(42, now);
+  sub.frequency.exponentialRampToValueAtTime(84, now + 1.02);
+  sub.frequency.exponentialRampToValueAtTime(55, now + 1.38);
+  sub.frequency.exponentialRampToValueAtTime(48, now + 3.4);
+
+  subGain.gain.setValueAtTime(0.001, now);
+  subGain.gain.linearRampToValueAtTime(0.28, now + 0.95);
+  subGain.gain.linearRampToValueAtTime(0.55, now + 1.09);
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + 3.45);
+  sub.connect(subGain);
+  subGain.connect(master);
+  sub.start(now);
+  sub.stop(now + 3.5);
+
+  // 2. Filtered airy noise whoosh (particle swirl in)
+  const bufSize = Math.floor(ctx.sampleRate * 1.45);
+  const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.7;
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = noiseBuf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.setValueAtTime(2.6, now);
+  filter.frequency.setValueAtTime(220, now);
+  filter.frequency.exponentialRampToValueAtTime(2600, now + 1.05);
+  filter.frequency.exponentialRampToValueAtTime(420, now + 1.42);
+
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(0.001, now);
+  nGain.gain.linearRampToValueAtTime(0.18, now + 0.85);
+  nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.42);
+  noise.connect(filter);
+  filter.connect(nGain);
+  nGain.connect(master);
+  noise.start(now);
+  noise.stop(now + 1.45);
+
+  // 3. Wide luminous synth pad chord right as Hex Z locks (1.08s)
+  const padFreqs = [146.83, 220.0, 261.63, 329.63, 440.0]; // D3, A3, C4, E4, A4 (Dm9 glow)
+  padFreqs.forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+
+    osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(freq, now + 1.06);
+    // Tiny detune shimmer for stereo richness
+    osc.detune.setValueAtTime((idx - 2) * 4.5, now + 1.06);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1600, now + 1.06);
+    lp.frequency.exponentialRampToValueAtTime(520, now + 3.6);
+
+    g.gain.setValueAtTime(0.001, now + 1.06);
+    g.gain.linearRampToValueAtTime(0.11 / (idx * 0.22 + 1), now + 1.24);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 3.65);
+
+    osc.connect(lp);
+    lp.connect(g);
+    g.connect(master);
+    osc.start(now + 1.06);
+    osc.stop(now + 3.7);
+  });
+
+  // 4. Crystal chime arpeggio matching Z-E-Y-L-O-Q letter pops
+  const chimes = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+  chimes.forEach((freq, i) => {
+    const t = now + 1.24 + i * 0.085;
+    const bell = ctx.createOscillator();
+    const bg = ctx.createGain();
+    bell.type = 'sine';
+    bell.frequency.setValueAtTime(freq, t);
+
+    bg.gain.setValueAtTime(0.001, t);
+    bg.gain.linearRampToValueAtTime(0.085, t + 0.02);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+
+    bell.connect(bg);
+    bg.connect(master);
+    bell.start(t);
+    bell.stop(t + 0.9);
+  });
+}
 
 // Target coordinates (normalized around center 0,0) forming the Hex + Circuit-Node Z
 function buildLogoTargets(count: number, scale: number): { x: number; y: number }[] {
@@ -62,10 +164,55 @@ function buildLogoTargets(count: number, scale: number): { x: number; y: number 
   return pts.slice(0, count);
 }
 
-export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) => {
+export const EntryLoader: React.FC<Props> = ({
+  onDone,
+  tagline = 'CAREER OPERATING SYSTEM'
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioPlayedRef = useRef(false);
   const doneRef = useRef(false);
   const [phase, setPhase] = useState<'particles' | 'lock' | 'exit'>('particles');
+  const [soundOn, setSoundOn] = useState(false);
+
+  const triggerAudio = () => {
+    try {
+      const AudioCtor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtor) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtor();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
+      if (!audioPlayedRef.current) {
+        audioPlayedRef.current = true;
+        playZeyloqIntroSynth(ctx);
+      }
+      setSoundOn(ctx.state === 'running');
+    } catch {
+      setSoundOn(false);
+    }
+  };
+
+  const toggleSound = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const ctx = audioCtxRef.current;
+      if (soundOn && ctx) {
+        void ctx.suspend();
+        setSoundOn(false);
+      } else {
+        audioPlayedRef.current = false;
+        triggerAudio();
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   const finish = () => {
     if (doneRef.current) return;
@@ -76,7 +223,12 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
       // ignore storage restrictions
     }
     setPhase('exit');
-    window.setTimeout(onDone, 650);
+    window.setTimeout(() => {
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        void audioCtxRef.current.close().catch(() => {});
+      }
+      onDone();
+    }, 650);
   };
 
   useEffect(() => {
@@ -95,6 +247,9 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
       onDone();
       return;
     }
+
+    // Try autoplay immediately (browsers that allow it will play right away)
+    triggerAudio();
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -147,11 +302,11 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
       ctx.clearRect(0, 0, width, height);
 
       const cx = width / 2;
-      const cy = height / 2 - (isMobile ? 44 : 50);
+      const cy = height / 2 - (isMobile ? 48 : 56);
 
       // Emerald + cyan radial energy aura
       const auraAlpha = Math.min(0.32, Math.max(0, (elapsed - 0.25) * 0.32));
-      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, logoScale * 3.8);
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, logoScale * 3.9);
       grad.addColorStop(0, `rgba(45, 212, 191, ${auraAlpha})`);
       grad.addColorStop(0.5, `rgba(16, 185, 129, ${auraAlpha * 0.38})`);
       grad.addColorStop(1, 'rgba(2, 10, 13, 0)');
@@ -180,10 +335,10 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
       }
       ctx.globalAlpha = 1;
 
-      // Energy shockwave pulse ring right as particles lock into Z
-      if (elapsed > 1.05 && elapsed < 2.2) {
-        const pt = (elapsed - 1.05) / 1.15;
-        const radius = logoScale * (0.95 + pt * 4.4);
+      // Dual energy shockwave pulse rings right as particles lock into Z
+      if (elapsed > 1.05 && elapsed < 2.25) {
+        const pt = (elapsed - 1.05) / 1.2;
+        const radius = logoScale * (0.95 + pt * 4.5);
         const alpha = (1 - pt) * 0.55;
         ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
         ctx.lineWidth = Math.max(0.5, 3 * (1 - pt));
@@ -191,7 +346,6 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Inner emerald echo ring
         if (pt > 0.14) {
           const pt2 = (pt - 0.14) / 0.86;
           ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - pt2) * 0.42})`;
@@ -207,18 +361,22 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
         setPhase('lock');
       }
 
-      if (elapsed < 2.35) {
+      if (elapsed < 2.4) {
         rafId = requestAnimationFrame(tick);
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    const exitTimer = window.setTimeout(() => finish(), 3050);
+    // 4.15 seconds total before smooth iris reveal
+    const exitTimer = window.setTimeout(() => finish(), 4150);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(exitTimer);
       window.removeEventListener('resize', resize);
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        void audioCtxRef.current.close().catch(() => {});
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -247,12 +405,12 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
         @keyframes zlq-tagline-in {
           0% {
             opacity: 0;
-            letter-spacing: 0.58em;
-            transform: translateY(8px);
+            letter-spacing: 0.48em;
+            transform: translateY(10px);
           }
           100% {
             opacity: 1;
-            letter-spacing: 0.36em;
+            letter-spacing: 0.24em;
             transform: translateY(0);
           }
         }
@@ -289,11 +447,11 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
         .zlq-letter {
           display: inline-block;
           opacity: 0;
-          animation: zlq-letter-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation: zlq-letter-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .zlq-tagline {
           opacity: 0;
-          animation: zlq-tagline-in 0.58s ease-out forwards;
+          animation: zlq-tagline-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .zlq-hex-stroke {
           stroke-dasharray: 320;
@@ -315,7 +473,7 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
           transform-origin: center;
           transform: scaleX(0);
           opacity: 0;
-          animation: zlq-scan-line 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+          animation: zlq-scan-line 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards;
         }
         .zlq-iris-exit {
           animation: zlq-iris-out 0.65s cubic-bezier(0.7, 0, 0.3, 1) forwards;
@@ -325,8 +483,8 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
       {/* Live Particle + Shockwave Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />
 
-      {/* Center Lockup: Laser-Drawn Hex Circuit-Node Z + ZEYLOQ + CAREER OS */}
-      <div className="relative z-10 flex flex-col items-center justify-center px-6">
+      {/* Center Lockup: Laser-Drawn Hex Circuit-Node Z + ZEYLOQ + CAREER OPERATING SYSTEM */}
+      <div className="relative z-10 flex flex-col items-center justify-center px-6 text-center">
         <div
           className="relative flex items-center justify-center mb-7"
           style={{ width: 140, height: 140 }}
@@ -385,30 +543,53 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
                     ? 'bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent'
                     : 'text-white'
                 }`}
-                style={{ animationDelay: `${0.14 + idx * 0.06}s` }}
+                style={{ animationDelay: `${0.14 + idx * 0.065}s` }}
               >
                 {ch}
               </span>
             ))}
         </div>
 
-        {/* Locked Tagline: CAREER OS */}
+        {/* Full Form Tagline: CAREER OPERATING SYSTEM */}
         <div
-          className={`mt-4 font-mono text-xs sm:text-sm font-bold uppercase text-emerald-200/95 pl-[0.36em] ${
+          className={`mt-4 font-mono text-xs sm:text-base font-bold uppercase text-emerald-100/95 pl-[0.24em] ${
             phase === 'lock' || phase === 'exit' ? 'zlq-tagline' : 'opacity-0'
           }`}
-          style={{ animationDelay: '0.62s' }}
+          style={{ animationDelay: '0.66s' }}
         >
           {tagline}
         </div>
 
-        {/* Razor-thin glowing light sweep beneath CAREER OS */}
+        {/* Razor-thin glowing light sweep beneath tagline */}
         <div
-          className={`mt-3 h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-cyan-300 to-transparent ${
+          className={`mt-3 h-px w-52 sm:w-72 bg-gradient-to-r from-transparent via-cyan-300 to-transparent ${
             phase === 'lock' || phase === 'exit' ? 'zlq-scan' : 'opacity-0'
           }`}
         />
       </div>
+
+      {/* Bottom Copyright Line */}
+      <div className="pointer-events-none absolute bottom-16 sm:bottom-7 inset-x-0 z-10 text-center font-mono text-[10px] sm:text-[11px] tracking-[0.18em] text-white/45 px-4">
+        © 2026–2027 ZEYLOQ · All rights reserved.
+      </div>
+
+      {/* Sound On / Mute Toggle (handles strict browser autoplay cleanly) */}
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={soundOn ? 'Mute intro sound' : 'Play intro sound'}
+        className="absolute bottom-5 left-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-md px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-white/80 hover:text-white hover:border-emerald-300/50 transition"
+      >
+        {soundOn ? (
+          <>
+            <Volume2 className="h-3.5 w-3.5 text-emerald-300" /> Sound On
+          </>
+        ) : (
+          <>
+            <VolumeX className="h-3.5 w-3.5 text-white/60" /> Play Sound
+          </>
+        )}
+      </button>
 
       {/* Subtle Skip Button */}
       <button
@@ -417,7 +598,7 @@ export const EntryLoader: React.FC<Props> = ({ onDone, tagline = 'CAREER OS' }) 
           e.stopPropagation();
           finish();
         }}
-        className="absolute bottom-6 right-6 z-20 rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-md px-4 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-white/75 hover:text-white hover:border-emerald-300/50 transition"
+        className="absolute bottom-5 right-5 z-20 rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-md px-4 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-white/75 hover:text-white hover:border-emerald-300/50 transition"
       >
         Skip →
       </button>
