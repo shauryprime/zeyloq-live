@@ -163,9 +163,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Translucent luminous frosted glass (NO opaque white, NO pitch dark — 3D shines straight through!)
+  // Solid-matte opaque cards (0.97-0.98) — ZERO 3D bleed behind any word
   const pearlCard =
-    'rounded-3xl border border-white/[0.24] bg-gradient-to-br from-[#073136]/[0.80] via-[#072638]/[0.76] to-[#081d30]/[0.76] backdrop-blur-xl text-white shadow-[0_18px_50px_-18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]';
+    'rounded-3xl border border-white/[0.14] bg-gradient-to-br from-[#0a1c24]/[0.97] via-[#081822]/[0.98] to-[#07131c]/[0.98] text-white shadow-[0_18px_46px_-18px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)]';
   const primaryBtn =
     'inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] px-6 py-2.5 text-sm font-extrabold text-[#041824] shadow-[0_10px_26px_-8px_rgba(45,212,191,0.65)] hover:brightness-110 transition';
 
@@ -189,106 +189,130 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
         }
       `}</style>
 
-      {/* Top Floating Pill Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.24] bg-[#06262e]/[0.78] backdrop-blur-xl p-1.5 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]">
-          <button
-            onClick={() => setCommandTab('overview')}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
-              commandTab === 'overview'
-                ? 'bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] text-[#041824] shadow-sm'
-                : 'text-white/85 hover:text-white hover:bg-white/[0.1]'
-            }`}
-          >
-            <LayoutGrid className="h-4 w-4" />
-            Overview
-          </button>
-          <button
-            onClick={() => setCommandTab('mission')}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
-              commandTab === 'mission'
-                ? 'bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] text-[#041824] shadow-sm'
-                : 'text-white/85 hover:text-white hover:bg-white/[0.1]'
-            }`}
-          >
-            <ListChecks className="h-4 w-4" />
-            Today’s Mission
-            <span
-              className={`rounded-full px-2 py-0.5 font-mono text-xs font-bold ${
-                commandTab === 'mission'
-                  ? 'bg-[#041824]/20 text-[#041824]'
-                  : 'bg-emerald-300/25 text-emerald-100'
-              }`}
+      {/* Top Floating Bar — shown cleanly on Mission tab so Home hero stays clutter-free */}
+      {commandTab === 'mission' && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.16] bg-[#081a22]/[0.97] p-1.5 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.65)]">
+            <button
+              onClick={() => setCommandTab('overview')}
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold text-white/85 hover:text-white hover:bg-white/[0.08] transition"
             >
-              {plan.completedCount}/{plan.tasks.length}
+              <LayoutGrid className="h-4 w-4" />
+              Overview
+            </button>
+            <button
+              onClick={() => setCommandTab('mission')}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] px-5 py-2 text-sm font-bold text-[#041824] shadow-sm transition"
+            >
+              <ListChecks className="h-4 w-4" />
+              Today’s Mission
+              <span className="rounded-full bg-[#041824]/20 px-2 py-0.5 font-mono text-xs font-bold text-[#041824]">
+                {plan.completedCount}/{plan.tasks.length}
+              </span>
+            </button>
+          </div>
+
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/[0.3] bg-[#1e1509]/[0.97] px-4 py-2 text-xs font-mono font-bold text-amber-100">
+            <span className="text-emerald-200">{state.xp} XP</span>
+            <span className="h-3.5 w-px bg-amber-200/35" />
+            <span className="inline-flex items-center gap-1 text-amber-200">
+              <Flame className="h-3.5 w-3.5" /> {state.streak}d streak
             </span>
-          </button>
+          </div>
         </div>
+      )}
 
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/[0.38] bg-[#3d2508]/[0.78] backdrop-blur-xl px-4 py-2 text-xs font-mono font-bold text-amber-100 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.32)]">
-          <span className="text-emerald-200">{state.xp} XP</span>
-          <span className="h-3.5 w-px bg-amber-200/35" />
-          <span className="inline-flex items-center gap-1 text-amber-200">
-            <Flame className="h-3.5 w-3.5" /> {state.streak}d streak
-          </span>
-        </div>
-      </div>
-
-      {/* TAB 1: EDITORIAL, ASYMMETRIC, SIDE-GLIDING 1ST PAGE OVER FIXED 3D */}
+      {/* TAB 1: CLEAN 5-SECOND CLARITY FIRST, WORKSPACE BELOW */}
       {commandTab === 'overview' && (
         <section className="space-y-16 sm:space-y-24">
-          {/* SECTION 1: OPEN HERO — ZERO BOXES, PURE 3D BREATHING */}
-          <div className="min-h-[68vh] flex flex-col justify-center max-w-4xl pt-4 space-y-6">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.4] bg-[#06362f]/[0.72] backdrop-blur-xl px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-100 uppercase">
-                <span className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
-                {state.lang === 'hi' ? 'इंटरैक्टिव 3D करियर OS' : 'Interactive 3D Career OS'}
+          {/* SECTION 1: CRYSTAL-CLEAR HERO — NO CLUTTER, ZERO 3D BLEED BEHIND TEXT */}
+          <div className="min-h-[72vh] flex flex-col justify-center items-start pt-4">
+            <div className="max-w-3xl rounded-3xl border border-emerald-300/[0.22] bg-[#06121b]/[0.97] p-7 sm:p-11 shadow-[0_24px_70px_-20px_rgba(0,0,0,0.85)] space-y-6">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.32] bg-[#0a2729]/[0.98] px-3.5 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-200 uppercase">
+                <span className="h-2 w-2 rounded-full bg-emerald-300" />
+                {state.lang === 'hi' ? 'B.Tech और CS स्टूडेंट्स के लिए फ़्री' : 'Free for B.Tech & CS Students'}
               </span>
-              <button
-                onClick={onOpenOnboarding}
-                className="rounded-full border border-white/75 bg-white/[0.22] backdrop-blur-xl px-4 py-1.5 font-mono text-xs font-bold text-white hover:bg-white/[0.34] transition"
-              >
-                {state.onboardingDone ? 'Edit Goal' : 'Quick Setup'}
-              </button>
-            </div>
 
-            <h1 className="text-5xl sm:text-7xl xl:text-[6.8rem] font-black tracking-tight leading-[0.9] uppercase text-white drop-shadow-[0_14px_40px_rgba(0,0,0,0.72)]">
-              <span className="block">BUILD</span>
-              <span className="block bg-gradient-to-r from-white via-emerald-200 to-cyan-200 bg-clip-text text-transparent">
-                WHAT
-              </span>
-              <span className="block">HIRES.</span>
-            </h1>
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.08] text-white">
+                {state.lang === 'hi' ? (
+                  <>
+                    अपना करियर चुनो।{' '}
+                    <span className="bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">
+                      रोडमैप फॉलो करो।
+                    </span>{' '}
+                    जॉब पाओ।
+                  </>
+                ) : (
+                  <>
+                    Pick a Tech Career.{' '}
+                    <span className="bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">
+                      Follow the Roadmap.
+                    </span>{' '}
+                    Get Hired.
+                  </>
+                )}
+              </h1>
 
-            <p className="text-base sm:text-xl text-white/95 max-w-xl leading-relaxed font-medium drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
-              {state.lang === 'hi'
-                ? `नमस्ते${greetingName} — सीधी roadmaps, Hindi-first courses, real DSA practice और live jobs.`
-                : `Welcome${greetingName}. Clear roadmaps, Hindi-first learning, real DSA practice, and founder-curated jobs — over one live 3D workspace.`}
-            </p>
+              <p className="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+                {state.lang === 'hi'
+                  ? `नमस्ते${greetingName} — एक ही साफ़ जगह पर 20 करियर ट्रैक, 96 DSA सवाल, प्रोजेक्ट गाइड, ATS रिज़्यूमे और लाइव टेक जॉब्स।`
+                  : `20 career tracks, 96 DSA questions, project guides, an ATS resume builder, and live tech jobs — all in one distraction-free workspace.`}
+              </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={openMission}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] via-[#34d399] to-[#38bdf8] px-8 py-3.5 text-sm font-extrabold tracking-wide text-[#041824] shadow-[0_14px_36px_-10px_rgba(45,212,191,0.6)] hover:brightness-110 hover:-translate-y-0.5 transition"
-              >
-                <Target className="h-4 w-4" />
-                {plan.allDone ? 'View Today Summary' : "Start Today's Plan →"}
-              </button>
-              <button
-                onClick={onOpenTunnel}
-                className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-[#06202c]/[0.68] backdrop-blur-xl px-8 py-3.5 text-sm font-bold tracking-wide text-white hover:bg-white/[0.28] hover:-translate-y-0.5 transition"
-              >
-                {state.lang === 'hi' ? '10 हब देखें' : 'Explore 10 Hubs'}
-              </button>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  onClick={() => onOpenHub('atlas')}
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] via-[#34d399] to-[#38bdf8] px-7 py-3.5 text-sm font-extrabold tracking-wide text-[#041824] shadow-[0_12px_30px_-10px_rgba(45,212,191,0.55)] hover:brightness-110 hover:-translate-y-0.5 transition"
+                >
+                  <Compass className="h-4 w-4" />
+                  {state.lang === 'hi' ? 'अपना करियर चुनें →' : 'Choose My Career →'}
+                </button>
+                <button
+                  onClick={() => onOpenHub('roadmaps')}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.25] bg-[#0d2230]/[0.98] px-7 py-3.5 text-sm font-bold tracking-wide text-white hover:border-emerald-300/[0.5] hover:-translate-y-0.5 transition"
+                >
+                  {state.lang === 'hi' ? 'रोडमैप देखें' : 'Explore Roadmaps'}
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* SECTION 2: ASYMMETRIC BENTO (NOT 3 equal boxes!) — glides in from LEFT & RIGHT */}
+          {/* QUIET WORKSPACE BAR — sits neatly BELOW the hero so new visitors aren't overwhelmed */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.12] bg-[#07151f]/[0.97] p-3 sm:px-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={openMission}
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.3] bg-[#0c2a2c]/[0.98] px-4 py-2 text-xs sm:text-sm font-bold text-emerald-100 hover:border-emerald-300/[0.6] transition"
+              >
+                <Target className="h-4 w-4 text-emerald-300" />
+                Today’s Mission
+                <span className="rounded-full bg-emerald-300/20 px-2 py-0.5 font-mono text-xs text-emerald-200">
+                  {plan.completedCount}/{plan.tasks.length}
+                </span>
+              </button>
+              <button
+                onClick={onOpenOnboarding}
+                className="inline-flex items-center gap-2 rounded-full border border-white/[0.16] bg-[#0e202d]/[0.98] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white hover:border-white/[0.3] transition"
+              >
+                {state.goal ? `Goal: ${state.goal}` : state.onboardingDone ? 'Edit Goal' : 'Set Goal'}
+              </button>
+            </div>
+
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/[0.28] bg-[#1c140a]/[0.98] px-4 py-1.5 text-xs font-mono font-bold text-amber-100">
+              <span className="text-emerald-200">{state.xp} XP</span>
+              <span className="h-3.5 w-px bg-amber-200/30" />
+              <span className="inline-flex items-center gap-1 text-amber-200">
+                <Flame className="h-3.5 w-3.5" /> {state.streak}d streak
+              </span>
+            </div>
+          </div>
+
+          {/* SECTION 2: ASYMMETRIC BENTO — glides in from LEFT & RIGHT */}
           <div className="grid gap-5 lg:grid-cols-12 items-stretch">
             <Reveal from="left" className="lg:col-span-7 flex">
               <button
                 onClick={() => onOpenHub('roadmaps')}
-                className="group w-full rounded-3xl border border-emerald-300/[0.42] bg-gradient-to-br from-[#064d47]/[0.82] via-[#073a42]/[0.78] to-[#052632]/[0.76] backdrop-blur-xl p-7 sm:p-9 text-left flex flex-col justify-between gap-8 text-white shadow-[0_18px_50px_-18px_rgba(20,184,166,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-emerald-200/[0.7] transition"
+                className="group w-full rounded-3xl border border-emerald-300/[0.42] bg-gradient-to-br from-[#092929]/[0.97] via-[#082026]/[0.98] to-[#06181f]/[0.98] p-7 sm:p-9 text-left flex flex-col justify-between gap-8 text-white shadow-[0_18px_50px_-18px_rgba(20,184,166,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-emerald-200/[0.7] transition"
               >
                 <div className="flex items-start justify-between gap-4">
                   <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200/[0.4] bg-emerald-300/[0.2] text-emerald-100">
@@ -329,7 +353,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <Reveal from="right" className="lg:col-span-5 flex flex-col gap-5">
               <button
                 onClick={() => onOpenHub('arena')}
-                className="group flex-1 rounded-3xl border border-sky-300/[0.42] bg-gradient-to-br from-[#073b61]/[0.82] via-[#082e54]/[0.78] to-[#092142]/[0.76] backdrop-blur-xl p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(14,165,233,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-sky-200/[0.7] transition"
+                className="group flex-1 rounded-3xl border border-sky-300/[0.42] bg-gradient-to-br from-[#0a243d]/[0.97] via-[#091c33]/[0.98] to-[#081528]/[0.98] p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(14,165,233,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-sky-200/[0.7] transition"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/[0.4] bg-sky-300/[0.2] text-sky-100">
@@ -358,7 +382,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
               <button
                 onClick={() => onOpenHub('radar')}
-                className="group flex-1 rounded-3xl border border-amber-300/[0.42] bg-gradient-to-br from-[#5c2c07]/[0.82] via-[#47230a]/[0.78] to-[#2b1a0c]/[0.76] backdrop-blur-xl p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(245,158,11,0.38),inset_0_1px_0_rgba(255,255,255,0.24)] hover:-translate-y-1 hover:border-amber-200/[0.7] transition"
+                className="group flex-1 rounded-3xl border border-amber-300/[0.42] bg-gradient-to-br from-[#2e1b0d]/[0.97] via-[#24160c]/[0.98] to-[#1a110b]/[0.98] p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(245,158,11,0.38),inset_0_1px_0_rgba(255,255,255,0.24)] hover:-translate-y-1 hover:border-amber-200/[0.7] transition"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-200/[0.4] bg-amber-300/[0.2] text-amber-100">
@@ -381,7 +405,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </Reveal>
           </div>
 
-          {/* SECTION 3: OPEN EDITORIAL PIPELINE — NO BOX SOUP, FLOATING DIRECTLY OVER 3D */}
+          {/* SECTION 3: FIVE STEPS TO PLACEMENT */}
           <Reveal from="up" className="space-y-8 py-4">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/25 pb-5">
               <div>
@@ -403,7 +427,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   key={item.hub}
                   type="button"
                   onClick={() => onOpenHub(item.hub)}
-                  className="group text-left space-y-2 rounded-2xl border border-white/[0.14] border-l-2 border-l-emerald-300/60 bg-[#051a24]/[0.72] backdrop-blur-xl pl-4 pr-4 py-4 hover:border-emerald-300 hover:bg-[#072633]/[0.82] transition"
+                  className="group text-left space-y-2 rounded-2xl border border-white/[0.14] border-l-2 border-l-emerald-300/60 bg-[#071822]/[0.97] pl-4 pr-4 py-4 hover:border-emerald-300 hover:bg-[#0b2330]/[0.98] transition"
                 >
                   <div className="font-mono text-4xl sm:text-5xl font-black tracking-tight text-emerald-200/75 group-hover:text-emerald-200 transition leading-none">
                     {item.step}
@@ -430,7 +454,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </div>
               <button
                 onClick={onOpenTunnel}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.28] bg-[#06222e]/[0.74] backdrop-blur-xl px-4 py-2 text-xs font-mono font-bold text-white hover:bg-white/[0.22] transition"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.28] bg-[#081c26]/[0.97] px-4 py-2 text-xs font-mono font-bold text-white hover:bg-white/[0.22] transition"
               >
                 Full Directory <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
@@ -443,9 +467,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                     key={`${h.id}-${i}`}
                     type="button"
                     onClick={() => onOpenHub(h.id)}
-                    className="group shrink-0 w-72 rounded-2xl border border-white/[0.24] backdrop-blur-xl p-5 text-left text-white shadow-[0_14px_34px_-16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 hover:border-white/[0.5] transition"
+                    className="group shrink-0 w-72 rounded-2xl border border-white/[0.24] p-5 text-left text-white shadow-[0_14px_34px_-16px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)] hover:-translate-y-1 hover:border-white/[0.5] transition"
                     style={{
-                      background: `linear-gradient(135deg, ${h.accent}4d, rgba(5, 22, 34, 0.86))`
+                      background: `linear-gradient(135deg, ${h.accent}4d, rgba(7, 18, 28, 0.98))`
                     }}
                   >
                     <div className="flex items-center justify-between font-mono text-xs font-bold">
@@ -466,9 +490,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
-          {/* SECTION 5: CONTRAST FOUNDER & ACTION STATEMENT */}
+          {/* SECTION 5: FOUNDER & ACTION STATEMENT */}
           <Reveal from="left">
-            <div className="rounded-3xl border border-indigo-300/[0.38] bg-gradient-to-r from-[#221d61]/[0.82] via-[#073a40]/[0.78] to-[#073047]/[0.78] backdrop-blur-xl p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_18px_50px_-18px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]">
+            <div className="rounded-3xl border border-indigo-300/[0.38] bg-gradient-to-r from-[#17163a]/[0.97] via-[#09242c]/[0.98] to-[#081b28]/[0.98] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_18px_50px_-18px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]">
               <div className="space-y-3 max-w-2xl">
                 <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-200">
                   <ShieldCheck className="h-4 w-4" />
