@@ -87,107 +87,96 @@ export const LegalFooter: React.FC = () => {
 
   return (
     <>
-      <footer className="no-print mt-16 pb-24 md:pb-8">
-        {/* Clean full-width hairline divider instead of a clunky floating box */}
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.18] to-transparent mb-10" />
+      <footer className="no-print mt-20 pb-24 md:pb-10">
+        {/* Clean subtle hairline divider */}
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.22] to-transparent mb-12" />
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 px-1">
-          {/* Column 1: Brand & Founder Identity */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-400/[0.35] bg-emerald-400/[0.1] font-mono text-xs font-black text-emerald-300">
+        {/* Centered Portrait Stack: Logo on top, links stacked vertically below */}
+        <div className="mx-auto max-w-md flex flex-col items-center text-center gap-6 px-4">
+          {/* Centered ZEYLOQ Logo */}
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-300/[0.45] bg-gradient-to-br from-emerald-400/[0.22] via-cyan-400/[0.16] to-sky-500/[0.18] backdrop-blur-md shadow-[0_12px_30px_-10px_rgba(45,212,191,0.5),inset_0_1px_0_rgba(255,255,255,0.3)]">
+              <span className="font-mono text-2xl font-black bg-gradient-to-br from-white via-emerald-200 to-sky-200 bg-clip-text text-transparent">
                 Z
               </span>
-              <span className="font-mono text-base font-black tracking-[0.2em] text-white">
-                ZEY<span className="bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">LOQ</span>
-              </span>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
-              Interactive 3D Career OS for Indian engineering students — roadmaps, Hindi-first learning, DSA, and live jobs in one focused workspace.
-            </p>
-            <p className="font-mono text-xs text-slate-400">
-              Shaury Srivastava · B.Tech CSE, AKTU Lucknow
-            </p>
+            <div className="space-y-1">
+              <div className="font-mono text-xl font-black tracking-[0.28em] text-white pl-[0.28em]">
+                ZEY
+                <span className="bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">
+                  LOQ
+                </span>
+              </div>
+              <p className="text-xs font-mono uppercase tracking-[0.18em] text-white/60">
+                Interactive 3D Career OS
+              </p>
+            </div>
           </div>
 
-          {/* Column 2: Legal */}
-          <div className="space-y-3">
-            <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
-              Legal
-            </div>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setOpenTab('privacy')}
-                  className="inline-flex items-center gap-2 text-slate-300 hover:text-emerald-300 transition"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 opacity-80" /> Privacy Policy
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setOpenTab('terms')}
-                  className="inline-flex items-center gap-2 text-slate-300 hover:text-sky-300 transition"
-                >
-                  <FileText className="h-3.5 w-3.5 opacity-80" /> Terms of Service
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setOpenTab('disclaimer')}
-                  className="inline-flex items-center gap-2 text-slate-300 hover:text-amber-200 transition"
-                >
-                  <AlertCircle className="h-3.5 w-3.5 opacity-80" /> Disclaimer
-                </button>
-              </li>
-            </ul>
+          <div className="h-px w-20 bg-white/[0.16]" />
+
+          {/* Portrait Stacked Legal & Contact Links */}
+          <nav aria-label="Footer legal links" className="flex flex-col items-center gap-3.5 text-sm">
+            <button
+              type="button"
+              onClick={() => setOpenTab('privacy')}
+              className="inline-flex items-center gap-2 text-slate-200 hover:text-emerald-300 transition"
+            >
+              <ShieldCheck className="h-4 w-4 text-emerald-300/80" />
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpenTab('terms')}
+              className="inline-flex items-center gap-2 text-slate-200 hover:text-sky-300 transition"
+            >
+              <FileText className="h-4 w-4 text-sky-300/80" />
+              Terms of Service
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpenTab('disclaimer')}
+              className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-200 transition"
+            >
+              <AlertCircle className="h-4 w-4 text-amber-200/80" />
+              Disclaimer
+            </button>
+            <a
+              href="mailto:shaurysrivastava78@gmail.com"
+              className="inline-flex items-center gap-2 text-slate-300 hover:text-white transition"
+            >
+              <Mail className="h-4 w-4 text-white/60" />
+              shaurysrivastava78@gmail.com
+            </a>
+          </nav>
+
+          {/* Compact Social Icons */}
+          <div className="flex items-center justify-center gap-3 pt-1">
+            <a
+              href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.18] bg-white/[0.06] text-slate-200 hover:border-sky-300/[0.5] hover:bg-sky-400/[0.14] hover:text-white transition"
+            >
+              <Linkedin className="h-4 w-4" />
+            </a>
+            <a
+              href="https://github.com/shauryprime"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.18] bg-white/[0.06] text-slate-200 hover:border-emerald-300/[0.5] hover:bg-emerald-400/[0.14] hover:text-white transition"
+            >
+              <Github className="h-4 w-4" />
+            </a>
           </div>
 
-          {/* Column 3: Connect */}
-          <div className="space-y-3">
-            <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
-              Connect
-            </div>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <a
-                  href="mailto:shaurysrivastava78@gmail.com"
-                  className="inline-flex items-center gap-2 text-slate-300 hover:text-white transition"
-                >
-                  <Mail className="h-3.5 w-3.5 opacity-80" /> shaurysrivastava78@gmail.com
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-slate-300 hover:text-sky-300 transition"
-                >
-                  <Linkedin className="h-3.5 w-3.5 opacity-80" /> LinkedIn
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/shauryprime"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-slate-300 hover:text-white transition"
-                >
-                  <Github className="h-3.5 w-3.5 opacity-80" /> GitHub
-                </a>
-              </li>
-            </ul>
+          {/* Copyright & Founder */}
+          <div className="space-y-1 pt-2 text-xs text-slate-400">
+            <p className="font-mono">Shaury Srivastava · B.Tech CSE, AKTU Lucknow</p>
+            <p className="text-slate-500">© 2026 ZEYLOQ. All rights reserved.</p>
           </div>
-        </div>
-
-        {/* Bottom Copyright Line */}
-        <div className="mt-10 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
-          <span>© 2026 ZEYLOQ. All rights reserved.</span>
-          <span className="font-mono text-slate-500">Built for Indian Engineering Students</span>
         </div>
       </footer>
 
