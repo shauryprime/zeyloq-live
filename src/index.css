@@ -133,6 +133,52 @@ main .text-xs {
   line-height: 1.42 !important;
 }
 
+/* Keep printable white A4 Resume sheet crisp, dark ink, zero shadow */
+main .print-area,
+main .print-area h1,
+main .print-area h2,
+main .print-area h3,
+main .print-area p,
+main .print-area li,
+main .print-area label,
+main .print-area span,
+main .print-area a {
+  text-shadow: none !important;
+}
+
+main .print-area h1,
+main .print-area h2,
+main .print-area h3 {
+  color: #171717 !important;
+}
+
+main .print-area p,
+main .print-area li,
+main .print-area label {
+  color: #262626 !important;
+}
+
+main .print-area .text-neutral-600 {
+  color: #525252 !important;
+}
+
+main .print-area .text-neutral-700 {
+  color: #404040 !important;
+}
+
+main .print-area .text-neutral-800 {
+  color: #262626 !important;
+}
+
+main .print-area .text-neutral-900 {
+  color: #171717 !important;
+}
+
+main .print-area li {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
 /* Slightly calmer balanced card padding on mobile inside hubs */
 @media (max-width: 640px) {
   main .glass-panel.p-6,
