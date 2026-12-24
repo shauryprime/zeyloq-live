@@ -46,73 +46,18 @@ const TIME_CHIPS: { value: 30 | 60 | 120 | 180 | 240; label: string }[] = [
 ];
 
 const PRIORITY_STYLES: Record<MissionPriority, string> = {
-  P0: 'border-rose-400/[0.5] bg-rose-500/[0.16] text-rose-200',
-  P1: 'border-emerald-400/[0.45] bg-emerald-400/[0.14] text-emerald-200',
-  P2: 'border-sky-400/[0.45] bg-sky-400/[0.14] text-sky-200',
-  P3: 'border-violet-400/[0.45] bg-violet-400/[0.14] text-violet-200'
+  P0: 'border-rose-300 bg-rose-50 text-rose-700',
+  P1: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+  P2: 'border-sky-300 bg-sky-50 text-sky-700',
+  P3: 'border-slate-300 bg-slate-100 text-slate-700'
 };
 
-const PRIORITY_ICON: Record<MissionPriority, string> = {
-  P0: '🔥',
-  P1: '📚',
-  P2: '🚀',
-  P3: '✨'
-};
-
-const HUB_FLOW: {
-  step: string;
-  label: string;
-  hub: HubId;
-  numColor: string;
-  border: string;
-  bg: string;
-  bar: string;
-}[] = [
-  {
-    step: '01',
-    label: 'Roadmaps',
-    hub: 'roadmaps',
-    numColor: 'text-emerald-300',
-    border: 'border-emerald-400/[0.34] hover:border-emerald-300/[0.65]',
-    bg: 'from-[#0d332d]/[0.72] to-[#0c232d]/[0.62]',
-    bar: 'from-emerald-400 to-teal-300'
-  },
-  {
-    step: '02',
-    label: 'DSA Arena',
-    hub: 'arena',
-    numColor: 'text-sky-300',
-    border: 'border-sky-400/[0.34] hover:border-sky-300/[0.65]',
-    bg: 'from-[#0d2c48]/[0.72] to-[#0d2136]/[0.62]',
-    bar: 'from-sky-400 to-cyan-300'
-  },
-  {
-    step: '03',
-    label: 'Studio',
-    hub: 'studio',
-    numColor: 'text-amber-300',
-    border: 'border-amber-300/[0.34] hover:border-amber-200/[0.65]',
-    bg: 'from-[#30240f]/[0.7] to-[#1a1f2e]/[0.6]',
-    bar: 'from-amber-400 to-yellow-200'
-  },
-  {
-    step: '04',
-    label: 'Resume',
-    hub: 'resume',
-    numColor: 'text-violet-300',
-    border: 'border-violet-400/[0.34] hover:border-violet-300/[0.65]',
-    bg: 'from-[#261742]/[0.72] to-[#141f36]/[0.62]',
-    bar: 'from-violet-400 to-fuchsia-300'
-  },
-  {
-    step: '05',
-    label: 'Live Jobs',
-    hub: 'radar',
-    numColor: 'text-rose-300',
-    border: 'border-rose-400/[0.34] hover:border-rose-300/[0.65]',
-    bg: 'from-[#331628]/[0.7] to-[#132130]/[0.6]',
-    bar: 'from-rose-400 to-amber-300'
-  }
+const HUB_FLOW: { step: string; label: string; hub: HubId }[] = [
+  { step: '01', label: 'Roadmaps', hub: 'roadmaps' },
+  { step: '02', label: 'DSA Arena', hub: 'arena' },
+  { step: '03', label: 'Studio', hub: 'studio' },
+  { step: '04', label: 'Resume', hub: 'resume' },
+  { step: '05', label: 'Live Jobs', hub: 'radar' }
 ];
 
 export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnboarding }) => {
@@ -172,246 +117,253 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Bright Frosted-Pearl Glass Surface (Apple / Linear Light aesthetic — NOT dark!)
+  const pearlCard =
+    'rounded-2xl border border-white/80 bg-white/[0.84] backdrop-blur-2xl text-slate-900 shadow-[0_16px_44px_-16px_rgba(4,20,29,0.42),inset_0_1px_0_rgba(255,255,255,0.95)]';
   const primaryBtn =
-    'inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#34d399] via-[#2dd4bf] to-[#38bdf8] px-5 py-2.5 text-sm font-bold text-[#04141d] shadow-[0_8px_28px_-10px_rgba(45,212,191,0.65),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 transition';
+    'inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(15,23,42,0.55)] hover:bg-emerald-700 transition';
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Clean floating tab switcher: Navy-teal glass (zero flat white) */}
+    <div className="space-y-8 pb-12">
+      {/* Clean Frosted-Pearl Tab Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1.5 rounded-2xl border border-[#7dd3fc]/[0.28] bg-[#10293d]/[0.76] backdrop-blur-xl p-1.5 shadow-[0_10px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <div className="inline-flex items-center gap-1 rounded-full border border-white/80 bg-white/[0.84] backdrop-blur-2xl p-1.5 shadow-[0_10px_28px_-10px_rgba(4,20,29,0.38)]">
           <button
             onClick={() => setCommandTab('overview')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
               commandTab === 'overview'
-                ? 'border border-[#6ee7b7]/[0.6] bg-gradient-to-r from-[#2dd4bf]/[0.28] to-[#38bdf8]/[0.22] text-white shadow-[0_0_20px_-8px_rgba(45,212,191,0.6)]'
-                : 'border border-transparent text-slate-200 hover:text-white hover:bg-white/[0.06]'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.06]'
             }`}
           >
-            <LayoutGrid className="h-4 w-4 text-[#6ee7b7]" />
+            <LayoutGrid className="h-4 w-4" />
             Overview
           </button>
           <button
             onClick={() => setCommandTab('mission')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
               commandTab === 'mission'
-                ? 'border border-[#6ee7b7]/[0.6] bg-gradient-to-r from-[#2dd4bf]/[0.28] to-[#38bdf8]/[0.22] text-white shadow-[0_0_20px_-8px_rgba(45,212,191,0.6)]'
-                : 'border border-transparent text-slate-200 hover:text-white hover:bg-white/[0.06]'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.06]'
             }`}
           >
-            <ListChecks className="h-4 w-4 text-[#7dd3fc]" />
+            <ListChecks className="h-4 w-4" />
             Today’s Mission
-            <span className="rounded-full border border-[#6ee7b7]/[0.4] bg-[#6ee7b7]/[0.18] px-2 py-0.5 font-mono text-xs font-bold text-[#a7f3d0]">
+            <span
+              className={`rounded-full px-2 py-0.5 font-mono text-xs font-bold ${
+                commandTab === 'mission'
+                  ? 'bg-emerald-400/25 text-emerald-200'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}
+            >
               {plan.completedCount}/{plan.tasks.length}
             </span>
           </button>
         </div>
 
-        {/* Selective Champagne-Gold XP & Streak pill */}
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/[0.4] bg-gradient-to-r from-[#163448]/[0.82] to-[#1e2e2a]/[0.82] backdrop-blur-xl px-4 py-2 text-xs font-mono font-bold text-amber-100 shadow-[0_8px_26px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(253,230,138,0.22)]">
-          <span>{state.xp} XP</span>
-          <span className="h-3.5 w-px bg-amber-200/[0.3]" />
-          <span className="inline-flex items-center gap-1 text-amber-300">
-            <Flame className="h-3.5 w-3.5" /> {state.streak}d
+        <div className="inline-flex items-center gap-2.5 rounded-full border border-white/80 bg-white/[0.86] backdrop-blur-2xl px-4 py-2 text-xs font-mono font-bold text-slate-900 shadow-[0_10px_28px_-10px_rgba(4,20,29,0.36)]">
+          <span className="text-emerald-700">{state.xp} XP</span>
+          <span className="h-3.5 w-px bg-slate-300" />
+          <span className="inline-flex items-center gap-1 text-amber-600">
+            <Flame className="h-3.5 w-3.5" /> {state.streak}d streak
           </span>
         </div>
       </div>
 
-      {/* TAB 1: PURE CINEMATIC 3D HERO */}
+      {/* TAB 1: BRIGHT PEARL-GLASS HERO OVER LIVE 3D */}
       {commandTab === 'overview' && (
-        <section className="min-h-[78vh] flex flex-col justify-between gap-10">
-          <div className="max-w-3xl pt-2 sm:pt-6 space-y-5">
+        <section className="space-y-10">
+          {/* Band 1: Spacious Hero — open 3D breathing behind crisp typography */}
+          <div className="min-h-[64vh] flex flex-col justify-center max-w-3xl pt-4 pb-2 space-y-6">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#6ee7b7]/[0.35] bg-[#102c3d]/[0.72] backdrop-blur-md px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.18em] text-[#6ee7b7] uppercase">
-                <span className="h-2 w-2 rounded-full bg-[#4aff8a] animate-pulse" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/[0.88] backdrop-blur-xl px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-800 uppercase shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 {state.lang === 'hi' ? 'इंटरैक्टिव 3D करियर OS' : 'Interactive 3D Career OS'}
               </span>
               <button
                 onClick={onOpenOnboarding}
-                className="rounded-full border border-[#7dd3fc]/[0.35] bg-[#15344c]/[0.78] backdrop-blur-md px-3.5 py-1.5 font-mono text-xs font-semibold text-[#e0f2fe] hover:border-[#6ee7b7]/[0.5] hover:bg-[#1a405c]/[0.88] transition"
+                className="rounded-full border border-white/75 bg-white/[0.72] backdrop-blur-xl px-4 py-1.5 font-mono text-xs font-bold text-slate-800 hover:bg-white transition"
               >
-                {state.onboardingDone ? 'Edit Path' : 'Quick Setup'}
+                {state.onboardingDone ? 'Edit Goal' : 'Quick Setup'}
               </button>
             </div>
 
-            <h1 className="text-5xl sm:text-7xl xl:text-[6.2rem] font-black tracking-tight leading-[0.92] uppercase drop-shadow-[0_12px_36px_rgba(0,0,0,0.85)]">
-              <span className="block text-white">BUILD</span>
-              <span className="block bg-gradient-to-r from-white via-[#5eead4] to-[#38bdf8] bg-clip-text text-transparent">
+            <h1 className="text-5xl sm:text-7xl xl:text-[6.2rem] font-black tracking-tight leading-[0.94] uppercase text-white drop-shadow-[0_12px_34px_rgba(0,0,0,0.65)]">
+              <span className="block">BUILD</span>
+              <span className="block bg-gradient-to-r from-white via-emerald-200 to-cyan-200 bg-clip-text text-transparent">
                 WHAT
               </span>
-              <span className="block text-white">HIRES.</span>
+              <span className="block">HIRES.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-100 max-w-xl leading-relaxed font-medium drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">
+            <p className="text-base sm:text-lg text-white/95 max-w-xl leading-relaxed font-medium drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
               {state.lang === 'hi'
-                ? `नमस्ते${greetingName} — सीधी roadmaps, Hindi-first courses, real DSA practice और live jobs. Sab ek hi jagah.`
-                : `Welcome${greetingName}. Clear roadmaps, Hindi-first learning, real DSA practice, and live founder-curated jobs — built to ship your career.`}
+                ? `नमस्ते${greetingName} — सीधी roadmaps, Hindi-first courses, real DSA practice और live jobs. Ek saaf aur modern workspace.`
+                : `Welcome${greetingName}. Clear roadmaps, Hindi-first learning, real DSA practice, and founder-curated jobs — designed for calm, focused execution.`}
             </p>
 
-            {/* Luminous Primary CTA + Airy Navy-Teal Secondary CTA */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 onClick={openMission}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#34d399] via-[#2dd4bf] to-[#38bdf8] px-6 py-3 text-sm font-extrabold tracking-wide text-[#04141d] uppercase shadow-[0_10px_30px_-8px_rgba(45,212,191,0.65),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 hover:-translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-extrabold tracking-wide text-slate-900 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.5)] hover:bg-emerald-50 hover:-translate-y-0.5 transition"
               >
-                <Target className="h-4 w-4" />
+                <Target className="h-4 w-4 text-emerald-600" />
                 {plan.allDone ? 'View Today Summary' : "Start Today's Plan →"}
               </button>
               <button
                 onClick={onOpenTunnel}
-                className="inline-flex items-center gap-2 rounded-full border border-[#7dd3fc]/[0.35] bg-[#14344c]/[0.78] backdrop-blur-xl px-6 py-3 text-sm font-bold tracking-wide text-[#f0f9ff] uppercase hover:border-[#6ee7b7]/[0.55] hover:bg-[#1a405c]/[0.88] hover:-translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/[0.18] backdrop-blur-xl px-7 py-3.5 text-sm font-bold tracking-wide text-white hover:bg-white/[0.3] hover:-translate-y-0.5 transition"
               >
                 {state.lang === 'hi' ? '10 हब देखें' : 'Explore 10 Hubs'}
               </button>
             </div>
           </div>
 
-          <div className="space-y-5">
-            {/* 3 Distinct Jewel-Tone Launchpad Cards (Emerald / Cyan-Blue / Amber-Gold) */}
-            <div className="grid gap-4 sm:grid-cols-3">
-              <button
-                onClick={() => onOpenHub('roadmaps')}
-                className="group relative overflow-hidden rounded-2xl border border-emerald-400/[0.38] bg-gradient-to-br from-[#0a2f29]/[0.78] via-[#0c2529]/[0.68] to-[#0a1d26]/[0.64] backdrop-blur-xl p-6 text-left shadow-[0_14px_38px_-18px_rgba(52,211,153,0.4)] hover:-translate-y-1.5 hover:border-emerald-300/[0.7] transition"
-              >
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400/80 via-teal-300/60 to-transparent" />
-                <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-300/[0.45] bg-emerald-400/[0.16] text-emerald-200">
-                    <Compass className="h-5 w-5" />
-                  </span>
-                  <span className="rounded-full border border-emerald-300/[0.32] bg-emerald-400/[0.12] px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-200">
-                    {state.completedNodes.length}/96 done
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-xl font-bold tracking-tight text-white">Career Roadmaps</div>
-                  <ArrowRight className="h-4 w-4 text-emerald-300 group-hover:translate-x-1 transition" />
-                </div>
-                <p className="mt-1.5 text-sm text-slate-200 leading-relaxed">
-                  Step-by-step Hindi-first paths from zero to job-ready.
-                </p>
-              </button>
+          {/* Band 2: 3 Clean Frosted-Pearl Launchpad Cards */}
+          <div className="grid gap-5 sm:grid-cols-3">
+            <button
+              onClick={() => onOpenHub('roadmaps')}
+              className={`${pearlCard} group p-6 text-left hover:-translate-y-1.5 hover:bg-white/[0.94] transition`}
+            >
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                  <Compass className="h-5 w-5" />
+                </span>
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-800">
+                  {state.completedNodes.length}/96 done
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xl font-black tracking-tight text-slate-900">Career Roadmaps</div>
+                <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-1 transition" />
+              </div>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                Step-by-step Hindi-first paths from zero to job-ready.
+              </p>
+            </button>
 
-              <button
-                onClick={() => onOpenHub('arena')}
-                className="group relative overflow-hidden rounded-2xl border border-sky-400/[0.38] bg-gradient-to-br from-[#0b2946]/[0.78] via-[#0c223b]/[0.68] to-[#0a1b2c]/[0.64] backdrop-blur-xl p-6 text-left shadow-[0_14px_38px_-18px_rgba(56,189,248,0.42)] hover:-translate-y-1.5 hover:border-sky-300/[0.7] transition"
-              >
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400/80 via-cyan-300/60 to-transparent" />
-                <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-300/[0.45] bg-sky-400/[0.16] text-sky-200">
-                    <Code2 className="h-5 w-5" />
-                  </span>
-                  <span className="rounded-full border border-sky-300/[0.32] bg-sky-400/[0.12] px-2.5 py-0.5 font-mono text-xs font-bold text-sky-200">
-                    {state.solvedDsa.length} solved
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-xl font-bold tracking-tight text-white">DSA Arena</div>
-                  <ArrowRight className="h-4 w-4 text-sky-300 group-hover:translate-x-1 transition" />
-                </div>
-                <p className="mt-1.5 text-sm text-slate-200 leading-relaxed">
-                  96 placement questions in 10 clean pattern folders.
-                </p>
-              </button>
+            <button
+              onClick={() => onOpenHub('arena')}
+              className={`${pearlCard} group p-6 text-left hover:-translate-y-1.5 hover:bg-white/[0.94] transition`}
+            >
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
+                  <Code2 className="h-5 w-5" />
+                </span>
+                <span className="rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 font-mono text-xs font-bold text-teal-800">
+                  {state.solvedDsa.length} solved
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xl font-black tracking-tight text-slate-900">DSA Arena</div>
+                <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-teal-700 group-hover:translate-x-1 transition" />
+              </div>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                96 placement questions organized in 10 clean pattern folders.
+              </p>
+            </button>
 
-              <button
-                onClick={() => onOpenHub('radar')}
-                className="group relative overflow-hidden rounded-2xl border border-amber-300/[0.38] bg-gradient-to-br from-[#2d220e]/[0.76] via-[#211c16]/[0.68] to-[#111e2a]/[0.64] backdrop-blur-xl p-6 text-left shadow-[0_14px_38px_-18px_rgba(251,191,36,0.36)] hover:-translate-y-1.5 hover:border-amber-200/[0.7] transition"
-              >
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-300/80 via-yellow-200/50 to-transparent" />
-                <div className="flex items-center justify-between mb-4">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-200/[0.45] bg-amber-400/[0.16] text-amber-200">
-                    <Briefcase className="h-5 w-5" />
-                  </span>
-                  <span className="rounded-full border border-amber-200/[0.32] bg-amber-400/[0.12] px-2.5 py-0.5 font-mono text-xs font-bold text-amber-200">
-                    {state.kanban.length} tracked
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-xl font-bold tracking-tight text-white">Live Jobs &amp; Radar</div>
-                  <ArrowRight className="h-4 w-4 text-amber-200 group-hover:translate-x-1 transition" />
-                </div>
-                <p className="mt-1.5 text-sm text-slate-200 leading-relaxed">
-                  Track applications &amp; discover fresh founder-curated roles.
+            <button
+              onClick={() => onOpenHub('radar')}
+              className={`${pearlCard} group p-6 text-left hover:-translate-y-1.5 hover:bg-white/[0.94] transition`}
+            >
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-800">
+                  <Briefcase className="h-5 w-5" />
+                </span>
+                <span className="rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-800">
+                  {state.kanban.length} tracked
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xl font-black tracking-tight text-slate-900">Live Jobs &amp; Radar</div>
+                <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-1 transition" />
+              </div>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                Track applications &amp; discover fresh founder-curated roles.
+              </p>
+            </button>
+          </div>
+
+          {/* Band 3: Crisp Pearl 5-Step Career Execution Pipeline */}
+          <div className={`${pearlCard} p-6 sm:p-7 space-y-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+                  Execution Flow
                 </p>
-              </button>
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+                  Your 5-Step Career Pipeline
+                </h2>
+              </div>
+              <span className="font-mono text-xs font-semibold text-slate-500">
+                Click any step to jump →
+              </span>
             </div>
 
-            {/* Color-Coded 5-Step Career Execution Pipeline */}
-            <div className="relative overflow-hidden rounded-2xl border border-violet-300/[0.28] bg-gradient-to-r from-[#121c33]/[0.78] via-[#101e31]/[0.72] to-[#1a1833]/[0.76] backdrop-blur-xl p-5 sm:p-6 space-y-4 shadow-[0_14px_40px_-20px_rgba(139,92,246,0.32)]">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-emerald-400/60 via-sky-400/60 via-amber-300/50 to-violet-400/60" />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-violet-200">
-                  Career Execution Pipeline
-                </span>
-                <span className="font-mono text-xs text-slate-300">
-                  Pick your next step →
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {HUB_FLOW.map((item) => {
-                  const meta =
-                    item.hub === 'roadmaps'
-                      ? `${state.completedNodes.length}/96 done`
-                      : item.hub === 'arena'
-                      ? `${state.solvedDsa.length} solved`
-                      : item.hub === 'studio'
-                      ? `${state.studioSubmissions.length} shipped`
-                      : item.hub === 'radar'
-                      ? `${state.kanban.length} tracked`
-                      : 'ATS Studio';
-                  const pct =
-                    item.hub === 'roadmaps'
-                      ? Math.min(100, Math.max(8, Math.round((state.completedNodes.length / 96) * 100)))
-                      : item.hub === 'arena'
-                      ? Math.min(100, Math.max(8, Math.round((state.solvedDsa.length / 96) * 100)))
-                      : item.hub === 'studio'
-                      ? Math.min(100, Math.max(8, state.studioSubmissions.length * 25))
-                      : item.hub === 'radar'
-                      ? Math.min(100, Math.max(12, state.kanban.length * 20))
-                      : 40;
-                  return (
-                    <button
-                      key={item.hub}
-                      type="button"
-                      onClick={() => onOpenHub(item.hub)}
-                      className={`group rounded-xl border bg-gradient-to-br p-3.5 text-left transition hover:-translate-y-1 ${item.border} ${item.bg}`}
-                    >
-                      <div className="flex items-center justify-between text-xs font-mono">
-                        <span className={`font-bold ${item.numColor}`}>{item.step}</span>
-                        <ArrowRight className={`h-3.5 w-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:opacity-100 transition ${item.numColor}`} />
-                      </div>
-                      <div className="mt-2 text-sm font-bold text-white leading-tight">
-                        {item.label}
-                      </div>
-                      <div className="mt-0.5 text-xs font-mono text-slate-200/80">
-                        {meta}
-                      </div>
-                      <div className="mt-2.5 h-1 rounded-full bg-white/[0.1] overflow-hidden">
-                        <div className={`h-full rounded-full bg-gradient-to-r ${item.bar}`} style={{ width: `${pct}%` }} />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              {HUB_FLOW.map((item) => {
+                const meta =
+                  item.hub === 'roadmaps'
+                    ? `${state.completedNodes.length}/96 done`
+                    : item.hub === 'arena'
+                    ? `${state.solvedDsa.length} solved`
+                    : item.hub === 'studio'
+                    ? `${state.studioSubmissions.length} shipped`
+                    : item.hub === 'radar'
+                    ? `${state.kanban.length} tracked`
+                    : 'ATS Studio';
+                const pct =
+                  item.hub === 'roadmaps'
+                    ? Math.min(100, Math.max(8, Math.round((state.completedNodes.length / 96) * 100)))
+                    : item.hub === 'arena'
+                    ? Math.min(100, Math.max(8, Math.round((state.solvedDsa.length / 96) * 100)))
+                    : item.hub === 'studio'
+                    ? Math.min(100, Math.max(8, state.studioSubmissions.length * 25))
+                    : item.hub === 'radar'
+                    ? Math.min(100, Math.max(12, state.kanban.length * 20))
+                    : 40;
+                return (
+                  <button
+                    key={item.hub}
+                    type="button"
+                    onClick={() => onOpenHub(item.hub)}
+                    className="group rounded-xl border border-slate-200/90 bg-slate-50/90 p-4 text-left hover:border-emerald-400 hover:bg-white hover:-translate-y-0.5 transition"
+                  >
+                    <div className="flex items-center justify-between font-mono text-xs">
+                      <span className="font-bold text-emerald-700">{item.step}</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition" />
+                    </div>
+                    <div className="mt-2 text-sm font-bold text-slate-900">{item.label}</div>
+                    <div className="mt-0.5 font-mono text-xs text-slate-500">{meta}</div>
+                    <div className="mt-3 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* BAND 4: COMPLETE 10-HUB BENTO DIRECTORY */}
-          <div className="space-y-5 pt-8">
+          {/* Band 4: Complete 10-Hub Clean Light Directory */}
+          <div className="space-y-5 pt-2">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-cyan-300 mb-1.5">
+                <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.18em] text-emerald-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] mb-1">
                   <Layers className="h-3.5 w-3.5" /> Complete Ecosystem
                 </p>
-                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white drop-shadow-[0_6px_22px_rgba(0,0,0,0.65)]">
                   10 Specialized Hubs. One OS.
                 </h2>
               </div>
               <button
                 onClick={onOpenTunnel}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.18] bg-white/[0.06] backdrop-blur-md px-4 py-2 text-xs font-mono font-bold text-slate-100 hover:border-cyan-300/[0.5] hover:bg-white/[0.12] transition"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/[0.84] backdrop-blur-xl px-4 py-2 text-xs font-mono font-bold text-slate-900 hover:bg-white transition"
               >
-                Open Full Grid View <ArrowUpRight className="h-3.5 w-3.5" />
+                Open Grid View <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
@@ -421,22 +373,18 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   key={h.id}
                   type="button"
                   onClick={() => onOpenHub(h.id)}
-                  className="group relative overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b1826]/[0.66] backdrop-blur-xl p-4 text-left transition hover:-translate-y-1 hover:border-white/[0.34]"
+                  className={`${pearlCard} group p-4 text-left hover:-translate-y-1 hover:bg-white/[0.96] transition`}
                 >
-                  <div
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-80 group-hover:opacity-100 transition"
-                    style={{ background: `linear-gradient(90deg, ${h.accent}, transparent)` }}
-                  />
                   <div className="flex items-center justify-between gap-2 font-mono text-xs font-bold">
-                    <span style={{ color: h.accent }}>{h.num}</span>
-                    <span className="rounded-full border border-white/[0.12] bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-slate-200">
+                    <span className="text-emerald-700">{h.num}</span>
+                    <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                       {h.category}
                     </span>
                   </div>
-                  <div className="mt-2.5 text-base font-bold text-white group-hover:text-white leading-snug">
+                  <div className="mt-2.5 text-base font-bold text-slate-900 leading-snug">
                     {state.lang === 'hi' ? h.titleHi : h.title}
                   </div>
-                  <p className="mt-1 text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                  <p className="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                     {state.lang === 'hi' ? h.taglineHi : h.tagline}
                   </p>
                 </button>
@@ -444,59 +392,50 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
-          {/* BAND 5: WHY ZEYLOQ + FOUNDER TRUST STRIP (Champagne-Gold Accent) */}
-          <div className="relative overflow-hidden rounded-3xl border border-amber-300/[0.28] bg-gradient-to-r from-[#1f1b12]/[0.76] via-[#131e2c]/[0.74] to-[#0f2429]/[0.76] backdrop-blur-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mt-4 shadow-[0_18px_46px_-24px_rgba(251,191,36,0.32)]">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-300/80 via-emerald-300/50 to-sky-300/60" />
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-amber-200">
-                <ShieldCheck className="h-4 w-4 text-amber-300" />
+          {/* Band 5: Founder & Trust Strip */}
+          <div className={`${pearlCard} p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6`}>
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+                <ShieldCheck className="h-4 w-4" />
                 Zero Fake Stats · Built for Indian Students
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-white">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
                 Stop jumping between 12 random tabs.
               </h3>
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-                Every roadmap, Hindi-first resource, 96-question DSA tracker, ATS Resume Studio, and live job board stays synced in one calm, 3D workspace — built by Shaury Srivastava (B.Tech CSE, AKTU Lucknow).
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Roadmaps, Hindi-first resources, 96-question DSA tracker, ATS Resume Studio, and live jobs in one calm workspace — built by Shaury Srivastava (B.Tech CSE, AKTU Lucknow).
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <button
-                onClick={openMission}
-                className={primaryBtn}
-              >
+              <button onClick={openMission} className={primaryBtn}>
                 Start Daily Mission <ArrowRight className="h-4 w-4" />
               </button>
               <button
                 onClick={() => onOpenHub('identity')}
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-300/[0.42] bg-amber-400/[0.12] px-5 py-2.5 text-sm font-bold text-amber-100 hover:bg-amber-400/[0.22] transition"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-100 transition"
               >
                 Founder &amp; Vision →
               </button>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 font-mono text-xs font-semibold tracking-[0.14em] text-slate-200 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-            <span>01 // COMMAND · {state.goal}</span>
-            <span>{state.completedNodes.length} Nodes · {state.solvedDsa.length} DSA Solved · {state.kanban.length} Jobs Tracked</span>
-          </div>
         </section>
       )}
 
-      {/* TAB 2: DEDICATED TODAY'S MISSION WORKSPACE */}
+      {/* TAB 2: BRIGHT PEARL-GLASS TODAY'S MISSION WORKSPACE */}
       {commandTab === 'mission' && (
         <section className="space-y-5">
-          <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
+          <div className={`${pearlCard} flex flex-wrap items-center justify-between gap-4 p-6`}>
             <div>
-              <p className="font-mono text-xs font-bold tracking-[0.18em] text-[#6ee7b7] uppercase mb-1">
+              <p className="font-mono text-xs font-bold tracking-[0.18em] text-emerald-700 uppercase mb-1">
                 Daily Execution · {formatMinutes(plan.totalMinutes)}
               </p>
-              <h1 className="text-2xl sm:text-3xl font-black text-white">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
                 Today’s Mission{greetingName}
               </h1>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-200 mr-1">
+              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-500 mr-1">
                 Time:
               </span>
               {TIME_CHIPS.map((opt) => (
@@ -505,8 +444,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   onClick={() => setDailyMinutes(opt.value)}
                   className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-bold transition ${
                     state.dailyMinutes === opt.value
-                      ? 'border-[#6ee7b7]/[0.65] bg-gradient-to-r from-[#2dd4bf]/[0.32] to-[#38bdf8]/[0.26] text-white shadow-[0_0_16px_-6px_rgba(45,212,191,0.6)]'
-                      : 'border-[#7dd3fc]/[0.24] bg-[#14344c]/[0.62] text-slate-200 hover:border-[#7dd3fc]/[0.48]'
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   {opt.label}
@@ -515,15 +454,15 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
-          <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+          <div className={`${pearlCard} p-6 space-y-5`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   onClick={() => setFocusMode((v) => !v)}
                   className={`rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider transition ${
                     focusMode
-                      ? 'bg-gradient-to-r from-[#34d399] to-[#2dd4bf] text-[#04141d]'
-                      : 'border border-[#6ee7b7]/[0.45] bg-[#2dd4bf]/[0.16] text-[#a7f3d0] hover:bg-[#2dd4bf]/[0.26]'
+                      ? 'bg-emerald-700 text-white'
+                      : 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                   }`}
                 >
                   {focusMode ? 'Exit Focus Mode' : 'Single-Task Focus Mode'}
@@ -532,31 +471,31 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   onClick={() => updateState('examMode', !state.examMode)}
                   className={`rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition ${
                     state.examMode
-                      ? 'border-amber-300/[0.55] bg-amber-400/[0.2] text-amber-100'
-                      : 'border-[#7dd3fc]/[0.25] bg-[#14344c]/[0.65] text-slate-100 hover:border-[#7dd3fc]/[0.48]'
+                      ? 'border-amber-400 bg-amber-100 text-amber-900'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   Exam Mode: {state.examMode ? 'ON' : 'OFF'}
                 </button>
               </div>
-              <span className="font-mono text-sm font-bold text-[#6ee7b7]">
+              <span className="font-mono text-sm font-bold text-emerald-700">
                 {plan.completedCount} / {plan.tasks.length} DONE
               </span>
             </div>
 
             {plan.rolledOverCount > 0 && !focusMode && (
-              <div className="rounded-2xl border border-amber-300/[0.4] bg-amber-400/[0.12] px-4 py-3 text-xs sm:text-sm text-amber-100 flex flex-wrap items-center justify-between gap-2">
+              <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
                 <span>{plan.rolledOverCount} task(s) carried over gently from earlier.</span>
                 <div className="flex items-center gap-2 font-mono text-xs font-bold">
                   <button
                     onClick={() => state.rolledOverTaskIds.forEach(keepRolledOverTask)}
-                    className="rounded-lg border border-[#6ee7b7]/[0.5] bg-[#2dd4bf]/[0.16] px-3 py-1 text-[#a7f3d0] hover:bg-[#2dd4bf]/[0.26]"
+                    className="rounded-lg border border-emerald-300 bg-emerald-100 px-3 py-1 text-emerald-800 hover:bg-emerald-200"
                   >
                     KEEP
                   </button>
                   <button
                     onClick={() => state.rolledOverTaskIds.forEach(dismissRolledOverTask)}
-                    className="rounded-lg border border-[#7dd3fc]/[0.3] bg-[#14344c]/[0.7] px-3 py-1 text-slate-100 hover:bg-[#1a405c]/[0.85]"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-slate-700 hover:bg-slate-100"
                   >
                     SKIP
                   </button>
@@ -567,25 +506,25 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             {focusMode ? (
               plan.allDone ? (
                 <div className="space-y-4 py-2">
-                  <div className="rounded-2xl border border-[#6ee7b7]/[0.45] bg-[#2dd4bf]/[0.14] p-5 space-y-2">
-                    <p className="font-mono text-xs font-bold tracking-widest text-[#a7f3d0] uppercase">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-2">
+                    <p className="font-mono text-xs font-bold tracking-widest text-emerald-800 uppercase">
                       ✓ Today Complete
                     </p>
-                    <h2 className="text-xl font-bold text-white">
+                    <h2 className="text-xl font-bold text-slate-900">
                       {plan.completedCount} / {plan.tasks.length} tasks done
                     </h2>
-                    <p className="text-sm text-slate-100">
-                      +{state.todayXpEarned} XP today · 🔥 {state.streak} day streak
+                    <p className="text-sm text-slate-700">
+                      +{state.todayXpEarned} XP today · {state.streak} day streak
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="font-mono text-xs tracking-widest text-slate-200 uppercase">
+                    <p className="font-mono text-xs tracking-widest text-slate-500 uppercase">
                       Tomorrow’s Preview
                     </p>
                     {plan.tomorrowPreview.map((line) => (
-                      <div key={line} className="text-sm text-slate-100 flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8]" />
+                      <div key={line} className="text-sm text-slate-700 flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                         {line}
                       </div>
                     ))}
@@ -593,51 +532,46 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 </div>
               ) : currentTask ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-200">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
                     <span>TODAY — {plan.completedCount} / {plan.tasks.length} COMPLETE</span>
                     <span className={`rounded-full border px-2.5 py-0.5 font-bold ${PRIORITY_STYLES[currentTask.priority]}`}>
                       {currentTask.priority} · {currentTask.priorityLabel}
                     </span>
                   </div>
 
-                  <div className="rounded-2xl border border-[#6ee7b7]/[0.35] bg-[#10293d]/[0.78] p-5 space-y-2">
-                    <p className="font-mono text-xs font-bold text-[#6ee7b7] uppercase tracking-widest">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-2">
+                    <p className="font-mono text-xs font-bold text-emerald-700 uppercase tracking-widest">
                       Current Task
                     </p>
-                    <h2 className="text-xl font-bold text-white">
-                      {PRIORITY_ICON[currentTask.priority]} {currentTask.title}
-                    </h2>
-                    <p className="text-sm text-slate-100">{currentTask.subtitle}</p>
-                    <p className="text-xs font-mono text-slate-200">
+                    <h2 className="text-xl font-bold text-slate-900">{currentTask.title}</h2>
+                    <p className="text-sm text-slate-600">{currentTask.subtitle}</p>
+                    <p className="text-xs font-mono text-slate-500">
                       Estimated: {formatMinutes(currentTask.estimatedMin)} · +{currentTask.xpReward} XP
                     </p>
                   </div>
 
                   <div className="flex flex-wrap gap-2.5">
-                    <button
-                      onClick={() => onOpenHub(currentTask.hub)}
-                      className={`flex-1 ${primaryBtn}`}
-                    >
+                    <button onClick={() => onOpenHub(currentTask.hub)} className={`flex-1 ${primaryBtn}`}>
                       {currentTask.actionLabel} <ArrowRight className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => completeMissionTask(currentTask.id, currentTask.xpReward, currentTask.category)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#6ee7b7]/[0.55] bg-[#2dd4bf]/[0.18] py-2.5 text-sm font-bold text-[#a7f3d0] hover:bg-[#2dd4bf]/[0.28] transition"
+                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100 transition"
                     >
                       <CheckCircle2 className="h-4 w-4" /> Mark Done
                     </button>
                     <button
                       onClick={() => skipMissionTask(currentTask.id)}
                       title="Skip for today"
-                      className="rounded-xl border border-[#7dd3fc]/[0.28] bg-[#14344c]/[0.72] px-4 py-2.5 text-slate-100 hover:bg-[#1a405c]/[0.88]"
+                      className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-slate-700 hover:bg-slate-100"
                     >
                       <SkipForward className="h-4 w-4" />
                     </button>
                   </div>
 
                   {nextTask && (
-                    <div className="rounded-xl border border-[#7dd3fc]/[0.2] bg-[#14344c]/[0.55] px-4 py-2.5 text-xs text-slate-100">
-                      <span className="font-mono uppercase tracking-wider text-[#7dd3fc] mr-2">Next:</span>
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+                      <span className="font-mono uppercase tracking-wider text-emerald-700 mr-2">Next:</span>
                       {nextTask.title} ({formatMinutes(nextTask.estimatedMin)})
                     </div>
                   )}
@@ -650,10 +584,10 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   return (
                     <div
                       key={task.id}
-                      className={`rounded-2xl border px-4 py-3.5 transition ${
+                      className={`rounded-xl border px-4 py-3.5 transition ${
                         done
-                          ? 'border-[#6ee7b7]/[0.45] bg-[#2dd4bf]/[0.14]'
-                          : 'border-[#7dd3fc]/[0.22] bg-[#14344c]/[0.55] hover:border-[#6ee7b7]/[0.45] hover:bg-[#183d58]/[0.68]'
+                          ? 'border-emerald-200 bg-emerald-50/80'
+                          : 'border-slate-200 bg-slate-50/70 hover:border-emerald-300 hover:bg-white'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -663,31 +597,29 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                           className="mt-0.5 shrink-0"
                         >
                           {done ? (
-                            <CheckCircle2 className="h-5 w-5 text-[#6ee7b7]" />
+                            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                           ) : (
-                            <Circle className="h-5 w-5 text-[#7dd3fc]/[0.65] hover:text-[#6ee7b7]" />
+                            <Circle className="h-5 w-5 text-slate-400 hover:text-emerald-600" />
                           )}
                         </button>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
                               className={`text-sm sm:text-base font-bold ${
-                                done ? 'line-through text-slate-300' : 'text-white'
+                                done ? 'line-through text-slate-400' : 'text-slate-900'
                               }`}
                             >
-                              {PRIORITY_ICON[task.priority]} {task.title}
+                              {task.title}
                             </span>
                             <span className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${PRIORITY_STYLES[task.priority]}`}>
                               {task.priority}
                             </span>
                           </div>
                           <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs sm:text-sm text-slate-100">
-                              {task.subtitle}
-                            </span>
+                            <span className="text-xs sm:text-sm text-slate-600">{task.subtitle}</span>
                             <button
                               onClick={() => onOpenHub(task.hub)}
-                              className="shrink-0 font-mono text-xs font-bold text-[#7dd3fc] hover:text-[#6ee7b7] hover:underline"
+                              className="shrink-0 font-mono text-xs font-bold text-emerald-700 hover:underline"
                             >
                               {task.actionLabel} →
                             </button>
@@ -700,37 +632,33 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </div>
             )}
 
-            <div className="h-2 rounded-full bg-[#0a1d2c]/[0.75] overflow-hidden border border-[#7dd3fc]/[0.18]">
+            <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#34d399] via-[#2dd4bf] to-[#38bdf8] transition-all duration-300"
+                className="h-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300"
                 style={{ width: `${plan.progressPct}%` }}
               />
             </div>
           </div>
 
-          {/* Secondary Desk */}
           <div className="grid gap-4 lg:grid-cols-3">
-            <div className="glass-panel rounded-2xl p-5 space-y-3">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-amber-200">
-                <Sparkles className="h-4 w-4 text-amber-300" /> Smart Insights
+            <div className={`${pearlCard} p-5 space-y-3`}>
+              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
+                <Sparkles className="h-4 w-4 text-emerald-600" /> Smart Insights
               </div>
               <div className="space-y-2.5">
                 {plan.insights.map((ins) => (
-                  <div
-                    key={ins.id}
-                    className="rounded-xl border border-[#7dd3fc]/[0.2] bg-[#14344c]/[0.58] p-3.5 space-y-1.5"
-                  >
-                    <p className="text-xs sm:text-sm text-slate-100 flex items-start gap-2 leading-relaxed">
+                  <div key={ins.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+                    <p className="text-xs sm:text-sm text-slate-700 flex items-start gap-2 leading-relaxed">
                       {ins.tone === 'urgent' || ins.tone === 'warn' ? (
-                        <AlertTriangle className="h-4 w-4 text-amber-300 shrink-0 mt-0.5" />
+                        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                       ) : (
-                        <Sparkles className="h-4 w-4 text-[#6ee7b7] shrink-0 mt-0.5" />
+                        <Sparkles className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                       )}
                       <span>{ins.message}</span>
                     </p>
                     <button
                       onClick={() => onOpenHub(ins.hub)}
-                      className="font-mono text-xs font-bold text-[#7dd3fc] hover:text-[#6ee7b7] hover:underline"
+                      className="font-mono text-xs font-bold text-emerald-700 hover:underline"
                     >
                       {ins.ctaLabel} →
                     </button>
@@ -739,21 +667,18 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </div>
             </div>
 
-            <div className="glass-panel rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-[#7dd3fc]">
+            <div className={`${pearlCard} p-5 space-y-3`}>
+              <div className="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
                 <span className="flex items-center gap-1.5">
-                  <Timer className="h-4 w-4" /> {pomoMode === 'focus' ? 'Focus Timer' : 'Break'}
+                  <Timer className="h-4 w-4 text-emerald-600" /> {pomoMode === 'focus' ? 'Focus Timer' : 'Break'}
                 </span>
-                <span className="text-amber-200">{state.streak}d streak</span>
+                <span className="text-amber-600">{state.streak}d streak</span>
               </div>
-              <div className="text-5xl font-mono font-black tracking-wider text-center text-white py-3">
+              <div className="text-5xl font-mono font-black tracking-wider text-center text-slate-900 py-3">
                 {mm}:{ss}
               </div>
               <div className="flex gap-2">
-                <button
-                  onClick={() => setPomoRunning((r) => !r)}
-                  className={`flex-1 ${primaryBtn}`}
-                >
+                <button onClick={() => setPomoRunning((r) => !r)} className={`flex-1 ${primaryBtn}`}>
                   {pomoRunning ? <PauseCircle className="h-4 w-4" /> : <PlayCircle className="h-4 w-4" />}
                   {pomoRunning ? 'Pause' : 'Start'}
                 </button>
@@ -763,45 +688,45 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                     setPomoSec(pomoMode === 'focus' ? 25 * 60 : 5 * 60);
                   }}
                   aria-label="Reset timer"
-                  className="rounded-xl border border-[#7dd3fc]/[0.28] bg-[#14344c]/[0.72] px-3.5 py-2.5 text-slate-100 hover:bg-[#1a405c]/[0.88]"
+                  className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-slate-700 hover:bg-slate-100"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="glass-panel rounded-2xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#a7f3d0]">
-                <BarChart3 className="h-4 w-4" /> My Career Status
+            <div className={`${pearlCard} p-5 space-y-3`}>
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+                <BarChart3 className="h-4 w-4 text-emerald-600" /> My Career Status
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl border border-[#6ee7b7]/[0.35] bg-[#2dd4bf]/[0.14] p-2.5">
-                  <div className="text-lg font-black text-white">{state.completedNodes.length}</div>
-                  <div className="text-xs font-semibold text-[#a7f3d0]">Nodes</div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
+                  <div className="text-lg font-black text-slate-900">{state.completedNodes.length}</div>
+                  <div className="text-xs font-semibold text-emerald-800">Nodes</div>
                 </div>
-                <div className="rounded-xl border border-[#38bdf8]/[0.32] bg-[#38bdf8]/[0.14] p-2.5">
-                  <div className="text-lg font-black text-[#bae6fd]">{state.solvedDsa.length}</div>
-                  <div className="text-xs font-semibold text-slate-200">DSA</div>
+                <div className="rounded-xl border border-teal-200 bg-teal-50 p-2.5">
+                  <div className="text-lg font-black text-slate-900">{state.solvedDsa.length}</div>
+                  <div className="text-xs font-semibold text-teal-800">DSA</div>
                 </div>
-                <div className="rounded-xl border border-amber-300/[0.38] bg-amber-400/[0.12] p-2.5">
-                  <div className="text-lg font-black text-amber-200">{state.kanban.length}</div>
-                  <div className="text-xs font-semibold text-amber-100">Tracked</div>
+                <div className="rounded-xl border border-slate-200 bg-slate-100 p-2.5">
+                  <div className="text-lg font-black text-slate-900">{state.kanban.length}</div>
+                  <div className="text-xs font-semibold text-slate-700">Tracked</div>
                 </div>
               </div>
               <div className="space-y-1.5 pt-1">
-                <div className="flex justify-between text-xs text-slate-100">
+                <div className="flex justify-between text-xs text-slate-600">
                   <span>{rank.label} cap</span>
-                  <span className="font-mono font-bold text-amber-200">{state.xp}/{rank.next}</span>
+                  <span className="font-mono font-bold text-slate-900">{state.xp}/{rank.next}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-[#0a1d2c]/[0.75] overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-[#34d399] to-[#2dd4bf]" style={{ width: `${rankPct}%` }} />
+                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-full bg-emerald-600" style={{ width: `${rankPct}%` }} />
                 </div>
-                <div className="flex justify-between text-xs text-slate-100 pt-1">
+                <div className="flex justify-between text-xs text-slate-600 pt-1">
                   <span>Weekly action load</span>
-                  <span className="font-mono font-bold text-[#7dd3fc]">{weeklyPct}%</span>
+                  <span className="font-mono font-bold text-slate-900">{weeklyPct}%</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-[#0a1d2c]/[0.75] overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-[#38bdf8] to-amber-300" style={{ width: `${weeklyPct}%` }} />
+                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-full bg-teal-600" style={{ width: `${weeklyPct}%` }} />
                 </div>
               </div>
             </div>
