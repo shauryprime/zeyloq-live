@@ -5,7 +5,7 @@ import { renderScene } from './renderers';
 interface Props {
   mode: SceneMode;
   nextMode?: SceneMode;
-  blend?: number;
+  blend?: number; // 0 = pure mode, 1 = pure nextMode
   quality: 'full' | 'lite';
   reducedMotion?: boolean;
 }
@@ -25,12 +25,18 @@ export const SceneCanvas: React.FC<Props> = ({
   const smoothBlendRef = useRef(blend);
   const qualityRef = useRef(quality);
   const reducedRef = useRef(reducedMotion);
+  const resizeFnRef = useRef<(() => void) | null>(null);
 
   modeRef.current = mode;
   nextModeRef.current = nextMode;
   blendRef.current = blend;
   qualityRef.current = quality;
   reducedRef.current = reducedMotion;
+
+  // Keep canvas DPR in sync when user toggles FULL / LITE quality
+  useEffect(() => {
+    resizeFnRef.current?.();
+  }, [quality]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,6 +50,7 @@ export const SceneCanvas: React.FC<Props> = ({
       canvas.height = Math.floor(window.innerHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+    resizeFnRef.current = resize;
 
     const onMove = (e: PointerEvent) => {
       pointerRef.current.tx = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -55,17 +62,21 @@ export const SceneCanvas: React.FC<Props> = ({
     window.addEventListener('pointermove', onMove, { passive: true });
 
     let raf = 0;
-    const start = performance.now();
+    let isRunning = false;
+    let start = performance.now();
+    let hiddenAt: number | null = null;
 
-    const tick = (now: number) => {
+    const drawFrame = (now: number) => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const t = reducedRef.current ? 0 : (now - start) * 0.001;
 
+      // Smooth pointer parallax easing
       const p = pointerRef.current;
       p.x += (p.tx - p.x) * 0.07;
       p.y += (p.ty - p.y) * 0.07;
 
+      // Smooth scroll crossfade interpolation
       const targetBlend = Math.max(0, Math.min(1, blendRef.current));
       smoothBlendRef.current += (targetBlend - smoothBlendRef.current) * 0.12;
       const b = smoothBlendRef.current;
@@ -77,20 +88,59 @@ export const SceneCanvas: React.FC<Props> = ({
       ctx.globalAlpha = 1;
       renderScene(modeRef.current, baseCtx);
 
+      // Continuous crossfade: smoothly blend incoming 3D world over outgoing world
       const incoming = nextModeRef.current;
       if (incoming && incoming !== modeRef.current && b > 0.02) {
         ctx.globalAlpha = b;
         renderScene(incoming, baseCtx);
       }
       ctx.restore();
+    };
 
+    const tick = (now: number) => {
+      if (document.hidden) {
+        isRunning = false;
+        return;
+      }
+      drawFrame(now);
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
+    const startLoop = () => {
+      if (isRunning || document.hidden) return;
+      isRunning = true;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      isRunning = false;
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        hiddenAt = performance.now();
+        stopLoop();
+      } else {
+        // Shift start timestamp forward so animation resumes smoothly with zero jump
+        if (hiddenAt !== null) {
+          start += performance.now() - hiddenAt;
+          hiddenAt = null;
+        }
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
+      resizeFnRef.current = null;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onMove);
     };
