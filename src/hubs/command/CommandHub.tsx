@@ -225,13 +225,12 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
       {/* TAB 1: CLEAN 5-SECOND CLARITY FIRST, WORKSPACE BELOW */}
       {commandTab === 'overview' && (
         <section className="space-y-16 sm:space-y-24">
-         {/* SECTION 1: BORDERLESS EDITORIAL HERO — FLOATS CLEANLY OVER THE AURORA CANVAS */}
-          <div className="min-h-[76vh] flex flex-col justify-center items-start max-w-4xl pt-6 space-y-7">
+        {/* SECTION 1: BORDERLESS EDITORIAL HERO — FLOATS CLEANLY OVER THE AURORA CANVAS */}
+          <div className="flex flex-col items-start max-w-4xl pt-3 sm:pt-6 pb-8 space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.28] bg-[#071b22]/[0.95] px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-200 uppercase">
               <span className="h-2 w-2 rounded-full bg-emerald-300" />
               {state.lang === 'hi' ? 'B.Tech और CS स्टूडेंट्स के लिए फ़्री' : 'Free for B.Tech & CS Students'}
             </span>
-
             <h1 className="text-4xl sm:text-6xl lg:text-[4.6rem] font-black tracking-[-0.03em] leading-[1.04] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.8)]">
               {state.lang === 'hi' ? (
                 <>
@@ -251,13 +250,11 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 </>
               )}
             </h1>
-
             <p className="text-base sm:text-xl text-slate-200 max-w-2xl leading-relaxed font-normal drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)]">
               {state.lang === 'hi'
                 ? `नमस्ते${greetingName} — एक ही साफ़ जगह पर 20 करियर ट्रैक, 96 DSA सवाल, प्रोजेक्ट गाइड, ATS रिज़्यूमे और लाइव टेक जॉब्स।`
                 : `20 career tracks, 96 DSA questions, project guides, an ATS resume builder, and live tech jobs — all in one distraction-free workspace.`}
             </p>
-
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <button
                 onClick={() => onOpenHub('atlas')}
