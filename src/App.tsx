@@ -622,7 +622,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 pt-7 pb-24 md:pb-12">
+     <main data-hub={activeHub} className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 pt-7 pb-24 md:pb-12">
         {viewMode === 'tunnel' && (
           <div className="space-y-6 pb-16 min-h-[85vh]">
             <div className="flex flex-wrap items-end justify-between gap-4">
