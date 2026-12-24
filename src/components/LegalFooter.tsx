@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, FileText, AlertCircle, X, Github, Linkedin } from 'lucide-react';
+import { ShieldCheck, FileText, AlertCircle, X, Github, Linkedin, Mail } from 'lucide-react';
 
 type LegalTab = 'privacy' | 'terms' | 'disclaimer' | null;
 
-const LEGAL_COPY: Record<Exclude<LegalTab, null>, { title: string; updated: string; sections: { heading: string; body: string }[] }> = {
+const LEGAL_COPY: Record<
+  Exclude<LegalTab, null>,
+  { title: string; updated: string; sections: { heading: string; body: string }[] }
+> = {
   privacy: {
     title: 'Privacy Policy',
     updated: 'Last updated: December 2026',
@@ -84,60 +87,107 @@ export const LegalFooter: React.FC = () => {
 
   return (
     <>
-      <footer className="no-print mt-12 pb-24 md:pb-8">
-        <div className="glass-panel rounded-2xl px-5 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/75">
-          <div className="text-center sm:text-left space-y-1">
-            <div className="font-mono font-bold tracking-wider text-white">
-              ZEY<span className="bg-gradient-to-r from-[#4ade80] to-[#38bdf8] bg-clip-text text-transparent">LOQ</span>
-              <span className="text-white/50 font-normal"> · Interactive 3D Career OS</span>
+      <footer className="no-print mt-16 pb-24 md:pb-8">
+        {/* Clean full-width hairline divider instead of a clunky floating box */}
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.18] to-transparent mb-10" />
+
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 px-1">
+          {/* Column 1: Brand & Founder Identity */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-400/[0.35] bg-emerald-400/[0.1] font-mono text-xs font-black text-emerald-300">
+                Z
+              </span>
+              <span className="font-mono text-base font-black tracking-[0.2em] text-white">
+                ZEY<span className="bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">LOQ</span>
+              </span>
             </div>
-            <p className="text-white/60">
-              Founded by Shaury Srivastava · B.Tech CSE, AKTU Lucknow
+            <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
+              Interactive 3D Career OS for Indian engineering students — roadmaps, Hindi-first learning, DSA, and live jobs in one focused workspace.
+            </p>
+            <p className="font-mono text-xs text-slate-400">
+              Shaury Srivastava · B.Tech CSE, AKTU Lucknow
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setOpenTab('privacy')}
-              className="inline-flex items-center gap-1 text-white/70 hover:text-emerald-300 transition"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" /> Privacy
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpenTab('terms')}
-              className="inline-flex items-center gap-1 text-white/70 hover:text-sky-300 transition"
-            >
-              <FileText className="h-3.5 w-3.5" /> Terms
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpenTab('disclaimer')}
-              className="inline-flex items-center gap-1 text-white/70 hover:text-amber-200 transition"
-            >
-              <AlertCircle className="h-3.5 w-3.5" /> Disclaimer
-            </button>
-            <span className="hidden sm:inline text-white/20">|</span>
-            <a
-              href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Shaury Srivastava on LinkedIn"
-              className="text-white/65 hover:text-white transition"
-            >
-              <Linkedin className="h-4 w-4" />
-            </a>
-            <a
-              href="https://github.com/shauryprime"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Shaury Srivastava on GitHub"
-              className="text-white/65 hover:text-white transition"
-            >
-              <Github className="h-4 w-4" />
-            </a>
+          {/* Column 2: Legal */}
+          <div className="space-y-3">
+            <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
+              Legal
+            </div>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setOpenTab('privacy')}
+                  className="inline-flex items-center gap-2 text-slate-300 hover:text-emerald-300 transition"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 opacity-80" /> Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setOpenTab('terms')}
+                  className="inline-flex items-center gap-2 text-slate-300 hover:text-sky-300 transition"
+                >
+                  <FileText className="h-3.5 w-3.5 opacity-80" /> Terms of Service
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setOpenTab('disclaimer')}
+                  className="inline-flex items-center gap-2 text-slate-300 hover:text-amber-200 transition"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 opacity-80" /> Disclaimer
+                </button>
+              </li>
+            </ul>
           </div>
+
+          {/* Column 3: Connect */}
+          <div className="space-y-3">
+            <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
+              Connect
+            </div>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <a
+                  href="mailto:shaurysrivastava78@gmail.com"
+                  className="inline-flex items-center gap-2 text-slate-300 hover:text-white transition"
+                >
+                  <Mail className="h-3.5 w-3.5 opacity-80" /> shaurysrivastava78@gmail.com
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-slate-300 hover:text-sky-300 transition"
+                >
+                  <Linkedin className="h-3.5 w-3.5 opacity-80" /> LinkedIn
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/shauryprime"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-slate-300 hover:text-white transition"
+                >
+                  <Github className="h-3.5 w-3.5 opacity-80" /> GitHub
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Copyright Line */}
+        <div className="mt-10 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
+          <span>© 2026 ZEYLOQ. All rights reserved.</span>
+          <span className="font-mono text-slate-500">Built for Indian Engineering Students</span>
         </div>
       </footer>
 
@@ -197,7 +247,7 @@ export const LegalFooter: React.FC = () => {
               {activeCopy.sections.map((s) => (
                 <div key={s.heading} className="space-y-1">
                   <h3 className="text-sm font-semibold text-white">{s.heading}</h3>
-                  <p className="text-xs text-white/78 leading-relaxed">{s.body}</p>
+                  <p className="text-xs text-slate-200 leading-relaxed">{s.body}</p>
                 </div>
               ))}
             </div>
