@@ -63,16 +63,17 @@ const WASM_CDN =
 const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
-// 24fps battery saver (cursor dot phir bhi 60fps smooth chalega)
+// 24fps battery saver (cursor dot keeps silky 60fps smoothing)
 const INFERENCE_INTERVAL_MS = 42;
 const FIST_HOLD_MS = 800;
 const ACTION_HOLD_MS = 500;
-const PINCH_HOLD_SURGE_MS = 420;
-const SWIPE_WINDOW_MS = 620;
-const SWIPE_MIN_TRAVEL = 0.145;
-const SWIPE_COOLDOWN_MS = 680;
+const PINCH_HOLD_SURGE_MS = 460;
+const SWIPE_WINDOW_MS = 580;
+const SWIPE_MIN_TRAVEL = 0.19;
+const SWIPE_COOLDOWN_MS = 820;
 const ACTION_COOLDOWN_MS = 1150;
 const REPLAY_COOLDOWN_MS = 4500;
+const SURGE_COOLDOWN_MS = 1400;
 
 const HAND_CONNECTIONS: ReadonlyArray<[number, number]> = [
   [0, 1], [1, 2], [2, 3], [3, 4],
@@ -99,15 +100,29 @@ function dist2D(a: Landmark, b: Landmark): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+function dist3D(a: Landmark, b: Landmark): number {
+  return Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z) * 0.65);
+}
+
 function isFingerExtended(lm: Landmark[], tipIdx: number, pipIdx: number): boolean {
   const wrist = lm[0];
   return dist2D(lm[tipIdx], wrist) > dist2D(lm[pipIdx], wrist) * 1.1;
 }
 
 function isThumbUpPose(lm: Landmark[], scale: number): boolean {
-  const thumbTipAboveMcp = lm[2].y - lm[4].y > scale * 0.4;
-  const thumbTipAboveIndexMcp = lm[5].y - lm[4].y > scale * 0.18;
+  const thumbTipAboveMcp = lm[2].y - lm[4].y > scale * 0.42;
+  const thumbTipAboveIndexMcp = lm[5].y - lm[4].y > scale * 0.2;
   return thumbTipAboveMcp && thumbTipAboveIndexMcp;
+}
+
+/** Strict true-pinch check so open palm tilts never misfire as Pinch */
+function isTruePinch(lm: Landmark[], scale: number, upCount: number, spread: number): boolean {
+  // Reject pinch if palm is splayed wide open (fixes false purple trigger from video)
+  if (upCount >= 4 && spread > 0.62) return false;
+  const tipDist = dist3D(lm[4], lm[8]) / scale;
+  const thumbToIndexBase = dist3D(lm[4], lm[5]) / scale;
+  // Require thumb tip genuinely close to index tip AND closer to tip than to knuckle base
+  return tipDist < 0.26 && tipDist < thumbToIndexBase * 0.88;
 }
 
 function drawSkeleton(
@@ -199,7 +214,7 @@ function playFeedbackTick(
       back: { type: 'sine', f1: 620, f2: 430, dur: 0.075, vol: 0.08 },
       zoom: { type: 'triangle', f1: 380, f2: 660, dur: 0.095, vol: 0.085 },
       top: { type: 'sine', f1: 480, f2: 880, dur: 0.085, vol: 0.08 },
-      surge: { type: 'sine', f1: 220, f2: 92, dur: 0.19, vol: 0.14 },
+      surge: { type: 'sine', f1: 240, f2: 96, dur: 0.22, vol: 0.13 },
       replay: { type: 'triangle', f1: 330, f2: 660, dur: 0.12, vol: 0.09 },
     };
 
@@ -298,6 +313,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
   const [slideHint, setSlideHint] = useState<string>('');
   const [handSeen, setHandSeen] = useState<boolean>(false);
   const [clickFlash, setClickFlash] = useState<boolean>(false);
+  const [surgePulseId, setSurgePulseId] = useState<number>(0);
 
   const modeRef = useRef<ControlMode>(mode);
   modeRef.current = mode;
@@ -360,6 +376,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
     let lastReplayAt = 0;
     let lastActionAt = 0;
     let lastSwipeAt = 0;
+    let lastSurgeAt = 0;
 
     let isPinching = false;
     let pinchStartedAt = 0;
@@ -370,7 +387,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
     let targetY = 0.5;
     let smoothX = 0.5;
     let smoothY = 0.5;
-    let swipeHistory: Array<{ x: number; t: number }> = [];
+    let swipeHistory: Array<{ x: number; y: number; t: number }> = [];
 
     let lastUiGesture: PalmGesture = 'idle';
     let lastUiHoldPct = 0;
@@ -457,18 +474,18 @@ export const PalmControl: React.FC<PalmControlProps> = ({
             baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
             runningMode: 'VIDEO',
             numHands: 1,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.45,
+            minHandDetectionConfidence: 0.55,
+            minHandPresenceConfidence: 0.55,
+            minTrackingConfidence: 0.5,
           });
         } catch {
           landmarker = await vision.HandLandmarker.createFromOptions(fileset, {
             baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' },
             runningMode: 'VIDEO',
             numHands: 1,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.45,
+            minHandDetectionConfidence: 0.55,
+            minHandPresenceConfidence: 0.55,
+            minTrackingConfidence: 0.5,
           });
         }
       } catch {
@@ -563,13 +580,16 @@ export const PalmControl: React.FC<PalmControlProps> = ({
               }
 
               const scale = Math.max(0.06, dist2D(lm[0], lm[9]));
-              const pinchRatio = dist2D(lm[4], lm[8]) / scale;
-
               const indexUp = isFingerExtended(lm, 8, 6);
               const middleUp = isFingerExtended(lm, 12, 10);
               const ringUp = isFingerExtended(lm, 16, 14);
               const pinkyUp = isFingerExtended(lm, 20, 18);
               const upCount = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+
+              const spread = Math.min(
+                1,
+                Math.max(0, (dist2D(lm[4], lm[20]) / scale - 0.55) / 1.45)
+              );
 
               const rawAnchor = indexUp && upCount <= 2 ? lm[8] : lm[9];
               targetX = 1 - rawAnchor.x;
@@ -577,17 +597,13 @@ export const PalmControl: React.FC<PalmControlProps> = ({
 
               const normX = targetX * 2 - 1;
               const normY = targetY * 2 - 1;
-              const spread = Math.min(
-                1,
-                Math.max(0, (dist2D(lm[4], lm[20]) / scale - 0.55) / 1.45)
-              );
 
               let detected: PalmGesture = 'idle';
               if (upCount === 0 && isThumbUpPose(lm, scale)) {
                 detected = 'thumb_up';
               } else if (upCount === 0) {
                 detected = 'fist';
-              } else if (pinchRatio < 0.34 && upCount >= 1) {
+              } else if (isTruePinch(lm, scale, upCount, spread)) {
                 detected = 'pinch';
               } else if (indexUp && !middleUp && !ringUp && !pinkyUp) {
                 detected = 'index';
@@ -599,6 +615,19 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 detected = curMode === 'slide' ? 'slide' : 'palm';
               } else {
                 detected = 'slide';
+              }
+
+              // Clear swipe anchor whenever entering/leaving hold poses so hand drops don't accidentally switch hubs
+              if (
+                detected === 'fist' ||
+                detected === 'pinch' ||
+                detected === 'peace' ||
+                detected === 'three' ||
+                detected === 'thumb_up' ||
+                lastUiGesture === 'fist' ||
+                lastUiGesture === 'pinch'
+              ) {
+                swipeHistory = [];
               }
 
               if (
@@ -625,11 +654,13 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                   if (detected === 'fist' && now - lastReplayAt > REPLAY_COOLDOWN_MS) {
                     lastReplayAt = now;
                     resetHold();
+                    swipeHistory = [];
                     emitTick('replay');
                     callbacksRef.current.onReplayLogo?.();
                   } else if (detected !== 'fist' && now - lastActionAt > ACTION_COOLDOWN_MS) {
                     lastActionAt = now;
                     resetHold();
+                    swipeHistory = [];
                     if (detected === 'peace') {
                       emitTick('back');
                       callbacksRef.current.onBackHub?.();
@@ -648,6 +679,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 resetHold();
               }
 
+              // Dual-action Pinch: Quick tap (< 460ms) = DOM click, Hold (>= 460ms) = 3D Surge + built-in shockwave ring
               if (detected === 'pinch') {
                 if (!isPinching) {
                   isPinching = true;
@@ -661,14 +693,13 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                     lastUiPinchPct = pct;
                     setPinchPct(pct);
                   }
-                  if (heldMs >= PINCH_HOLD_SURGE_MS) {
-                    const fresh = !surgeTriggeredThisPinch;
+                  if (heldMs >= PINCH_HOLD_SURGE_MS && now - lastSurgeAt > SURGE_COOLDOWN_MS) {
+                    lastSurgeAt = now;
                     surgeTriggeredThisPinch = true;
-                    if (fresh) {
-                      emitTick('surge');
-                      callbacksRef.current.onClickFeedback?.('3D Surge shockwave');
-                    }
-                    callbacksRef.current.onSurge?.(1, fresh);
+                    setSurgePulseId((n) => n + 1);
+                    emitTick('surge');
+                    callbacksRef.current.onClickFeedback?.('3D Surge shockwave');
+                    callbacksRef.current.onSurge?.(1, true);
                     callbacksRef.current.onParallax?.(normX, normY, true, 0.72);
                   }
                 }
@@ -687,6 +718,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 }
               }
 
+              // Always-easy NAVIGATION (strictly horizontal swipes so vertical scroll never switches hubs)
               const navAllowed =
                 curMode !== 'fx' &&
                 detected !== 'fist' &&
@@ -706,7 +738,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                   lastHintClearAt = now + 400;
                 }
 
-                swipeHistory.push({ x: targetX, t: now });
+                swipeHistory.push({ x: targetX, y: targetY, t: now });
                 while (swipeHistory.length > 0 && now - swipeHistory[0].t > SWIPE_WINDOW_MS) {
                   swipeHistory.shift();
                 }
@@ -714,7 +746,11 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 if (swipeHistory.length >= 2 && now - lastSwipeAt > SWIPE_COOLDOWN_MS) {
                   const oldest = swipeHistory[0];
                   const travelX = targetX - oldest.x;
-                  if (Math.abs(travelX) >= SWIPE_MIN_TRAVEL) {
+                  const travelY = targetY - oldest.y;
+                  if (
+                    Math.abs(travelX) >= SWIPE_MIN_TRAVEL &&
+                    Math.abs(travelX) > Math.abs(travelY) * 1.65
+                  ) {
                     const dir: 1 | -1 = travelX > 0 ? 1 : -1;
                     lastSwipeAt = now;
                     swipeHistory = [];
@@ -724,8 +760,6 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                     lastHintClearAt = now + 900;
                   }
                 }
-              } else {
-                swipeHistory = [];
               }
 
               if (
@@ -805,6 +839,43 @@ export const PalmControl: React.FC<PalmControlProps> = ({
 
   return (
     <>
+      {/* Built-in full-screen 3D Surge shockwave (visible on every site even without SceneCanvas prop) */}
+      {surgePulseId > 0 && (
+        <div
+          key={surgePulseId}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center overflow-hidden"
+        >
+          <style>{`
+            @keyframes zlq-palm-surge-ring {
+              0% { transform: scale(0.08); opacity: 0.9; }
+              100% { transform: scale(2.6); opacity: 0; }
+            }
+            @keyframes zlq-palm-surge-flash {
+              0% { opacity: 0.28; }
+              100% { opacity: 0; }
+            }
+          `}</style>
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 50%, rgba(192,132,252,0.55), rgba(56,189,248,0.22) 38%, transparent 72%)',
+              animation: 'zlq-palm-surge-flash 0.65s ease-out forwards',
+            }}
+          />
+          <div
+            className="h-[52vmin] w-[52vmin] rounded-full border-2 border-purple-300/80"
+            style={{ animation: 'zlq-palm-surge-ring 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
+          />
+          <div
+            className="absolute h-[42vmin] w-[42vmin] rounded-full border-2 border-cyan-300/75"
+            style={{ animation: 'zlq-palm-surge-ring 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards' }}
+          />
+        </div>
+      )}
+
+      {/* 60fps floating hand pointer dot */}
       <div
         ref={cursorRef}
         aria-hidden="true"
@@ -836,10 +907,11 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         )}
       </div>
 
+      {/* Placed bottom-left above Stop Palm button so it NEVER overlaps bottom-right chatbots */}
       <aside
         data-palm-hud="true"
         aria-label="Palm Control live camera tracker"
-        className="fixed bottom-4 right-4 z-40 w-[268px] rounded-xl border border-white/15 bg-[#040a12]/90 p-3 text-slate-100 shadow-2xl shadow-black/55 backdrop-blur-md"
+        className="fixed bottom-16 left-4 z-40 w-[264px] rounded-xl border border-white/15 bg-[#040a12]/92 p-3 text-slate-100 shadow-2xl shadow-black/55 backdrop-blur-md"
       >
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-medium text-slate-100">
