@@ -267,26 +267,57 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </button>
             </div>
 
-            {/* Seamless Cross-Hub Connected Flow Strip */}
-            <div className="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#6ee7b7]">
-                Career Flow:
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                {HUB_FLOW.map((item, idx) => (
-                  <React.Fragment key={item.hub}>
+            {/* Full-Width 5-Step Career Execution Pipeline */}
+            <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6ee7b7]">
+                  Career Execution Pipeline
+                </span>
+                <span className="font-mono text-xs text-sky-200/75">
+                  Pick your next step →
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {HUB_FLOW.map((item) => {
+                  const meta =
+                    item.hub === 'roadmaps'
+                      ? `${state.completedNodes.length}/96 done`
+                      : item.hub === 'arena'
+                      ? `${state.solvedDsa.length} solved`
+                      : item.hub === 'studio'
+                      ? `${state.studioSubmissions.length} shipped`
+                      : item.hub === 'radar'
+                      ? `${state.kanban.length} tracked`
+                      : 'ATS Studio';
+                  const active =
+                    (item.hub === 'roadmaps' && state.completedNodes.length > 0) ||
+                    (item.hub === 'arena' && state.solvedDsa.length > 0) ||
+                    (item.hub === 'studio' && state.studioSubmissions.length > 0) ||
+                    (item.hub === 'radar' && state.kanban.length > 0);
+                  return (
                     <button
+                      key={item.hub}
+                      type="button"
                       onClick={() => onOpenHub(item.hub)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#7dd3fc]/[0.24] bg-[#163850]/[0.68] px-2.5 py-1 text-xs font-semibold text-white hover:border-[#6ee7b7]/[0.55] hover:bg-[#1e4b6a]/[0.82] transition"
+                      className={`group rounded-xl border p-3 text-left transition hover:-translate-y-0.5 ${
+                        active
+                          ? 'border-[#6ee7b7]/[0.45] bg-gradient-to-br from-[#123b38]/[0.78] to-[#112a3d]/[0.78]'
+                          : 'border-[#7dd3fc]/[0.22] bg-[#132c40]/[0.68] hover:border-[#6ee7b7]/[0.55]'
+                      }`}
                     >
-                      <span className="font-mono text-[#6ee7b7]">{item.step}.</span>
-                      {item.label}
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="font-bold text-[#6ee7b7]">0{item.step}</span>
+                        <ArrowRight className="h-3.5 w-3.5 text-sky-200/60 group-hover:translate-x-0.5 group-hover:text-[#6ee7b7] transition" />
+                      </div>
+                      <div className="mt-1.5 text-sm font-bold text-white leading-tight">
+                        {item.label}
+                      </div>
+                      <div className="mt-0.5 text-xs font-mono text-sky-100/70">
+                        {meta}
+                      </div>
                     </button>
-                    {idx < HUB_FLOW.length - 1 && (
-                      <ArrowRight className="h-3.5 w-3.5 text-[#7dd3fc]/[0.65] hidden sm:inline" />
-                    )}
-                  </React.Fragment>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
