@@ -45,10 +45,10 @@ const TIME_CHIPS: { value: 30 | 60 | 120 | 180 | 240; label: string }[] = [
 ];
 
 const PRIORITY_STYLES: Record<MissionPriority, string> = {
-  P0: 'border-rose-300 bg-rose-50 text-rose-700',
-  P1: 'border-emerald-300 bg-emerald-50 text-emerald-700',
-  P2: 'border-sky-300 bg-sky-50 text-sky-700',
-  P3: 'border-slate-300 bg-slate-100 text-slate-700'
+  P0: 'border-rose-300/[0.45] bg-rose-500/[0.2] text-rose-100',
+  P1: 'border-emerald-300/[0.45] bg-emerald-500/[0.2] text-emerald-100',
+  P2: 'border-sky-300/[0.45] bg-sky-500/[0.2] text-sky-100',
+  P3: 'border-white/[0.25] bg-white/[0.12] text-white/90'
 };
 
 const HUB_FLOW: { step: string; label: string; desc: string; hub: HubId }[] = [
@@ -163,11 +163,11 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Bright frosted pearl glass surface (NOT dark!)
+  // Translucent luminous frosted glass (NO opaque white, NO pitch dark — 3D shines straight through!)
   const pearlCard =
-    'rounded-3xl border border-white/85 bg-white/[0.86] backdrop-blur-2xl text-slate-900 shadow-[0_18px_50px_-18px_rgba(4,20,29,0.45),inset_0_1px_0_rgba(255,255,255,1)]';
+    'rounded-3xl border border-white/[0.24] bg-gradient-to-br from-[#0f5c53]/[0.36] via-[#0e3f52]/[0.30] to-[#112f46]/[0.26] backdrop-blur-md text-white shadow-[0_18px_50px_-18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]';
   const primaryBtn =
-    'inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(15,23,42,0.55)] hover:bg-emerald-700 transition';
+    'inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] px-6 py-2.5 text-sm font-extrabold text-[#041824] shadow-[0_10px_26px_-8px_rgba(45,212,191,0.65)] hover:brightness-110 transition';
 
   const marqueeItems = [...HUBS, ...HUBS];
 
@@ -191,13 +191,13 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
       {/* Top Floating Pill Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 rounded-full border border-white/85 bg-white/[0.86] backdrop-blur-2xl p-1.5 shadow-[0_10px_28px_-10px_rgba(4,20,29,0.38)]">
+        <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.24] bg-[#0f4744]/[0.38] backdrop-blur-md p-1.5 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]">
           <button
             onClick={() => setCommandTab('overview')}
             className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
               commandTab === 'overview'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.06]'
+                ? 'bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] text-[#041824] shadow-sm'
+                : 'text-white/85 hover:text-white hover:bg-white/[0.1]'
             }`}
           >
             <LayoutGrid className="h-4 w-4" />
@@ -207,8 +207,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             onClick={() => setCommandTab('mission')}
             className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
               commandTab === 'mission'
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-900/[0.06]'
+                ? 'bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] text-[#041824] shadow-sm'
+                : 'text-white/85 hover:text-white hover:bg-white/[0.1]'
             }`}
           >
             <ListChecks className="h-4 w-4" />
@@ -216,8 +216,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <span
               className={`rounded-full px-2 py-0.5 font-mono text-xs font-bold ${
                 commandTab === 'mission'
-                  ? 'bg-emerald-400/25 text-emerald-200'
-                  : 'bg-emerald-100 text-emerald-800'
+                  ? 'bg-[#041824]/20 text-[#041824]'
+                  : 'bg-emerald-300/25 text-emerald-100'
               }`}
             >
               {plan.completedCount}/{plan.tasks.length}
@@ -225,10 +225,10 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
           </button>
         </div>
 
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-white/85 bg-white/[0.88] backdrop-blur-2xl px-4 py-2 text-xs font-mono font-bold text-slate-900 shadow-[0_10px_28px_-10px_rgba(4,20,29,0.36)]">
-          <span className="text-emerald-700">{state.xp} XP</span>
-          <span className="h-3.5 w-px bg-slate-300" />
-          <span className="inline-flex items-center gap-1 text-amber-600">
+        <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/[0.38] bg-[#78490f]/[0.34] backdrop-blur-md px-4 py-2 text-xs font-mono font-bold text-amber-100 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.32)]">
+          <span className="text-emerald-200">{state.xp} XP</span>
+          <span className="h-3.5 w-px bg-amber-200/35" />
+          <span className="inline-flex items-center gap-1 text-amber-200">
             <Flame className="h-3.5 w-3.5" /> {state.streak}d streak
           </span>
         </div>
@@ -240,8 +240,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
           {/* SECTION 1: OPEN HERO — ZERO BOXES, PURE 3D BREATHING */}
           <div className="min-h-[68vh] flex flex-col justify-center max-w-4xl pt-4 space-y-6">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/85 bg-white/[0.9] backdrop-blur-xl px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-800 uppercase shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.4] bg-emerald-500/[0.18] backdrop-blur-md px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-100 uppercase">
+                <span className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
                 {state.lang === 'hi' ? 'इंटरैक्टिव 3D करियर OS' : 'Interactive 3D Career OS'}
               </span>
               <button
@@ -269,9 +269,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 onClick={openMission}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-extrabold tracking-wide text-slate-900 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)] hover:bg-emerald-50 hover:-translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] via-[#34d399] to-[#38bdf8] px-8 py-3.5 text-sm font-extrabold tracking-wide text-[#041824] shadow-[0_14px_36px_-10px_rgba(45,212,191,0.6)] hover:brightness-110 hover:-translate-y-0.5 transition"
               >
-                <Target className="h-4 w-4 text-emerald-600" />
+                <Target className="h-4 w-4" />
                 {plan.allDone ? 'View Today Summary' : "Start Today's Plan →"}
               </button>
               <button
@@ -288,38 +288,38 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <Reveal from="left" className="lg:col-span-7 flex">
               <button
                 onClick={() => onOpenHub('roadmaps')}
-                className={`${pearlCard} group w-full p-7 sm:p-9 text-left flex flex-col justify-between gap-8 hover:-translate-y-1 transition`}
+                className="group w-full rounded-3xl border border-emerald-300/[0.42] bg-gradient-to-br from-[#0d9488]/[0.34] via-[#0f766e]/[0.24] to-[#0f4f5c]/[0.22] backdrop-blur-md p-7 sm:p-9 text-left flex flex-col justify-between gap-8 text-white shadow-[0_18px_50px_-18px_rgba(20,184,166,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-emerald-200/[0.7] transition"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200/[0.4] bg-emerald-300/[0.2] text-emerald-100">
                     <Compass className="h-7 w-7" />
                   </span>
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1 font-mono text-xs font-bold text-emerald-800">
+                  <span className="rounded-full bg-emerald-300/[0.2] border border-emerald-200/[0.4] px-3.5 py-1 font-mono text-xs font-bold text-emerald-100">
                     01 · START HERE
                   </span>
                 </div>
 
                 <div className="space-y-3">
-                  <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
+                  <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
                     Career Roadmaps
                   </h2>
-                  <p className="text-base text-slate-600 max-w-md leading-relaxed">
+                  <p className="text-base text-emerald-50/90 max-w-md leading-relaxed">
                     Six structured Hindi-first learning paths taking you from first-year fundamentals to job-ready engineer — zero random tab switching.
                   </p>
                 </div>
 
                 <div className="space-y-2.5">
-                  <div className="flex justify-between font-mono text-xs font-bold text-slate-700">
+                  <div className="flex justify-between font-mono text-xs font-bold text-emerald-50">
                     <span>{state.completedNodes.length} of 96 nodes completed</span>
-                    <span className="text-emerald-700">{roadmapPct}%</span>
+                    <span className="text-emerald-200">{roadmapPct}%</span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-2 rounded-full bg-white/[0.16] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-200 transition-all duration-500"
                       style={{ width: `${Math.max(4, roadmapPct)}%` }}
                     />
                   </div>
-                  <div className="pt-2 inline-flex items-center gap-2 text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">
+                  <div className="pt-2 inline-flex items-center gap-2 text-sm font-bold text-emerald-100 group-hover:text-white transition">
                     Open Roadmaps <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
                   </div>
                 </div>
@@ -329,28 +329,28 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <Reveal from="right" className="lg:col-span-5 flex flex-col gap-5">
               <button
                 onClick={() => onOpenHub('arena')}
-                className={`${pearlCard} group flex-1 p-6 sm:p-7 text-left flex flex-col justify-between gap-4 hover:-translate-y-1 transition`}
+                className="group flex-1 rounded-3xl border border-sky-300/[0.42] bg-gradient-to-br from-[#0284c7]/[0.34] via-[#0369a1]/[0.24] to-[#1e40af]/[0.2] backdrop-blur-md p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(14,165,233,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-sky-200/[0.7] transition"
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/[0.4] bg-sky-300/[0.2] text-sky-100">
                     <Code2 className="h-5 w-5" />
                   </span>
-                  <span className="font-mono text-xs font-bold text-teal-700">
+                  <span className="font-mono text-xs font-bold text-sky-100">
                     {state.solvedDsa.length}/96 solved
                   </span>
                 </div>
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="text-2xl font-black text-slate-900">DSA Arena</h3>
-                    <ArrowUpRight className="h-5 w-5 text-slate-400 group-hover:text-teal-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+                    <h3 className="text-2xl font-black text-white">DSA Arena</h3>
+                    <ArrowUpRight className="h-5 w-5 text-sky-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
                   </div>
-                  <p className="mt-1.5 text-sm text-slate-600">
+                  <p className="mt-1.5 text-sm text-sky-50/90">
                     10 pattern folders with spaced repetition &amp; quick hints.
                   </p>
                 </div>
-                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div className="h-1.5 rounded-full bg-white/[0.16] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-teal-600"
+                    className="h-full rounded-full bg-gradient-to-r from-sky-300 to-cyan-200"
                     style={{ width: `${Math.max(4, dsaPct)}%` }}
                   />
                 </div>
@@ -358,22 +358,22 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
               <button
                 onClick={() => onOpenHub('radar')}
-                className="group flex-1 rounded-3xl border border-white/40 bg-slate-900/[0.82] backdrop-blur-2xl p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(0,0,0,0.65)] hover:-translate-y-1 hover:border-emerald-300/60 transition"
+                className="group flex-1 rounded-3xl border border-amber-300/[0.42] bg-gradient-to-br from-[#b45309]/[0.32] via-[#92400e]/[0.24] to-[#78350f]/[0.2] backdrop-blur-md p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(245,158,11,0.38),inset_0_1px_0_rgba(255,255,255,0.24)] hover:-translate-y-1 hover:border-amber-200/[0.7] transition"
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.12] text-emerald-300">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-200/[0.4] bg-amber-300/[0.2] text-amber-100">
                     <Briefcase className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-emerald-400/[0.18] border border-emerald-300/[0.35] px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-200">
+                  <span className="rounded-full bg-amber-300/[0.2] border border-amber-200/[0.4] px-2.5 py-0.5 font-mono text-xs font-bold text-amber-100">
                     {state.kanban.length} tracked
                   </span>
                 </div>
                 <div>
                   <div className="flex items-center justify-between">
                     <h3 className="text-2xl font-black text-white">Live Jobs &amp; Radar</h3>
-                    <ArrowUpRight className="h-5 w-5 text-white/60 group-hover:text-emerald-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+                    <ArrowUpRight className="h-5 w-5 text-amber-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
                   </div>
-                  <p className="mt-1.5 text-sm text-slate-300">
+                  <p className="mt-1.5 text-sm text-amber-50/90">
                     Founder-curated roles synced to your Kanban tracker.
                   </p>
                 </div>
@@ -430,7 +430,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </div>
               <button
                 onClick={onOpenTunnel}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/[0.86] px-4 py-2 text-xs font-mono font-bold text-slate-900 hover:bg-white transition"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.28] bg-white/[0.12] backdrop-blur-md px-4 py-2 text-xs font-mono font-bold text-white hover:bg-white/[0.22] transition"
               >
                 Full Directory <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
@@ -443,18 +443,21 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                     key={`${h.id}-${i}`}
                     type="button"
                     onClick={() => onOpenHub(h.id)}
-                    className="group shrink-0 w-72 rounded-2xl border border-white/80 bg-white/[0.88] backdrop-blur-2xl p-5 text-left text-slate-900 shadow-[0_14px_34px_-16px_rgba(0,0,0,0.45)] hover:-translate-y-1 hover:bg-white transition"
+                    className="group shrink-0 w-72 rounded-2xl border border-white/[0.22] backdrop-blur-md p-5 text-left text-white shadow-[0_14px_34px_-16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 hover:border-white/[0.5] transition"
+                    style={{
+                      background: `linear-gradient(135deg, ${h.accent}33, rgba(15, 39, 56, 0.36))`
+                    }}
                   >
                     <div className="flex items-center justify-between font-mono text-xs font-bold">
-                      <span className="text-emerald-700">{h.num}</span>
-                      <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                      <span style={{ color: h.accent }}>{h.num}</span>
+                      <span className="rounded-full bg-white/[0.12] border border-white/[0.2] px-2 py-0.5 text-[11px] font-medium text-white/90">
                         {h.category}
                       </span>
                     </div>
-                    <div className="mt-3 text-lg font-black text-slate-900">
+                    <div className="mt-3 text-lg font-black text-white">
                       {state.lang === 'hi' ? h.titleHi : h.title}
                     </div>
-                    <p className="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="mt-1 text-xs text-white/80 line-clamp-2 leading-relaxed">
                       {state.lang === 'hi' ? h.taglineHi : h.tagline}
                     </p>
                   </button>
@@ -465,16 +468,16 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
           {/* SECTION 5: CONTRAST FOUNDER & ACTION STATEMENT */}
           <Reveal from="left">
-            <div className={`${pearlCard} p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8`}>
+            <div className="rounded-3xl border border-indigo-300/[0.38] bg-gradient-to-r from-[#4338ca]/[0.32] via-[#0f766e]/[0.26] to-[#0e7490]/[0.28] backdrop-blur-md p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_18px_50px_-18px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]">
               <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-200">
                   <ShieldCheck className="h-4 w-4" />
                   Zero Fake Stats · Built for Indian Students
                 </div>
-                <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+                <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
                   One calm workspace instead of twelve noisy tabs.
                 </h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                <p className="text-sm sm:text-base text-white/85 leading-relaxed">
                   Roadmaps, Hindi-first guides, 96 DSA problems, ATS Resume Studio, and live jobs — built by Shaury Srivastava (B.Tech CSE, AKTU Lucknow).
                 </p>
               </div>
@@ -484,7 +487,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 </button>
                 <button
                   onClick={() => onOpenHub('identity')}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-100 transition"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.3] bg-white/[0.12] px-6 py-2.5 text-sm font-bold text-white hover:bg-white/[0.22] transition"
                 >
                   Founder &amp; Vision →
                 </button>
@@ -499,16 +502,16 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
         <section className="space-y-5">
           <div className={`${pearlCard} flex flex-wrap items-center justify-between gap-4 p-6`}>
             <div>
-              <p className="font-mono text-xs font-bold tracking-[0.18em] text-emerald-700 uppercase mb-1">
+              <p className="font-mono text-xs font-bold tracking-[0.18em] text-emerald-200 uppercase mb-1">
                 Daily Execution · {formatMinutes(plan.totalMinutes)}
               </p>
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-black text-white">
                 Today’s Mission{greetingName}
               </h1>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-slate-500 mr-1">
+              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-white/65 mr-1">
                 Time:
               </span>
               {TIME_CHIPS.map((opt) => (
@@ -517,8 +520,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   onClick={() => setDailyMinutes(opt.value)}
                   className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-bold transition ${
                     state.dailyMinutes === opt.value
-                      ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                      ? 'border-transparent bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] text-[#041824]'
+                      : 'border-white/[0.25] bg-white/[0.1] text-white/90 hover:bg-white/[0.2]'
                   }`}
                 >
                   {opt.label}
@@ -534,8 +537,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   onClick={() => setFocusMode((v) => !v)}
                   className={`rounded-full px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider transition ${
                     focusMode
-                      ? 'bg-emerald-700 text-white'
-                      : 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      ? 'bg-emerald-500 text-[#041824]'
+                      : 'border border-emerald-300/[0.4] bg-emerald-500/[0.18] text-emerald-100 hover:bg-emerald-400/[0.28]'
                   }`}
                 >
                   {focusMode ? 'Exit Focus Mode' : 'Single-Task Focus Mode'}
@@ -544,31 +547,31 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   onClick={() => updateState('examMode', !state.examMode)}
                   className={`rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition ${
                     state.examMode
-                      ? 'border-amber-400 bg-amber-100 text-amber-900'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                      ? 'border-amber-300/[0.55] bg-amber-500/[0.28] text-amber-100'
+                      : 'border-white/[0.25] bg-white/[0.1] text-white/90 hover:bg-white/[0.2]'
                   }`}
                 >
                   Exam Mode: {state.examMode ? 'ON' : 'OFF'}
                 </button>
               </div>
-              <span className="font-mono text-sm font-bold text-emerald-700">
+              <span className="font-mono text-sm font-bold text-emerald-200">
                 {plan.completedCount} / {plan.tasks.length} DONE
               </span>
             </div>
 
             {plan.rolledOverCount > 0 && !focusMode && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
+              <div className="rounded-xl border border-amber-300/[0.4] bg-amber-400/[0.16] px-4 py-3 text-xs sm:text-sm text-amber-100 flex flex-wrap items-center justify-between gap-2">
                 <span>{plan.rolledOverCount} task(s) carried over gently from earlier.</span>
                 <div className="flex items-center gap-2 font-mono text-xs font-bold">
                   <button
                     onClick={() => state.rolledOverTaskIds.forEach(keepRolledOverTask)}
-                    className="rounded-lg border border-emerald-300 bg-emerald-100 px-3 py-1 text-emerald-800 hover:bg-emerald-200"
+                    className="rounded-lg border border-emerald-300/[0.45] bg-emerald-500/[0.22] px-3 py-1 text-emerald-100 hover:bg-emerald-400/[0.34]"
                   >
                     KEEP
                   </button>
                   <button
                     onClick={() => state.rolledOverTaskIds.forEach(dismissRolledOverTask)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-slate-700 hover:bg-slate-100"
+                    className="rounded-lg border border-white/[0.25] bg-white/[0.12] px-3 py-1 text-white/90 hover:bg-white/[0.22]"
                   >
                     SKIP
                   </button>
@@ -579,25 +582,25 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             {focusMode ? (
               plan.allDone ? (
                 <div className="space-y-4 py-2">
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-2">
-                    <p className="font-mono text-xs font-bold tracking-widest text-emerald-800 uppercase">
+                  <div className="rounded-2xl border border-emerald-300/[0.35] bg-emerald-400/[0.16] p-5 space-y-2">
+                    <p className="font-mono text-xs font-bold tracking-widest text-emerald-100 uppercase">
                       ✓ Today Complete
                     </p>
-                    <h2 className="text-xl font-bold text-slate-900">
+                    <h2 className="text-xl font-bold text-white">
                       {plan.completedCount} / {plan.tasks.length} tasks done
                     </h2>
-                    <p className="text-sm text-slate-700">
+                    <p className="text-sm text-white/90">
                       +{state.todayXpEarned} XP today · {state.streak} day streak
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="font-mono text-xs tracking-widest text-slate-500 uppercase">
+                    <p className="font-mono text-xs tracking-widest text-white/65 uppercase">
                       Tomorrow’s Preview
                     </p>
                     {plan.tomorrowPreview.map((line) => (
-                      <div key={line} className="text-sm text-slate-700 flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                      <div key={line} className="text-sm text-white/90 flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                         {line}
                       </div>
                     ))}
@@ -605,20 +608,20 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                 </div>
               ) : currentTask ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-500">
+                  <div className="flex items-center justify-between text-xs font-mono text-white/65">
                     <span>TODAY — {plan.completedCount} / {plan.tasks.length} COMPLETE</span>
                     <span className={`rounded-full border px-2.5 py-0.5 font-bold ${PRIORITY_STYLES[currentTask.priority]}`}>
                       {currentTask.priority} · {currentTask.priorityLabel}
                     </span>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-2">
-                    <p className="font-mono text-xs font-bold text-emerald-700 uppercase tracking-widest">
+                  <div className="rounded-2xl border border-white/[0.18] bg-white/[0.08] p-5 space-y-2">
+                    <p className="font-mono text-xs font-bold text-emerald-200 uppercase tracking-widest">
                       Current Task
                     </p>
-                    <h2 className="text-xl font-bold text-slate-900">{currentTask.title}</h2>
-                    <p className="text-sm text-slate-600">{currentTask.subtitle}</p>
-                    <p className="text-xs font-mono text-slate-500">
+                    <h2 className="text-xl font-bold text-white">{currentTask.title}</h2>
+                    <p className="text-sm text-white/80">{currentTask.subtitle}</p>
+                    <p className="text-xs font-mono text-white/65">
                       Estimated: {formatMinutes(currentTask.estimatedMin)} · +{currentTask.xpReward} XP
                     </p>
                   </div>
@@ -629,22 +632,22 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                     </button>
                     <button
                       onClick={() => completeMissionTask(currentTask.id, currentTask.xpReward, currentTask.category)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-emerald-300/[0.45] bg-emerald-500/[0.2] py-2.5 text-sm font-bold text-emerald-100 hover:bg-emerald-400/[0.3] transition"
                     >
                       <CheckCircle2 className="h-4 w-4" /> Mark Done
                     </button>
                     <button
                       onClick={() => skipMissionTask(currentTask.id)}
                       title="Skip for today"
-                      className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-slate-700 hover:bg-slate-100"
+                      className="rounded-full border border-white/[0.25] bg-white/[0.12] px-4 py-2.5 text-white/90 hover:bg-white/[0.22]"
                     >
                       <SkipForward className="h-4 w-4" />
                     </button>
                   </div>
 
                   {nextTask && (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
-                      <span className="font-mono uppercase tracking-wider text-emerald-700 mr-2">Next:</span>
+                    <div className="rounded-xl border border-white/[0.18] bg-white/[0.08] px-4 py-2.5 text-xs text-white/80">
+                      <span className="font-mono uppercase tracking-wider text-emerald-200 mr-2">Next:</span>
                       {nextTask.title} ({formatMinutes(nextTask.estimatedMin)})
                     </div>
                   )}
@@ -659,8 +662,8 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                       key={task.id}
                       className={`rounded-xl border px-4 py-3.5 transition ${
                         done
-                          ? 'border-emerald-200 bg-emerald-50/80'
-                          : 'border-slate-200 bg-slate-50/70 hover:border-emerald-300 hover:bg-white'
+                          ? 'border-emerald-300/[0.35] bg-emerald-400/[0.16]'
+                          : 'border-white/[0.18] bg-white/[0.06] hover:border-emerald-300/[0.5] hover:bg-white/[0.12]'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -670,16 +673,16 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                           className="mt-0.5 shrink-0"
                         >
                           {done ? (
-                            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                            <CheckCircle2 className="h-5 w-5 text-emerald-300" />
                           ) : (
-                            <Circle className="h-5 w-5 text-slate-400 hover:text-emerald-600" />
+                            <Circle className="h-5 w-5 text-slate-400 hover:text-emerald-300" />
                           )}
                         </button>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
                               className={`text-sm sm:text-base font-bold ${
-                                done ? 'line-through text-slate-400' : 'text-slate-900'
+                                done ? 'line-through text-slate-400' : 'text-white'
                               }`}
                             >
                               {task.title}
@@ -689,10 +692,10 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                             </span>
                           </div>
                           <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs sm:text-sm text-slate-600">{task.subtitle}</span>
+                            <span className="text-xs sm:text-sm text-white/80">{task.subtitle}</span>
                             <button
                               onClick={() => onOpenHub(task.hub)}
-                              className="shrink-0 font-mono text-xs font-bold text-emerald-700 hover:underline"
+                              className="shrink-0 font-mono text-xs font-bold text-emerald-200 hover:underline"
                             >
                               {task.actionLabel} →
                             </button>
@@ -705,9 +708,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </div>
             )}
 
-            <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div className="h-2 rounded-full bg-white/[0.16] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-emerald-300 to-cyan-300 transition-all duration-300"
                 style={{ width: `${plan.progressPct}%` }}
               />
             </div>
@@ -715,23 +718,23 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
           <div className="grid gap-4 lg:grid-cols-3">
             <div className={`${pearlCard} p-5 space-y-3`}>
-              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
-                <Sparkles className="h-4 w-4 text-emerald-600" /> Smart Insights
+              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-white/90">
+                <Sparkles className="h-4 w-4 text-emerald-300" /> Smart Insights
               </div>
               <div className="space-y-2.5">
                 {plan.insights.map((ins) => (
-                  <div key={ins.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
-                    <p className="text-xs sm:text-sm text-slate-700 flex items-start gap-2 leading-relaxed">
+                  <div key={ins.id} className="rounded-xl border border-white/[0.18] bg-white/[0.08] p-3.5 space-y-1.5">
+                    <p className="text-xs sm:text-sm text-white/90 flex items-start gap-2 leading-relaxed">
                       {ins.tone === 'urgent' || ins.tone === 'warn' ? (
-                        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                        <AlertTriangle className="h-4 w-4 text-amber-200 shrink-0 mt-0.5" />
                       ) : (
-                        <Sparkles className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <Sparkles className="h-4 w-4 text-emerald-300 shrink-0 mt-0.5" />
                       )}
                       <span>{ins.message}</span>
                     </p>
                     <button
                       onClick={() => onOpenHub(ins.hub)}
-                      className="font-mono text-xs font-bold text-emerald-700 hover:underline"
+                      className="font-mono text-xs font-bold text-emerald-200 hover:underline"
                     >
                       {ins.ctaLabel} →
                     </button>
@@ -741,13 +744,13 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
 
             <div className={`${pearlCard} p-5 space-y-3`}>
-              <div className="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+              <div className="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-white/90">
                 <span className="flex items-center gap-1.5">
-                  <Timer className="h-4 w-4 text-emerald-600" /> {pomoMode === 'focus' ? 'Focus Timer' : 'Break'}
+                  <Timer className="h-4 w-4 text-emerald-300" /> {pomoMode === 'focus' ? 'Focus Timer' : 'Break'}
                 </span>
-                <span className="text-amber-600">{state.streak}d streak</span>
+                <span className="text-amber-200">{state.streak}d streak</span>
               </div>
-              <div className="text-5xl font-mono font-black tracking-wider text-center text-slate-900 py-3">
+              <div className="text-5xl font-mono font-black tracking-wider text-center text-white py-3">
                 {mm}:{ss}
               </div>
               <div className="flex gap-2">
@@ -761,7 +764,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                     setPomoSec(pomoMode === 'focus' ? 25 * 60 : 5 * 60);
                   }}
                   aria-label="Reset timer"
-                  className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-slate-700 hover:bg-slate-100"
+                  className="rounded-full border border-white/[0.25] bg-white/[0.12] px-4 py-2.5 text-white/90 hover:bg-white/[0.22]"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -769,37 +772,37 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
 
             <div className={`${pearlCard} p-5 space-y-3`}>
-              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
-                <BarChart3 className="h-4 w-4 text-emerald-600" /> My Career Status
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-white/90">
+                <BarChart3 className="h-4 w-4 text-emerald-300" /> My Career Status
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
-                  <div className="text-lg font-black text-slate-900">{state.completedNodes.length}</div>
-                  <div className="text-xs font-semibold text-emerald-800">Nodes</div>
+                <div className="rounded-xl border border-emerald-300/[0.35] bg-emerald-400/[0.16] p-2.5">
+                  <div className="text-lg font-black text-white">{state.completedNodes.length}</div>
+                  <div className="text-xs font-semibold text-emerald-100">Nodes</div>
                 </div>
-                <div className="rounded-xl border border-teal-200 bg-teal-50 p-2.5">
-                  <div className="text-lg font-black text-slate-900">{state.solvedDsa.length}</div>
-                  <div className="text-xs font-semibold text-teal-800">DSA</div>
+                <div className="rounded-xl border border-cyan-300/[0.35] bg-cyan-400/[0.16] p-2.5">
+                  <div className="text-lg font-black text-white">{state.solvedDsa.length}</div>
+                  <div className="text-xs font-semibold text-cyan-100">DSA</div>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-100 p-2.5">
-                  <div className="text-lg font-black text-slate-900">{state.kanban.length}</div>
-                  <div className="text-xs font-semibold text-slate-700">Tracked</div>
+                <div className="rounded-xl border border-white/[0.18] bg-white/[0.1] p-2.5">
+                  <div className="text-lg font-black text-white">{state.kanban.length}</div>
+                  <div className="text-xs font-semibold text-white/90">Tracked</div>
                 </div>
               </div>
               <div className="space-y-1.5 pt-1">
-                <div className="flex justify-between text-xs text-slate-600">
+                <div className="flex justify-between text-xs text-white/80">
                   <span>{rank.label} cap</span>
-                  <span className="font-mono font-bold text-slate-900">{state.xp}/{rank.next}</span>
+                  <span className="font-mono font-bold text-white">{state.xp}/{rank.next}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div className="h-full bg-emerald-600" style={{ width: `${rankPct}%` }} />
+                <div className="h-1.5 rounded-full bg-white/[0.16] overflow-hidden">
+                  <div className="h-full bg-emerald-400" style={{ width: `${rankPct}%` }} />
                 </div>
-                <div className="flex justify-between text-xs text-slate-600 pt-1">
+                <div className="flex justify-between text-xs text-white/80 pt-1">
                   <span>Weekly action load</span>
-                  <span className="font-mono font-bold text-slate-900">{weeklyPct}%</span>
+                  <span className="font-mono font-bold text-white">{weeklyPct}%</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div className="h-full bg-teal-600" style={{ width: `${weeklyPct}%` }} />
+                <div className="h-1.5 rounded-full bg-white/[0.16] overflow-hidden">
+                  <div className="h-full bg-cyan-400" style={{ width: `${weeklyPct}%` }} />
                 </div>
               </div>
             </div>
