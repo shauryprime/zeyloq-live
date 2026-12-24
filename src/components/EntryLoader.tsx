@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
@@ -233,12 +232,11 @@ export const EntryLoader: React.FC<Props> = ({
     }
   };
 
- const handleOverlayClick = () => {
+  const handleOverlayClick = () => {
     // Tapping anywhere only unlocks sound — never skips the intro
     if (!soundOn) {
       triggerAudio(true);
     }
-  };
   };
 
   const finish = () => {
