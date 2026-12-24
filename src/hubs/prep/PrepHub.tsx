@@ -8,7 +8,8 @@ import {
   Circle,
   ClipboardCheck,
   ExternalLink,
-  Youtube
+  Youtube,
+  ArrowRight
 } from 'lucide-react';
 
 const TAG_LINKS: Record<string, { label: string; url: string }> = {
@@ -76,15 +77,38 @@ export const PrepHub: React.FC = () => {
 
   const reviewedCount = Object.values(reviewed).filter(Boolean).length;
   const readyCount = checked.filter(Boolean).length;
+  const readyPct = Math.round((readyCount / READINESS_CHECKS.length) * 100);
 
   return (
-    <div className="space-y-6 pb-16">
+    <div className="space-y-6 pb-20">
+      {/* Workflow Context Strip */}
+      <div className="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-purple-100/80">
+          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Radar</span>
+          <ArrowRight className="h-3.5 w-3.5 text-purple-300/70" />
+          <span className="px-2.5 py-0.5 rounded-full bg-purple-400/[0.2] border border-purple-300/45 text-purple-100 font-semibold">
+            Prep Bridge
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 text-purple-300/70" />
+          <span className="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15">Guild</span>
+        </div>
+        <span className="text-purple-200/75">
+          {reviewedCount}/{DUAL_CARDS.length} core CS revised · {readyCount}/5 ready
+        </span>
+      </div>
+
+      {/* Header + Tabs */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs tracking-[0.28em] text-[#b16dff] uppercase mb-2 flex items-center gap-2">
+          <p className="font-mono text-xs tracking-[0.26em] text-purple-300 uppercase mb-2 flex items-center gap-2">
             <BookOpen className="h-3.5 w-3.5" /> 06 · Prep Bridge
           </p>
-          <h1 className="text-3xl md:text-5xl font-black">Exam → Interview Bridge</h1>
+          <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight">
+            Exam → Interview Bridge
+          </h1>
+          <p className="text-sm text-purple-100/75 mt-1.5 max-w-2xl">
+            Switch cleanly between semester exam answers and product interview depth, with Hindi one-shots linked per topic.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {[
@@ -96,8 +120,13 @@ export const PrepHub: React.FC = () => {
           ].map((t) => (
             <button
               key={t.k}
+              type="button"
               onClick={() => setTab(t.k as typeof tab)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold ${tab === t.k ? 'border-[#b16dff] bg-[#b16dff]/25 text-white' : 'border-white/15 bg-white/5 text-white/75'}`}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                tab === t.k
+                  ? 'border-purple-300/65 bg-purple-400/[0.24] text-white shadow-[0_6px_18px_rgba(192,132,252,0.2)]'
+                  : 'border-white/15 bg-white/[0.06] text-purple-100/80 hover:bg-white/[0.12]'
+              }`}
             >
               {t.label}
             </button>
@@ -105,8 +134,9 @@ export const PrepHub: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel rounded-2xl p-4 border border-[#ff6b81]/30 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#ff9aa9] uppercase mr-1">
+      {/* Hindi Core CS One-Shot Strip */}
+      <div className="glass-panel rounded-2xl p-4 border-rose-300/35 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-rose-200 uppercase mr-1">
           <Youtube className="h-4 w-4" /> Hindi One-Shots:
         </span>
         {QUICK_ONE_SHOTS.map((q) => (
@@ -115,7 +145,7 @@ export const PrepHub: React.FC = () => {
             href={q.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-mono font-semibold text-white hover:border-[#ff6b81]/60 hover:bg-[#ff6b81]/20 transition"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3 py-1 text-xs font-mono font-semibold text-white hover:border-rose-300/60 hover:bg-rose-400/[0.2] transition"
           >
             {q.label} <ExternalLink className="h-3 w-3 opacity-75" />
           </a>
@@ -125,21 +155,31 @@ export const PrepHub: React.FC = () => {
       {tab === 'dual' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
+                type="button"
                 onClick={() => setMode('exam')}
-                className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${mode === 'exam' ? 'border-[#ffd479] bg-[#ffd479]/20 text-[#ffd479]' : 'border-white/15 bg-white/5 text-white/75'}`}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  mode === 'exam'
+                    ? 'border-amber-200/60 bg-amber-300/[0.2] text-amber-100'
+                    : 'border-white/15 bg-white/[0.05] text-white/75 hover:bg-white/[0.1]'
+                }`}
               >
                 University Exam Mode
               </button>
               <button
+                type="button"
                 onClick={() => setMode('interview')}
-                className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${mode === 'interview' ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]' : 'border-white/15 bg-white/5 text-white/75'}`}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  mode === 'interview'
+                    ? 'border-emerald-300/60 bg-emerald-400/[0.2] text-emerald-200'
+                    : 'border-white/15 bg-white/[0.05] text-white/75 hover:bg-white/[0.1]'
+                }`}
               >
                 Product Interview Mode
               </button>
             </div>
-            <span className="font-mono text-xs text-white/70">Tap any card to mark revised</span>
+            <span className="font-mono text-xs text-purple-100/70">Tap any card to mark revised</span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {DUAL_CARDS.map((c) => {
@@ -157,10 +197,12 @@ export const PrepHub: React.FC = () => {
                       setReviewed((r) => ({ ...r, [c.q]: !r[c.q] }));
                     }
                   }}
-                  className={`glass-panel rounded-xl p-4 space-y-2 text-left transition cursor-pointer ${isRev ? 'border-[#4aff8a]/45' : ''}`}
+                  className={`glass-panel rounded-2xl p-4 space-y-2.5 text-left transition cursor-pointer ${
+                    isRev ? 'border-emerald-300/50 shadow-[0_6px_22px_rgba(74,255,138,0.12)]' : ''
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-mono uppercase">
-                    <span className="text-[#b16dff] font-bold">{c.tag}</span>
+                    <span className="text-purple-300 font-bold">{c.tag}</span>
                     <div className="flex items-center gap-2">
                       {link && (
                         <a
@@ -168,22 +210,24 @@ export const PrepHub: React.FC = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#ff6b81]/50 bg-[#ff6b81]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#ffb3bf] hover:bg-[#ff6b81]/30 transition normal-case"
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-300/45 bg-rose-400/[0.16] px-2.5 py-0.5 text-xs font-bold text-rose-200 hover:bg-rose-400/[0.28] transition normal-case"
                         >
                           <Youtube className="h-3 w-3" /> {link.label}
                         </a>
                       )}
                       {isRev ? (
-                        <span className="inline-flex items-center gap-1 text-[#4aff8a]">
+                        <span className="inline-flex items-center gap-1 text-emerald-300">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Revised
                         </span>
                       ) : (
-                        <span className="text-white/50">Tap</span>
+                        <span className="text-purple-100/55">Tap</span>
                       )}
                     </div>
                   </div>
-                  <div className="font-bold text-sm text-white">{c.q}</div>
-                  <p className="text-xs text-white/80 leading-relaxed">{mode === 'exam' ? c.exam : c.interview}</p>
+                  <div className="font-bold text-sm sm:text-base text-white">{c.q}</div>
+                  <p className="text-xs text-purple-100/80 leading-relaxed">
+                    {mode === 'exam' ? c.exam : c.interview}
+                  </p>
                 </div>
               );
             })}
@@ -194,9 +238,9 @@ export const PrepHub: React.FC = () => {
       {tab === 'apt' && (
         <div className="grid gap-3 md:grid-cols-2">
           {APTITUDE.map((item, qi) => (
-            <div key={item.q} className="glass-panel rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#2cf3ff]">
-                <Zap className="h-3.5 w-3.5" /> Quant / Logic #{qi + 1}
+            <div key={item.q} className="glass-panel rounded-2xl p-5 space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-sky-300">
+                <Zap className="h-4 w-4" /> Quant / Logic #{qi + 1}
               </div>
               <p className="text-sm font-semibold text-white">{item.q}</p>
               <div className="grid grid-cols-2 gap-2">
@@ -206,13 +250,14 @@ export const PrepHub: React.FC = () => {
                   return (
                     <button
                       key={o}
+                      type="button"
                       onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                      className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                         picked[qi] !== undefined && right
-                          ? 'border-[#4aff8a] bg-[#4aff8a]/20 text-[#4aff8a]'
+                          ? 'border-emerald-300/60 bg-emerald-400/[0.2] text-emerald-200'
                           : chosen && !right
-                          ? 'border-[#ff6b81] bg-[#ff6b81]/20 text-[#ff8fa3]'
-                          : 'border-white/20 bg-white/5 hover:bg-white/10'
+                          ? 'border-rose-300/60 bg-rose-400/[0.2] text-rose-200'
+                          : 'border-white/20 bg-white/[0.06] text-white/90 hover:bg-white/[0.12]'
                       }`}
                     >
                       {o}
@@ -228,11 +273,11 @@ export const PrepHub: React.FC = () => {
       {tab === 'sd' && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SD_BLOCKS.map((b) => (
-            <div key={b.name} className="glass-panel rounded-xl p-4 space-y-1.5">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#2cf3ff]">
+            <div key={b.name} className="glass-panel rounded-2xl p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-sky-300">
                 <Layers className="h-4 w-4" /> {b.name}
               </div>
-              <p className="text-xs text-white/80 leading-relaxed">{b.desc}</p>
+              <p className="text-xs text-purple-100/80 leading-relaxed">{b.desc}</p>
             </div>
           ))}
         </div>
@@ -241,37 +286,44 @@ export const PrepHub: React.FC = () => {
       {tab === 'hr' && (
         <div className="grid gap-3 md:grid-cols-3">
           {HR_VAULT.map((h) => (
-            <div key={h.title} className="glass-panel rounded-xl p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#ffd479]">
+            <div key={h.title} className="glass-panel rounded-2xl p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-amber-200">
                 <MessageSquare className="h-4 w-4" /> {h.title}
               </div>
-              <p className="text-xs text-white/80 leading-relaxed">{h.star}</p>
+              <p className="text-xs text-purple-100/80 leading-relaxed">{h.star}</p>
             </div>
           ))}
         </div>
       )}
 
       {tab === 'check' && (
-        <div className="glass-panel rounded-2xl p-6 max-w-2xl space-y-3">
+        <div className="glass-panel rounded-2xl p-6 max-w-2xl space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-mono font-bold uppercase tracking-wider text-[#4aff8a] inline-flex items-center gap-2">
+            <h2 className="text-sm font-mono font-bold uppercase tracking-wider text-emerald-300 inline-flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4" /> Interview Readiness Checklist
             </h2>
-            <span className="font-mono text-xs text-white/80">{readyCount} / 5 Ready</span>
+            <span className="font-mono text-xs text-white/85">{readyCount} / 5 Ready ({readyPct}%)</span>
+          </div>
+          <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#c084fc] via-[#38bdf8] to-[#34d399] transition-all duration-300"
+              style={{ width: `${readyPct}%` }}
+            />
           </div>
           <div className="space-y-2">
             {READINESS_CHECKS.map((item, idx) => (
               <button
                 key={item}
+                type="button"
                 onClick={() => setChecked((c) => c.map((v, i) => (i === idx ? !v : v)))}
                 className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
                   checked[idx]
-                    ? 'border-[#4aff8a]/50 bg-[#4aff8a]/12 text-white'
-                    : 'border-white/15 bg-black/40 text-white/85 hover:bg-white/5'
+                    ? 'border-emerald-300/50 bg-emerald-400/[0.14] text-white'
+                    : 'border-white/15 bg-[#1f1c3a]/[0.62] text-white/85 hover:bg-white/[0.08]'
                 }`}
               >
                 {checked[idx] ? (
-                  <CheckCircle2 className="h-4 w-4 text-[#4aff8a] shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
                 ) : (
                   <Circle className="h-4 w-4 text-white/40 shrink-0" />
                 )}
