@@ -67,9 +67,9 @@ const INFERENCE_INTERVAL_MS = 42;
 const FIST_HOLD_MS = 800;
 const ACTION_HOLD_MS = 500;
 const PINCH_HOLD_SURGE_MS = 460;
-const SWIPE_WINDOW_MS = 650;
-const SWIPE_MIN_TRAVEL = 0.125;
-const SWIPE_COOLDOWN_MS = 700;
+const SWIPE_WINDOW_MS = 700;
+const SWIPE_MIN_TRAVEL = 0.11;
+const SWIPE_COOLDOWN_MS = 650;
 const ACTION_COOLDOWN_MS = 1150;
 const REPLAY_COOLDOWN_MS = 4500;
 const SURGE_COOLDOWN_MS = 1400;
@@ -130,12 +130,15 @@ function drawSkeleton(
 ) {
   ctx.clearRect(0, 0, w, h);
   const strokeColor = GESTURE_COLORS[gesture];
+
   ctx.save();
   ctx.translate(w, 0);
   ctx.scale(-1, 1);
+
   ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
-  ctx.fillRect(0, 0, w, h * 0.34);
-  ctx.fillRect(0, h * 0.66, w, h * 0.34);
+  ctx.fillRect(0, 0, w, h * 0.28);
+  ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = 1.8;
   ctx.lineCap = 'round';
@@ -145,6 +148,7 @@ function drawSkeleton(
     ctx.lineTo(lm[b].x * w, lm[b].y * h);
   }
   ctx.stroke();
+
   const tips = new Set([4, 8, 12, 16, 20]);
   for (let i = 0; i < lm.length; i++) {
     ctx.fillStyle = tips.has(i) ? '#f8fafc' : strokeColor;
@@ -169,9 +173,11 @@ function performScroll(deltaY: number, container?: HTMLElement | null) {
 
 function findClickableUnderPoint(x: number, y: number): HTMLElement | null {
   const el = document.elementFromPoint(x, y) as HTMLElement | null;
-  if (!el || el.closest('[data-palm-hud="true"]')) return null;
+  if (!el) return null;
+  if (el.closest('[data-palm-hud="true"]')) return null;
   const target = el.closest('button, a, [role="button"]') as HTMLElement | null;
-  if (!target || (target as HTMLButtonElement).disabled) return null;
+  if (!target) return null;
+  if ((target as HTMLButtonElement).disabled) return null;
   return target;
 }
 
@@ -188,10 +194,13 @@ function playFeedbackTick(
       audioCtxRef.current = new AudioCtor();
     }
     const ctx = audioCtxRef.current;
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended') {
+      void ctx.resume().catch(() => {});
+    }
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+
     const cfg: Record<
       TickKind,
       { type: OscillatorType; f1: number; f2: number; dur: number; vol: number }
@@ -204,6 +213,7 @@ function playFeedbackTick(
       surge: { type: 'sine', f1: 240, f2: 96, dur: 0.22, vol: 0.13 },
       replay: { type: 'triangle', f1: 330, f2: 660, dur: 0.12, vol: 0.09 },
     };
+
     const c = cfg[kind];
     osc.type = c.type;
     osc.frequency.setValueAtTime(c.f1, now);
@@ -211,11 +221,14 @@ function playFeedbackTick(
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(c.vol, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.001, now + c.dur);
+
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + c.dur + 0.02);
-  } catch {}
+  } catch {
+    // ignore audio block
+  }
 }
 
 function getGestureMeta(
@@ -243,11 +256,17 @@ function getGestureMeta(
     case 'palm':
       return {
         title: slideHint || (mode === 'fx' ? 'Open palm 3D tilt' : 'Hand tracking active'),
-        effect: mode === 'fx' ? 'Heavy 3D tilt & aurora expand' : 'Swipe ←/→ · Up/Down · Pinch click',
+        effect:
+          mode === 'fx'
+            ? 'Heavy 3D tilt & aurora expand'
+            : 'Swipe ←/→ · Up/Down · Pinch click',
       };
     case 'slide':
     case 'index':
-      return { title: slideHint || 'Slide active', effect: 'Swipe ←/→ · Up/Down · Pinch click' };
+      return {
+        title: slideHint || 'Slide active',
+        effect: 'Swipe ←/→ · Up/Down · Pinch click',
+      };
     default:
       return {
         title: 'Show your hand',
@@ -294,8 +313,10 @@ export const PalmControl: React.FC<PalmControlProps> = ({
 
   const modeRef = useRef<ControlMode>(mode);
   modeRef.current = mode;
+
   const soundRef = useRef<boolean>(soundEnabled);
   soundRef.current = soundEnabled;
+
   const callbacksRef = useRef({
     onStepHub,
     onBackHub,
@@ -320,7 +341,8 @@ export const PalmControl: React.FC<PalmControlProps> = ({
   };
 
   const emitTick = (kind: TickKind) => {
-    if (soundRef.current) playFeedbackTick(audioCtxRef, kind);
+    if (!soundRef.current) return;
+    playFeedbackTick(audioCtxRef, kind);
   };
 
   useEffect(() => {
@@ -342,6 +364,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
     let rafId = 0;
     let stream: MediaStream | null = null;
     let landmarker: HandLandmarkerLike | null = null;
+
     let lastInferenceAt = 0;
     let lastVideoTime = -1;
     let holdGesture: PalmGesture = 'idle';
@@ -350,15 +373,19 @@ export const PalmControl: React.FC<PalmControlProps> = ({
     let lastActionAt = 0;
     let lastSwipeAt = 0;
     let lastSurgeAt = 0;
+
     let isPinching = false;
     let pinchStartedAt = 0;
     let surgeTriggeredThisPinch = false;
     let lastUiPinchPct = 0;
+
     let targetX = 0.5;
     let targetY = 0.5;
     let smoothX = 0.5;
     let smoothY = 0.5;
     let swipeHistory: Array<{ x: number; y: number; t: number }> = [];
+    let holdClearFrames = 0;
+
     let lastUiGesture: PalmGesture = 'idle';
     let lastUiHoldPct = 0;
     let lastUiSeen = false;
@@ -373,7 +400,11 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         stream = null;
       }
       if (landmarker?.close) {
-        try { landmarker.close(); } catch {}
+        try {
+          landmarker.close();
+        } catch {
+          // ignore
+        }
         landmarker = null;
       }
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
@@ -387,11 +418,13 @@ export const PalmControl: React.FC<PalmControlProps> = ({
     const start = async () => {
       setStatus('loading');
       setErrorMsg('');
+
       if (!navigator.mediaDevices?.getUserMedia) {
         setStatus('error');
         setErrorMsg('Camera is not supported in this browser.');
         return;
       }
+
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
@@ -404,17 +437,25 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         }
         return;
       }
-      if (cancelled) { cleanup(); return; }
+
+      if (cancelled) {
+        cleanup();
+        return;
+      }
+
       const video = videoRef.current;
       if (video) {
         video.srcObject = stream;
         await video.play().catch(() => {});
       }
+
       try {
         const dynamicImport = new Function('u', 'return import(u)') as (
           url: string
         ) => Promise<{
-          FilesetResolver: { forVisionTasks: (wasmPath: string) => Promise<unknown> };
+          FilesetResolver: {
+            forVisionTasks: (wasmPath: string) => Promise<unknown>;
+          };
           HandLandmarker: {
             createFromOptions: (
               fileset: unknown,
@@ -424,6 +465,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         }>;
         const vision = await dynamicImport(VISION_CDN);
         const fileset = await vision.FilesetResolver.forVisionTasks(WASM_CDN);
+
         try {
           landmarker = await vision.HandLandmarker.createFromOptions(fileset, {
             baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' },
@@ -451,7 +493,12 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         }
         return;
       }
-      if (cancelled) { cleanup(); return; }
+
+      if (cancelled) {
+        cleanup();
+        return;
+      }
+
       setStatus('ready');
 
       const resetHold = () => {
@@ -471,6 +518,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         setClickFlash(true);
         if (clickFlashTimer) window.clearTimeout(clickFlashTimer);
         clickFlashTimer = window.setTimeout(() => setClickFlash(false), 220);
+
         if (clickable) {
           clickable.click();
           const label =
@@ -502,6 +550,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
           const vy = Math.max(16, Math.min(window.innerHeight - 16, smoothY * window.innerHeight));
           cursorRef.current.style.transform = `translate3d(${vx}px, ${vy}px, 0) translate(-50%, -50%)`;
         }
+
         if (lastHintClearAt && now > lastHintClearAt) {
           lastHintClearAt = 0;
           setSlideHint('');
@@ -526,12 +575,14 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 lastUiSeen = true;
                 setHandSeen(true);
               }
+
               const scale = Math.max(0.06, dist2D(lm[0], lm[9]));
               const indexUp = isFingerExtended(lm, 8, 6);
               const middleUp = isFingerExtended(lm, 12, 10);
               const ringUp = isFingerExtended(lm, 16, 14);
               const pinkyUp = isFingerExtended(lm, 20, 18);
               const upCount = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+
               const spread = Math.min(
                 1,
                 Math.max(0, (dist2D(lm[4], lm[20]) / scale - 0.55) / 1.45)
@@ -540,6 +591,11 @@ export const PalmControl: React.FC<PalmControlProps> = ({
               const rawAnchor = indexUp ? lm[8] : lm[9];
               targetX = 1 - rawAnchor.x;
               targetY = rawAnchor.y;
+
+              // Always track palm center (lm[9]) for swipe so index-finger flicker never fakes a Y jump
+              const swipeX = 1 - lm[9].x;
+              const swipeY = lm[9].y;
+
               const normX = targetX * 2 - 1;
               const normY = targetY * 2 - 1;
 
@@ -562,16 +618,14 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 detected = 'slide';
               }
 
-              if (
-                detected === 'fist' ||
-                detected === 'pinch' ||
-                detected === 'peace' ||
-                detected === 'three' ||
-                detected === 'thumb_up' ||
-                lastUiGesture === 'fist' ||
-                lastUiGesture === 'pinch'
-              ) {
-                swipeHistory = [];
+              // Only clear swipe history after a sustained fist/pinch hold (not 1-frame flickers during fast waves)
+              if (detected === 'fist' || detected === 'pinch') {
+                holdClearFrames += 1;
+                if (holdClearFrames >= 3) {
+                  swipeHistory = [];
+                }
+              } else {
+                holdClearFrames = 0;
               }
 
               if (
@@ -593,6 +647,7 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                   setHoldPct(pct);
                 }
                 callbacksRef.current.onFistProgress?.(detected === 'fist' ? progress : 0);
+
                 if (progress >= 1) {
                   if (detected === 'fist' && now - lastReplayAt > REPLAY_COOLDOWN_MS) {
                     lastReplayAt = now;
@@ -645,16 +700,18 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                     callbacksRef.current.onParallax?.(normX, normY, true, 0.72);
                   }
                 }
-              } else if (isPinching) {
-                const heldMs = now - pinchStartedAt;
-                if (heldMs < PINCH_HOLD_SURGE_MS && !surgeTriggeredThisPinch) {
-                  triggerClickAtCursor();
-                }
-                isPinching = false;
-                surgeTriggeredThisPinch = false;
-                if (lastUiPinchPct !== 0) {
-                  lastUiPinchPct = 0;
-                  setPinchPct(0);
+              } else {
+                if (isPinching) {
+                  const heldMs = now - pinchStartedAt;
+                  if (heldMs < PINCH_HOLD_SURGE_MS && !surgeTriggeredThisPinch) {
+                    triggerClickAtCursor();
+                  }
+                  isPinching = false;
+                  surgeTriggeredThisPinch = false;
+                  if (lastUiPinchPct !== 0) {
+                    lastUiPinchPct = 0;
+                    setPinchPct(0);
+                  }
                 }
               }
 
@@ -665,23 +722,37 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 detected !== 'thumb_up';
 
               if (navAllowed) {
-                swipeHistory.push({ x: targetX, y: targetY, t: now });
+                swipeHistory.push({ x: swipeX, y: swipeY, t: now });
                 while (swipeHistory.length > 0 && now - swipeHistory[0].t > SWIPE_WINDOW_MS) {
                   swipeHistory.shift();
                 }
+
                 let swipingSideways = false;
                 if (swipeHistory.length >= 2) {
-                  const oldest = swipeHistory[0];
-                  const travelX = targetX - oldest.x;
-                  const travelY = targetY - oldest.y;
+                  let minPt = swipeHistory[0];
+                  let maxPt = swipeHistory[0];
+                  for (let i = 1; i < swipeHistory.length; i++) {
+                    const pt = swipeHistory[i];
+                    if (pt.x < minPt.x) minPt = pt;
+                    if (pt.x > maxPt.x) maxPt = pt;
+                  }
+                  const rightDX = swipeX - minPt.x;
+                  const rightDY = swipeY - minPt.y;
+                  const leftDX = maxPt.x - swipeX;
+                  const leftDY = swipeY - maxPt.y;
+
+                  const movingRight = rightDX >= leftDX;
+                  const bestDX = movingRight ? rightDX : leftDX;
+                  const bestDY = movingRight ? rightDY : leftDY;
                   swipingSideways =
-                    Math.abs(travelX) > 0.05 && Math.abs(travelX) > Math.abs(travelY) * 1.15;
+                    bestDX > 0.035 && bestDX > Math.abs(bestDY) * 1.05;
+
                   if (
                     now - lastSwipeAt > SWIPE_COOLDOWN_MS &&
-                    Math.abs(travelX) >= SWIPE_MIN_TRAVEL &&
-                    Math.abs(travelX) > Math.abs(travelY) * 1.25
+                    bestDX >= SWIPE_MIN_TRAVEL &&
+                    bestDX > Math.abs(bestDY) * 1.15
                   ) {
-                    const dir: 1 | -1 = travelX > 0 ? 1 : -1;
+                    const dir: 1 | -1 = movingRight ? 1 : -1;
                     lastSwipeAt = now;
                     swipeHistory = [];
                     emitTick('swipe');
@@ -690,14 +761,15 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                     lastHintClearAt = now + 900;
                   }
                 }
+
                 if (!swipingSideways) {
-                  if (targetY < 0.34) {
-                    const strength = (0.34 - targetY) / 0.34;
+                  if (swipeY < 0.28) {
+                    const strength = (0.28 - swipeY) / 0.28;
                     performScroll(-(11 + strength * 28), scrollContainerRef?.current);
                     setSlideHint('↑ Upar scroll');
                     lastHintClearAt = now + 400;
-                  } else if (targetY > 0.66) {
-                    const strength = (targetY - 0.66) / 0.34;
+                  } else if (swipeY > 0.72) {
+                    const strength = (swipeY - 0.72) / 0.28;
                     performScroll(11 + strength * 28, scrollContainerRef?.current);
                     setSlideHint('↓ Neeche scroll');
                     lastHintClearAt = now + 400;
@@ -722,27 +794,46 @@ export const PalmControl: React.FC<PalmControlProps> = ({
                 lastUiGesture = detected;
                 setGesture(detected);
               }
-              if (ctx) drawSkeleton(ctx, lm, overlay.width, overlay.height, detected);
+
+              if (ctx) {
+                drawSkeleton(ctx, lm, overlay.width, overlay.height, detected);
+              }
             } else {
               resetHold();
               swipeHistory = [];
+              holdClearFrames = 0;
               isPinching = false;
               surgeTriggeredThisPinch = false;
-              if (lastUiPinchPct !== 0) { lastUiPinchPct = 0; setPinchPct(0); }
-              if (lastUiSeen) { lastUiSeen = false; setHandSeen(false); }
-              if (lastUiGesture !== 'idle') { lastUiGesture = 'idle'; setGesture('idle'); }
+              if (lastUiPinchPct !== 0) {
+                lastUiPinchPct = 0;
+                setPinchPct(0);
+              }
+              if (lastUiSeen) {
+                lastUiSeen = false;
+                setHandSeen(false);
+              }
+              if (lastUiGesture !== 'idle') {
+                lastUiGesture = 'idle';
+                setGesture('idle');
+              }
               callbacksRef.current.onParallax?.(0, 0, false, 0);
               if (ctx) ctx.clearRect(0, 0, overlay.width, overlay.height);
             }
           }
         }
+
         rafId = requestAnimationFrame(loop);
       };
+
       rafId = requestAnimationFrame(loop);
     };
 
     void start();
-    return () => { cancelled = true; cleanup(); };
+
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
   }, [active, scrollContainerRef]);
 
   if (!active) return null;
@@ -865,11 +956,13 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         </div>
 
         <div className="mb-2 grid grid-cols-3 gap-1 rounded-lg bg-white/6 p-0.5">
-          {([
-            { id: 'slide', label: 'Slide' },
-            { id: 'auto', label: 'Auto' },
-            { id: 'fx', label: '3D FX' },
-          ] as const).map((item) => (
+          {(
+            [
+              { id: 'slide', label: 'Slide' },
+              { id: 'auto', label: 'Auto' },
+              { id: 'fx', label: '3D FX' },
+            ] as const
+          ).map((item) => (
             <button
               key={item.id}
               type="button"
@@ -886,28 +979,41 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         </div>
 
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-white/10 bg-slate-950/90">
-          <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-cover opacity-80" />
-          <canvas ref={overlayRef} width={240} height={180} className="pointer-events-none absolute inset-0 h-full w-full" />
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            className="h-full w-full -scale-x-100 object-cover opacity-80"
+          />
+          <canvas
+            ref={overlayRef}
+            width={240}
+            height={180}
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          />
+
           {status === 'ready' && (
-            <>
-              <div className="pointer-events-none absolute inset-x-0 top-1.5 flex justify-center">
-                <span className="rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-sky-200">
-                  Upar zone · Scroll ↑
-                </span>
-              </div>
-              <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center">
-                <span className="rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-sky-200">
-                  Neeche zone · Scroll ↓
-                </span>
-              </div>
-            </>
+            <div className="pointer-events-none absolute inset-x-0 top-1.5 flex justify-center">
+              <span className="rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-sky-200">
+                Upar zone · Scroll ↑
+              </span>
+            </div>
           )}
+          {status === 'ready' && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-1.5 flex justify-center">
+              <span className="rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-sky-200">
+                Neeche zone · Scroll ↓
+              </span>
+            </div>
+          )}
+
           {status === 'loading' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/85 px-3 text-center">
               <Loader2 className="h-5 w-5 animate-spin text-emerald-300" />
               <span className="text-xs text-slate-200">Starting hand tracking</span>
             </div>
           )}
+
           {status === 'error' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-slate-950/92 px-3 text-center">
               <CameraOff className="h-4 w-4 text-rose-300" />
@@ -919,7 +1025,13 @@ export const PalmControl: React.FC<PalmControlProps> = ({
         <div className="mt-2.5 space-y-1">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="truncate font-medium text-slate-100">
-              {status === 'ready' ? meta.title : status === 'loading' ? 'Loading model' : status === 'error' ? 'Camera unavailable' : 'Idle'}
+              {status === 'ready'
+                ? meta.title
+                : status === 'loading'
+                ? 'Loading model'
+                : status === 'error'
+                ? 'Camera unavailable'
+                : 'Idle'}
             </span>
             <span className="font-mono text-[11px] tabular-nums text-slate-400">
               {isTimed ? `${holdPct}%` : gesture === 'pinch' && mode !== 'slide' ? `${pinchPct}%` : '24fps'}
@@ -928,25 +1040,56 @@ export const PalmControl: React.FC<PalmControlProps> = ({
           <p className="truncate text-[11px] text-slate-400">
             {status === 'ready' ? meta.effect : 'Video stays inside browser'}
           </p>
+
           <div className="pt-1">
             <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
               <div
                 className="h-full origin-left transition-transform duration-100 ease-out"
-                style={{ transform: `scaleX(${barScale})`, backgroundColor: GESTURE_COLORS[gesture] }}
+                style={{
+                  transform: `scaleX(${barScale})`,
+                  backgroundColor: GESTURE_COLORS[gesture],
+                }}
               />
             </div>
           </div>
+
           <div className="grid grid-cols-4 gap-1 pt-1.5">
-            <button type="button" onClick={() => { emitTick('swipe'); onStepHub?.(-1); }} aria-label="Previous hub" className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12">
+            <button
+              type="button"
+              onClick={() => {
+                emitTick('swipe');
+                onStepHub?.(-1);
+              }}
+              aria-label="Previous hub"
+              className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12"
+            >
               <ArrowLeft className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => { emitTick('swipe'); onStepHub?.(1); }} aria-label="Next hub" className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12">
+            <button
+              type="button"
+              onClick={() => {
+                emitTick('swipe');
+                onStepHub?.(1);
+              }}
+              aria-label="Next hub"
+              className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12"
+            >
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => performScroll(-360, scrollContainerRef?.current)} aria-label="Scroll up" className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12">
+            <button
+              type="button"
+              onClick={() => performScroll(-360, scrollContainerRef?.current)}
+              aria-label="Scroll up"
+              className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12"
+            >
               <ArrowUp className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => performScroll(360, scrollContainerRef?.current)} aria-label="Scroll down" className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12">
+            <button
+              type="button"
+              onClick={() => performScroll(360, scrollContainerRef?.current)}
+              aria-label="Scroll down"
+              className="flex h-7 items-center justify-center rounded-md border border-white/12 bg-white/6 text-slate-200 hover:bg-white/12"
+            >
               <ArrowDown className="h-3.5 w-3.5" />
             </button>
           </div>
