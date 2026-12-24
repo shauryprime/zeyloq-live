@@ -848,22 +848,100 @@ export const FounderPage: React.FC<FounderPageProps> = ({
               </form>
             )}
           </section>
-        ) : !isAdmin ? (
-          /* Signed in as regular user — zero admin controls exposed */
-          <section className={`mx-auto max-w-lg ${heroCardClass} p-8 text-center space-y-4`}>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#5eead4]/[0.45] bg-[#2dd4bf]/[0.16]">
-              <CheckCircle2 className="h-7 w-7 text-[#5eead4]" />
+       ) : !isAdmin ? (
+          /* Signed in as student — rich personal dashboard, zero admin controls exposed */
+          <section className="mx-auto max-w-2xl space-y-5">
+            <div className={`${heroCardClass} p-6 sm:p-8 space-y-6`}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#5eead4]/[0.45] bg-gradient-to-br from-[#2dd4bf]/[0.28] to-[#38bdf8]/[0.2] text-xl font-black text-white shadow-[0_0_24px_rgba(94,234,212,0.2)]">
+                    {(state.name.trim() || userEmail || 'Z').slice(0, 1).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-xl sm:text-2xl font-black text-white truncate">
+                        {state.name.trim() || 'Zeyloq Student'}
+                      </h2>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#5eead4]/[0.4] bg-[#2dd4bf]/[0.14] px-2.5 py-0.5 text-xs font-bold text-[#99f6e4]">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Active
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-300 truncate">{userEmail}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#7dd3fc]/[0.28] bg-[#123047]/[0.78] px-4 py-2 text-sm font-semibold text-white hover:bg-[#193d58]/[0.9] transition"
+                >
+                  <LogOut className="h-4 w-4" /> Sign Out
+                </button>
+              </div>
+
+              {/* Career Profile Pills */}
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-xl border border-white/[0.14] bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-slate-100">
+                  {state.year}
+                </span>
+                <span className="rounded-xl border border-[#38bdf8]/[0.32] bg-[#0ea5e9]/[0.12] px-3 py-1.5 text-xs font-semibold text-[#bae6fd]">
+                  Goal: {state.goal}
+                </span>
+                <span className="rounded-xl border border-[#4aff8a]/[0.3] bg-[#4aff8a]/[0.1] px-3 py-1.5 text-xs font-semibold text-[#a7f3d0]">
+                  {state.level}
+                </span>
+                <span className="rounded-xl border border-amber-300/[0.3] bg-amber-400/[0.1] px-3 py-1.5 text-xs font-semibold text-amber-200">
+                  {state.dailyMinutes >= 60 ? `${state.dailyMinutes / 60} hr/day` : `${state.dailyMinutes} min/day`}
+                </span>
+              </div>
+
+              {/* Primary Live Progress Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-2xl border border-[#4aff8a]/[0.28] bg-[#0d2824]/[0.55] p-4 space-y-1">
+                  <div className="text-xs font-semibold text-[#99f6e4]">Total XP</div>
+                  <div className="text-2xl font-black text-white">{state.xp}</div>
+                  <div className="text-xs text-slate-300">+{state.todayXpEarned} today</div>
+                </div>
+                <div className="rounded-2xl border border-amber-300/[0.28] bg-[#2a2210]/[0.48] p-4 space-y-1">
+                  <div className="text-xs font-semibold text-amber-200">Streak</div>
+                  <div className="text-2xl font-black text-white">{state.streak}d</div>
+                  <div className="text-xs text-slate-300">Best: {state.bestStreak}d</div>
+                </div>
+                <div className="rounded-2xl border border-[#38bdf8]/[0.28] bg-[#0e2336]/[0.55] p-4 space-y-1">
+                  <div className="text-xs font-semibold text-[#bae6fd]">DSA Solved</div>
+                  <div className="text-2xl font-black text-white">{state.solvedDsa.length}</div>
+                  <div className="text-xs text-slate-300">Questions done</div>
+                </div>
+                <div className="rounded-2xl border border-purple-300/[0.28] bg-[#221738]/[0.5] p-4 space-y-1">
+                  <div className="text-xs font-semibold text-purple-200">Roadmap</div>
+                  <div className="text-2xl font-black text-white">{state.completedNodes.length}</div>
+                  <div className="text-xs text-slate-300">Nodes checked</div>
+                </div>
+              </div>
+
+              {/* Secondary Career OS Counters */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 border-t border-white/[0.1]">
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2.5 flex items-center justify-between">
+                  <span className="text-xs text-slate-300">Studio Ships</span>
+                  <span className="text-sm font-bold text-white">{state.studioSubmissions.length}</span>
+                </div>
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2.5 flex items-center justify-between">
+                  <span className="text-xs text-slate-300">Kanban Jobs</span>
+                  <span className="text-sm font-bold text-white">{state.kanban.length}</span>
+                </div>
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2.5 flex items-center justify-between">
+                  <span className="text-xs text-slate-300">Quiz Best</span>
+                  <span className="text-sm font-bold text-white">{state.quizBestScore}%</span>
+                </div>
+                <div className="rounded-xl bg-white/[0.04] px-3 py-2.5 flex items-center justify-between">
+                  <span className="text-xs text-slate-300">Squads</span>
+                  <span className="text-sm font-bold text-white">{state.joinedSquads.length}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+                <span>Progress updates automatically from your active Zeyloq Career OS session.</span>
+                <span className="font-mono text-slate-400">RLS-Protected Account</span>
+              </div>
             </div>
-            <h2 className="text-2xl font-bold text-white">Account Active</h2>
-            <p className="text-sm text-slate-200">
-              Signed in as <strong className="text-white">{userEmail}</strong> (Standard Account). Admin controls are restricted to verified Founder accounts via database RLS.
-            </p>
-            <button
-              onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#7dd3fc]/[0.28] bg-[#123047]/[0.78] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#193d58]/[0.9] transition"
-            >
-              <LogOut className="h-4 w-4" /> Sign Out
-            </button>
           </section>
         ) : (
           /* LIVE FOUNDER ADMIN CONSOLE — Selective Champagne-Gold Verified Banner */
