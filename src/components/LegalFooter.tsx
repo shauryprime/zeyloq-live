@@ -87,77 +87,76 @@ export const LegalFooter: React.FC = () => {
 
   return (
     <>
-      <footer className="no-print mt-20 pb-24 md:pb-10">
-        {/* Clean subtle hairline divider */}
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.22] to-transparent mb-12" />
+      <footer className="no-print mt-20 pb-24 md:pb-10 px-3">
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-white/[0.22] to-transparent mb-10" />
 
-        {/* Centered Portrait Stack: Logo on top, links stacked vertically below */}
-        <div className="mx-auto max-w-md flex flex-col items-center text-center gap-6 px-4">
+        {/* Centered Portrait Glass Card — crystal clear over bright 3D particles */}
+        <div className="mx-auto w-full max-w-sm rounded-3xl border border-white/[0.18] bg-[#04161e]/[0.68] backdrop-blur-lg px-6 py-8 flex flex-col items-center text-center gap-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.18)]">
           {/* Centered ZEYLOQ Logo */}
           <div className="flex flex-col items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-300/[0.45] bg-gradient-to-br from-emerald-400/[0.22] via-cyan-400/[0.16] to-sky-500/[0.18] backdrop-blur-md shadow-[0_12px_30px_-10px_rgba(45,212,191,0.5),inset_0_1px_0_rgba(255,255,255,0.3)]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-300/[0.5] bg-gradient-to-br from-emerald-400/[0.26] via-cyan-400/[0.18] to-sky-500/[0.22] shadow-[0_12px_30px_-10px_rgba(45,212,191,0.55),inset_0_1px_0_rgba(255,255,255,0.3)]">
               <span className="font-mono text-2xl font-black bg-gradient-to-br from-white via-emerald-200 to-sky-200 bg-clip-text text-transparent">
                 Z
               </span>
             </div>
             <div className="space-y-1">
-              <div className="font-mono text-xl font-black tracking-[0.28em] text-white pl-[0.28em]">
+              <div className="font-mono text-xl font-black tracking-[0.26em] text-white pl-[0.26em]">
                 ZEY
                 <span className="bg-gradient-to-r from-emerald-300 to-sky-300 bg-clip-text text-transparent">
                   LOQ
                 </span>
               </div>
-              <p className="text-xs font-mono uppercase tracking-[0.18em] text-white/60">
+              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-100/80">
                 Interactive 3D Career OS
               </p>
             </div>
           </div>
 
-          <div className="h-px w-20 bg-white/[0.16]" />
+          <div className="h-px w-20 bg-white/[0.18]" />
 
           {/* Portrait Stacked Legal & Contact Links */}
-          <nav aria-label="Footer legal links" className="flex flex-col items-center gap-3.5 text-sm">
+          <nav aria-label="Footer legal links" className="w-full flex flex-col items-center gap-2.5 text-sm">
             <button
               type="button"
               onClick={() => setOpenTab('privacy')}
-              className="inline-flex items-center gap-2 text-slate-200 hover:text-emerald-300 transition"
+              className="w-full max-w-[240px] inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-2 font-semibold text-white hover:border-emerald-300/[0.5] hover:bg-emerald-400/[0.16] hover:text-emerald-200 transition"
             >
-              <ShieldCheck className="h-4 w-4 text-emerald-300/80" />
+              <ShieldCheck className="h-4 w-4 text-emerald-300 shrink-0" />
               Privacy Policy
             </button>
             <button
               type="button"
               onClick={() => setOpenTab('terms')}
-              className="inline-flex items-center gap-2 text-slate-200 hover:text-sky-300 transition"
+              className="w-full max-w-[240px] inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-2 font-semibold text-white hover:border-sky-300/[0.5] hover:bg-sky-400/[0.16] hover:text-sky-200 transition"
             >
-              <FileText className="h-4 w-4 text-sky-300/80" />
+              <FileText className="h-4 w-4 text-sky-300 shrink-0" />
               Terms of Service
             </button>
             <button
               type="button"
               onClick={() => setOpenTab('disclaimer')}
-              className="inline-flex items-center gap-2 text-slate-200 hover:text-amber-200 transition"
+              className="w-full max-w-[240px] inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-2 font-semibold text-white hover:border-amber-300/[0.5] hover:bg-amber-400/[0.16] hover:text-amber-200 transition"
             >
-              <AlertCircle className="h-4 w-4 text-amber-200/80" />
+              <AlertCircle className="h-4 w-4 text-amber-200 shrink-0" />
               Disclaimer
             </button>
             <a
               href="mailto:shaurysrivastava78@gmail.com"
-              className="inline-flex items-center gap-2 text-slate-300 hover:text-white transition"
+              className="mt-1 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-slate-100 hover:text-emerald-200 break-all transition"
             >
-              <Mail className="h-4 w-4 text-white/60" />
+              <Mail className="h-4 w-4 text-emerald-200/80 shrink-0" />
               shaurysrivastava78@gmail.com
             </a>
           </nav>
 
           {/* Compact Social Icons */}
-          <div className="flex items-center justify-center gap-3 pt-1">
+          <div className="flex items-center justify-center gap-3">
             <a
               href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.18] bg-white/[0.06] text-slate-200 hover:border-sky-300/[0.5] hover:bg-sky-400/[0.14] hover:text-white transition"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.22] bg-white/[0.08] text-white hover:border-sky-300/[0.6] hover:bg-sky-400/[0.2] transition"
             >
               <Linkedin className="h-4 w-4" />
             </a>
@@ -166,16 +165,17 @@ export const LegalFooter: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.18] bg-white/[0.06] text-slate-200 hover:border-emerald-300/[0.5] hover:bg-emerald-400/[0.14] hover:text-white transition"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.22] bg-white/[0.08] text-white hover:border-emerald-300/[0.6] hover:bg-emerald-400/[0.2] transition"
             >
               <Github className="h-4 w-4" />
             </a>
           </div>
 
-          {/* Copyright & Founder */}
-          <div className="space-y-1 pt-2 text-xs text-slate-400">
-            <p className="font-mono">Shaury Srivastava · B.Tech CSE, AKTU Lucknow</p>
-            <p className="text-slate-500">© 2026 ZEYLOQ. All rights reserved.</p>
+          {/* Copyright & Founder — wrapped cleanly so it never clips on mobile */}
+          <div className="space-y-1 pt-2 border-t border-white/[0.12] w-full text-xs text-slate-200 leading-relaxed">
+            <p className="font-mono font-semibold text-white">Shaury Srivastava</p>
+            <p className="font-mono text-[11px] text-slate-300">B.Tech CSE · AKTU Lucknow</p>
+            <p className="text-[11px] text-slate-400 pt-1">© 2026 ZEYLOQ. All rights reserved.</p>
           </div>
         </div>
       </footer>
