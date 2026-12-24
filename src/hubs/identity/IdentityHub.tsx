@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Award,
   Copy,
@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { getRank } from '../../core/hubs';
 import { useZeyloq } from '../../core/store';
+import { isCloudSyncActive } from '../../core/supabase';
+import { checkIsFounderAdmin, getCurrentSession } from '../../core/founderApi';
 import { FounderPage } from '../../components/FounderPage';
 
 export const IdentityHub: React.FC = () => {
@@ -23,10 +25,29 @@ export const IdentityHub: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [imgErr, setImgErr] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [isFounderAdmin, setIsFounderAdmin] = useState(false);
 
   // Separate Full-Screen Founder Page
   const [founderOpen, setFounderOpen] = useState(false);
   const [founderMode, setFounderMode] = useState<'public' | 'console'>('public');
+
+  useEffect(() => {
+    if (!isCloudSyncActive) return;
+    let active = true;
+    const verifyAdmin = async () => {
+      const session = await getCurrentSession();
+      if (!session) {
+        if (active) setIsFounderAdmin(false);
+        return;
+      }
+      const admin = await checkIsFounderAdmin();
+      if (active) setIsFounderAdmin(admin);
+    };
+    void verifyAdmin();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Micro-tool 1: CGPA -> %
   const [cgpa, setCgpa] = useState(8.2);
@@ -292,16 +313,18 @@ export const IdentityHub: React.FC = () => {
               >
                 Explore Founder <ArrowUpRight className="h-4 w-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setFounderMode('console');
-                  setFounderOpen(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-xl border border-sky-300/45 bg-sky-400/[0.14] hover:bg-sky-400/[0.24] px-4 py-2.5 text-sm font-semibold text-sky-200 transition"
-              >
-                <ShieldCheck className="h-4 w-4" /> Founder Console
-              </button>
+              {isFounderAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFounderMode('console');
+                    setFounderOpen(true);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl border border-sky-300/45 bg-sky-400/[0.14] hover:bg-sky-400/[0.24] px-4 py-2.5 text-sm font-semibold text-sky-200 transition"
+                >
+                  <ShieldCheck className="h-4 w-4" /> Founder Console
+                </button>
+              )}
               <a
                 href="https://www.linkedin.com/in/shaury-srivastava-808583415/"
                 target="_blank"
