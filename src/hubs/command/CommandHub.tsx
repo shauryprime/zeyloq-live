@@ -165,7 +165,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
   // Translucent luminous frosted glass (NO opaque white, NO pitch dark — 3D shines straight through!)
   const pearlCard =
-    'rounded-3xl border border-white/[0.24] bg-gradient-to-br from-[#0f5c53]/[0.36] via-[#0e3f52]/[0.30] to-[#112f46]/[0.26] backdrop-blur-md text-white shadow-[0_18px_50px_-18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]';
+    'rounded-3xl border border-white/[0.24] bg-gradient-to-br from-[#073136]/[0.80] via-[#072638]/[0.76] to-[#081d30]/[0.76] backdrop-blur-xl text-white shadow-[0_18px_50px_-18px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)]';
   const primaryBtn =
     'inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2dd4bf] to-[#38bdf8] px-6 py-2.5 text-sm font-extrabold text-[#041824] shadow-[0_10px_26px_-8px_rgba(45,212,191,0.65)] hover:brightness-110 transition';
 
@@ -191,7 +191,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
       {/* Top Floating Pill Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.24] bg-[#0f4744]/[0.38] backdrop-blur-md p-1.5 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]">
+        <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.24] bg-[#06262e]/[0.78] backdrop-blur-xl p-1.5 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.2)]">
           <button
             onClick={() => setCommandTab('overview')}
             className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition ${
@@ -225,7 +225,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
           </button>
         </div>
 
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/[0.38] bg-[#78490f]/[0.34] backdrop-blur-md px-4 py-2 text-xs font-mono font-bold text-amber-100 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.32)]">
+        <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-300/[0.38] bg-[#3d2508]/[0.78] backdrop-blur-xl px-4 py-2 text-xs font-mono font-bold text-amber-100 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.32)]">
           <span className="text-emerald-200">{state.xp} XP</span>
           <span className="h-3.5 w-px bg-amber-200/35" />
           <span className="inline-flex items-center gap-1 text-amber-200">
@@ -240,7 +240,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
           {/* SECTION 1: OPEN HERO — ZERO BOXES, PURE 3D BREATHING */}
           <div className="min-h-[68vh] flex flex-col justify-center max-w-4xl pt-4 space-y-6">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.4] bg-emerald-500/[0.18] backdrop-blur-md px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-100 uppercase">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/[0.4] bg-[#06362f]/[0.72] backdrop-blur-xl px-4 py-1.5 font-mono text-xs font-bold tracking-[0.14em] text-emerald-100 uppercase">
                 <span className="h-2 w-2 rounded-full bg-emerald-300 animate-pulse" />
                 {state.lang === 'hi' ? 'इंटरैक्टिव 3D करियर OS' : 'Interactive 3D Career OS'}
               </span>
@@ -276,7 +276,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </button>
               <button
                 onClick={onOpenTunnel}
-                className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/[0.16] backdrop-blur-xl px-8 py-3.5 text-sm font-bold tracking-wide text-white hover:bg-white/[0.28] hover:-translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 rounded-full border border-white/75 bg-[#06202c]/[0.68] backdrop-blur-xl px-8 py-3.5 text-sm font-bold tracking-wide text-white hover:bg-white/[0.28] hover:-translate-y-0.5 transition"
               >
                 {state.lang === 'hi' ? '10 हब देखें' : 'Explore 10 Hubs'}
               </button>
@@ -288,7 +288,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <Reveal from="left" className="lg:col-span-7 flex">
               <button
                 onClick={() => onOpenHub('roadmaps')}
-                className="group w-full rounded-3xl border border-emerald-300/[0.42] bg-gradient-to-br from-[#0d9488]/[0.34] via-[#0f766e]/[0.24] to-[#0f4f5c]/[0.22] backdrop-blur-md p-7 sm:p-9 text-left flex flex-col justify-between gap-8 text-white shadow-[0_18px_50px_-18px_rgba(20,184,166,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-emerald-200/[0.7] transition"
+                className="group w-full rounded-3xl border border-emerald-300/[0.42] bg-gradient-to-br from-[#064d47]/[0.82] via-[#073a42]/[0.78] to-[#052632]/[0.76] backdrop-blur-xl p-7 sm:p-9 text-left flex flex-col justify-between gap-8 text-white shadow-[0_18px_50px_-18px_rgba(20,184,166,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-emerald-200/[0.7] transition"
               >
                 <div className="flex items-start justify-between gap-4">
                   <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200/[0.4] bg-emerald-300/[0.2] text-emerald-100">
@@ -329,7 +329,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             <Reveal from="right" className="lg:col-span-5 flex flex-col gap-5">
               <button
                 onClick={() => onOpenHub('arena')}
-                className="group flex-1 rounded-3xl border border-sky-300/[0.42] bg-gradient-to-br from-[#0284c7]/[0.34] via-[#0369a1]/[0.24] to-[#1e40af]/[0.2] backdrop-blur-md p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(14,165,233,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-sky-200/[0.7] transition"
+                className="group flex-1 rounded-3xl border border-sky-300/[0.42] bg-gradient-to-br from-[#073b61]/[0.82] via-[#082e54]/[0.78] to-[#092142]/[0.76] backdrop-blur-xl p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(14,165,233,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] hover:-translate-y-1 hover:border-sky-200/[0.7] transition"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200/[0.4] bg-sky-300/[0.2] text-sky-100">
@@ -358,7 +358,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
               <button
                 onClick={() => onOpenHub('radar')}
-                className="group flex-1 rounded-3xl border border-amber-300/[0.42] bg-gradient-to-br from-[#b45309]/[0.32] via-[#92400e]/[0.24] to-[#78350f]/[0.2] backdrop-blur-md p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(245,158,11,0.38),inset_0_1px_0_rgba(255,255,255,0.24)] hover:-translate-y-1 hover:border-amber-200/[0.7] transition"
+                className="group flex-1 rounded-3xl border border-amber-300/[0.42] bg-gradient-to-br from-[#5c2c07]/[0.82] via-[#47230a]/[0.78] to-[#2b1a0c]/[0.76] backdrop-blur-xl p-6 sm:p-7 text-left flex flex-col justify-between gap-4 text-white shadow-[0_18px_50px_-18px_rgba(245,158,11,0.38),inset_0_1px_0_rgba(255,255,255,0.24)] hover:-translate-y-1 hover:border-amber-200/[0.7] transition"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-200/[0.4] bg-amber-300/[0.2] text-amber-100">
@@ -392,7 +392,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   Five Steps to Placement.
                 </h2>
               </div>
-              <span className="font-mono text-xs text-white/80">
+              <span className="font-mono text-xs text-emerald-100/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
                 Click any milestone →
               </span>
             </div>
@@ -403,15 +403,15 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                   key={item.hub}
                   type="button"
                   onClick={() => onOpenHub(item.hub)}
-                  className="group text-left space-y-2 border-l-2 border-white/30 pl-4 py-1 hover:border-emerald-300 transition"
+                  className="group text-left space-y-2 rounded-2xl border border-white/[0.14] border-l-2 border-l-emerald-300/60 bg-[#051a24]/[0.72] backdrop-blur-xl pl-4 pr-4 py-4 hover:border-emerald-300 hover:bg-[#072633]/[0.82] transition"
                 >
-                  <div className="font-mono text-4xl sm:text-5xl font-black tracking-tight text-white/35 group-hover:text-emerald-200 transition leading-none">
+                  <div className="font-mono text-4xl sm:text-5xl font-black tracking-tight text-emerald-200/75 group-hover:text-emerald-200 transition leading-none">
                     {item.step}
                   </div>
                   <div className="text-lg font-bold text-white group-hover:translate-x-1 transition">
                     {item.label}
                   </div>
-                  <div className="text-xs font-mono text-white/75">{item.desc}</div>
+                  <div className="text-xs font-mono text-slate-200">{item.desc}</div>
                 </button>
               ))}
             </div>
@@ -430,7 +430,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
               </div>
               <button
                 onClick={onOpenTunnel}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.28] bg-white/[0.12] backdrop-blur-md px-4 py-2 text-xs font-mono font-bold text-white hover:bg-white/[0.22] transition"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.28] bg-[#06222e]/[0.74] backdrop-blur-xl px-4 py-2 text-xs font-mono font-bold text-white hover:bg-white/[0.22] transition"
               >
                 Full Directory <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
@@ -443,9 +443,9 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                     key={`${h.id}-${i}`}
                     type="button"
                     onClick={() => onOpenHub(h.id)}
-                    className="group shrink-0 w-72 rounded-2xl border border-white/[0.22] backdrop-blur-md p-5 text-left text-white shadow-[0_14px_34px_-16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 hover:border-white/[0.5] transition"
+                    className="group shrink-0 w-72 rounded-2xl border border-white/[0.24] backdrop-blur-xl p-5 text-left text-white shadow-[0_14px_34px_-16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] hover:-translate-y-1 hover:border-white/[0.5] transition"
                     style={{
-                      background: `linear-gradient(135deg, ${h.accent}33, rgba(15, 39, 56, 0.36))`
+                      background: `linear-gradient(135deg, ${h.accent}4d, rgba(5, 22, 34, 0.86))`
                     }}
                   >
                     <div className="flex items-center justify-between font-mono text-xs font-bold">
@@ -468,7 +468,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
           {/* SECTION 5: CONTRAST FOUNDER & ACTION STATEMENT */}
           <Reveal from="left">
-            <div className="rounded-3xl border border-indigo-300/[0.38] bg-gradient-to-r from-[#4338ca]/[0.32] via-[#0f766e]/[0.26] to-[#0e7490]/[0.28] backdrop-blur-md p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_18px_50px_-18px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]">
+            <div className="rounded-3xl border border-indigo-300/[0.38] bg-gradient-to-r from-[#221d61]/[0.82] via-[#073a40]/[0.78] to-[#073047]/[0.78] backdrop-blur-xl p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-[0_18px_50px_-18px_rgba(79,70,229,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]">
               <div className="space-y-3 max-w-2xl">
                 <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-indigo-200">
                   <ShieldCheck className="h-4 w-4" />
