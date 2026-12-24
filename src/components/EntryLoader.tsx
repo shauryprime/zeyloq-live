@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
@@ -9,59 +10,68 @@ interface Props {
 const SESSION_KEY = 'zeyloq_entry_seen_v1';
 const LETTERS = ['Z', 'E', 'Y', 'L', 'O', 'Q'];
 
-// Built-in Web Audio API cinematic 3.6s intro sound (0 KB, zero copyright, synced to animation)
+// Built-in Web Audio API cinematic 3.6s intro sound (loud, wide, limiter-protected, zero copyright)
 function playZeyloqIntroSynth(ctx: AudioContext): void {
   const now = ctx.currentTime;
 
+  // Soft compressor/limiter so high volume stays clean with zero distortion
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.setValueAtTime(-6, now);
+  limiter.knee.setValueAtTime(12, now);
+  limiter.ratio.setValueAtTime(6, now);
+  limiter.attack.setValueAtTime(0.005, now);
+  limiter.release.setValueAtTime(0.18, now);
+  limiter.connect(ctx.destination);
+
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.001, now);
-  master.gain.linearRampToValueAtTime(0.42, now + 0.12);
-  master.gain.setValueAtTime(0.42, now + 2.6);
-  master.gain.exponentialRampToValueAtTime(0.001, now + 3.85);
-  master.connect(ctx.destination);
+  master.gain.linearRampToValueAtTime(0.88, now + 0.1);
+  master.gain.setValueAtTime(0.88, now + 2.65);
+  master.gain.exponentialRampToValueAtTime(0.001, now + 3.9);
+  master.connect(limiter);
 
   // 1. Sub-bass swell riser (0.0s -> 1.08s) + lock impact drop
   const sub = ctx.createOscillator();
   const subGain = ctx.createGain();
   sub.type = 'sine';
   sub.frequency.setValueAtTime(42, now);
-  sub.frequency.exponentialRampToValueAtTime(84, now + 1.02);
-  sub.frequency.exponentialRampToValueAtTime(55, now + 1.38);
-  sub.frequency.exponentialRampToValueAtTime(48, now + 3.4);
+  sub.frequency.exponentialRampToValueAtTime(86, now + 1.02);
+  sub.frequency.exponentialRampToValueAtTime(54, now + 1.38);
+  sub.frequency.exponentialRampToValueAtTime(46, now + 3.45);
 
   subGain.gain.setValueAtTime(0.001, now);
-  subGain.gain.linearRampToValueAtTime(0.28, now + 0.95);
-  subGain.gain.linearRampToValueAtTime(0.55, now + 1.09);
-  subGain.gain.exponentialRampToValueAtTime(0.001, now + 3.45);
+  subGain.gain.linearRampToValueAtTime(0.42, now + 0.95);
+  subGain.gain.linearRampToValueAtTime(0.78, now + 1.09);
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
   sub.connect(subGain);
   subGain.connect(master);
   sub.start(now);
-  sub.stop(now + 3.5);
+  sub.stop(now + 3.55);
 
   // 2. Filtered airy noise whoosh (particle swirl in)
-  const bufSize = Math.floor(ctx.sampleRate * 1.45);
+  const bufSize = Math.floor(ctx.sampleRate * 1.48);
   const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
   const data = noiseBuf.getChannelData(0);
-  for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.7;
+  for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.85;
 
   const noise = ctx.createBufferSource();
   noise.buffer = noiseBuf;
   const filter = ctx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.Q.setValueAtTime(2.6, now);
+  filter.Q.setValueAtTime(2.4, now);
   filter.frequency.setValueAtTime(220, now);
-  filter.frequency.exponentialRampToValueAtTime(2600, now + 1.05);
-  filter.frequency.exponentialRampToValueAtTime(420, now + 1.42);
+  filter.frequency.exponentialRampToValueAtTime(2800, now + 1.05);
+  filter.frequency.exponentialRampToValueAtTime(420, now + 1.44);
 
   const nGain = ctx.createGain();
   nGain.gain.setValueAtTime(0.001, now);
-  nGain.gain.linearRampToValueAtTime(0.18, now + 0.85);
-  nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.42);
+  nGain.gain.linearRampToValueAtTime(0.3, now + 0.85);
+  nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.44);
   noise.connect(filter);
   filter.connect(nGain);
   nGain.connect(master);
   noise.start(now);
-  noise.stop(now + 1.45);
+  noise.stop(now + 1.48);
 
   // 3. Wide luminous synth pad chord right as Hex Z locks (1.08s)
   const padFreqs = [146.83, 220.0, 261.63, 329.63, 440.0]; // D3, A3, C4, E4, A4 (Dm9 glow)
@@ -72,41 +82,40 @@ function playZeyloqIntroSynth(ctx: AudioContext): void {
 
     osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
     osc.frequency.setValueAtTime(freq, now + 1.06);
-    // Tiny detune shimmer for stereo richness
-    osc.detune.setValueAtTime((idx - 2) * 4.5, now + 1.06);
+    osc.detune.setValueAtTime((idx - 2) * 5, now + 1.06);
 
     lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1600, now + 1.06);
-    lp.frequency.exponentialRampToValueAtTime(520, now + 3.6);
+    lp.frequency.setValueAtTime(1900, now + 1.06);
+    lp.frequency.exponentialRampToValueAtTime(580, now + 3.65);
 
     g.gain.setValueAtTime(0.001, now + 1.06);
-    g.gain.linearRampToValueAtTime(0.11 / (idx * 0.22 + 1), now + 1.24);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 3.65);
+    g.gain.linearRampToValueAtTime(0.22 / (idx * 0.22 + 1), now + 1.24);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 3.7);
 
     osc.connect(lp);
     lp.connect(g);
     g.connect(master);
     osc.start(now + 1.06);
-    osc.stop(now + 3.7);
+    osc.stop(now + 3.75);
   });
 
   // 4. Crystal chime arpeggio matching Z-E-Y-L-O-Q letter pops
   const chimes = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
   chimes.forEach((freq, i) => {
-    const t = now + 1.24 + i * 0.085;
+    const t = now + 1.22 + i * 0.085;
     const bell = ctx.createOscillator();
     const bg = ctx.createGain();
     bell.type = 'sine';
     bell.frequency.setValueAtTime(freq, t);
 
     bg.gain.setValueAtTime(0.001, t);
-    bg.gain.linearRampToValueAtTime(0.085, t + 0.02);
-    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+    bg.gain.linearRampToValueAtTime(0.16, t + 0.02);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.92);
 
     bell.connect(bg);
     bg.connect(master);
     bell.start(t);
-    bell.stop(t + 0.9);
+    bell.stop(t + 0.96);
   });
 }
 
@@ -175,26 +184,37 @@ export const EntryLoader: React.FC<Props> = ({
   const [phase, setPhase] = useState<'particles' | 'lock' | 'exit'>('particles');
   const [soundOn, setSoundOn] = useState(false);
 
-  const triggerAudio = () => {
+  const triggerAudio = (forceReplay = false) => {
     try {
       const AudioCtor =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtor) return;
-      if (!audioCtxRef.current) {
+      if (!AudioCtor) return false;
+      if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
         audioCtxRef.current = new AudioCtor();
       }
       const ctx = audioCtxRef.current;
       if (ctx.state === 'suspended') {
-        void ctx.resume();
+        void ctx.resume().then(() => {
+          if (ctx.state === 'running') {
+            setSoundOn(true);
+            if (!audioPlayedRef.current || forceReplay) {
+              audioPlayedRef.current = true;
+              playZeyloqIntroSynth(ctx);
+            }
+          }
+        });
+        return false;
       }
-      if (!audioPlayedRef.current) {
+      if (!audioPlayedRef.current || forceReplay) {
         audioPlayedRef.current = true;
         playZeyloqIntroSynth(ctx);
       }
-      setSoundOn(ctx.state === 'running');
+      setSoundOn(true);
+      return true;
     } catch {
       setSoundOn(false);
+      return false;
     }
   };
 
@@ -206,12 +226,20 @@ export const EntryLoader: React.FC<Props> = ({
         void ctx.suspend();
         setSoundOn(false);
       } else {
-        audioPlayedRef.current = false;
-        triggerAudio();
+        triggerAudio(true);
       }
     } catch {
       // ignore
     }
+  };
+
+  const handleOverlayClick = () => {
+    // If browser blocked autoplay, first tap anywhere unlocks & plays sound instead of skipping
+    if (!soundOn) {
+      triggerAudio(true);
+      return;
+    }
+    finish();
   };
 
   const finish = () => {
@@ -248,8 +276,18 @@ export const EntryLoader: React.FC<Props> = ({
       return;
     }
 
-    // Try autoplay immediately (browsers that allow it will play right away)
-    triggerAudio();
+    // Attempt immediate autoplay (works in browsers that allow it)
+    triggerAudio(false);
+
+    // Unlock audio on the very first user gesture anywhere on screen (browser security requirement)
+    const onFirstGesture = () => {
+      if (!audioPlayedRef.current || audioCtxRef.current?.state === 'suspended') {
+        triggerAudio(false);
+      }
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { once: true });
+    window.addEventListener('touchstart', onFirstGesture, { once: true });
+    window.addEventListener('keydown', onFirstGesture, { once: true });
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -374,6 +412,9 @@ export const EntryLoader: React.FC<Props> = ({
       cancelAnimationFrame(rafId);
       window.clearTimeout(exitTimer);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('touchstart', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         void audioCtxRef.current.close().catch(() => {});
       }
@@ -383,7 +424,7 @@ export const EntryLoader: React.FC<Props> = ({
 
   return (
     <div
-      onClick={finish}
+      onClick={handleOverlayClick}
       role="presentation"
       className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#020a0d] cursor-pointer select-none ${
         phase === 'exit' ? 'zlq-iris-exit pointer-events-none' : 'opacity-100'
@@ -573,12 +614,16 @@ export const EntryLoader: React.FC<Props> = ({
         © 2026–2027 ZEYLOQ · All rights reserved.
       </div>
 
-      {/* Sound On / Mute Toggle (handles strict browser autoplay cleanly) */}
+      {/* Sound On / Tap for Sound Toggle */}
       <button
         type="button"
         onClick={toggleSound}
         aria-label={soundOn ? 'Mute intro sound' : 'Play intro sound'}
-        className="absolute bottom-5 left-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-md px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-white/80 hover:text-white hover:border-emerald-300/50 transition"
+        className={`absolute bottom-5 left-5 z-20 inline-flex items-center gap-1.5 rounded-full border backdrop-blur-md px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest transition ${
+          soundOn
+            ? 'border-emerald-300/60 bg-emerald-400/[0.18] text-emerald-100'
+            : 'border-cyan-300/55 bg-cyan-400/[0.14] text-white animate-pulse hover:bg-cyan-400/[0.24]'
+        }`}
       >
         {soundOn ? (
           <>
@@ -586,7 +631,7 @@ export const EntryLoader: React.FC<Props> = ({
           </>
         ) : (
           <>
-            <VolumeX className="h-3.5 w-3.5 text-white/60" /> Play Sound
+            <VolumeX className="h-3.5 w-3.5 text-cyan-200" /> Tap for Sound
           </>
         )}
       </button>
