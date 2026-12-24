@@ -28,7 +28,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { FounderPage } from './components/FounderPage';
 import { ZeyloqChatbot } from './components/ZeyloqChatbot';
 import { LegalFooter } from './components/LegalFooter';
-
+import { EntryLoader } from './components/EntryLoader';
 const CommandHub = lazy(() => import('./hubs/command/CommandHub'));
 const AtlasHub = lazy(() => import('./hubs/atlas/AtlasHub'));
 const RoadmapsHub = lazy(() => import('./hubs/roadmaps/RoadmapsHub'));
@@ -173,6 +173,7 @@ export const App: React.FC = () => {
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [isFounderAdmin, setIsFounderAdmin] = useState(false);
   const [liveBanner, setLiveBanner] = useState('');
+  const [showEntry, setShowEntry] = useState(true);
   const [sceneBlend, setSceneBlend] = useState<{
     mode: SceneMode;
     nextMode?: SceneMode;
@@ -411,6 +412,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen text-white selection:bg-[#4aff8a]/30 selection:text-white">
+      {showEntry && <EntryLoader tagline="CAREER OS" onDone={() => setShowEntry(false)} />}
       {/* Full-sharpness 3D background — NO dimming scrim! */}
       <SceneCanvas
         mode={canvasMode}
