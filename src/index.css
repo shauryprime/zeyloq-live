@@ -40,17 +40,16 @@ main > * {
 /* Airy slate-blue / mist-teal mid-tone glass: NOT heavy dark, NOT flat white */
 .glass-panel {
   background: linear-gradient(
-    145deg,
-    rgba(22, 54, 78, 0.72) 0%,
-    rgba(13, 36, 54, 0.68) 60%,
-    rgba(14, 46, 58, 0.66) 100%
+    160deg,
+    rgba(11, 18, 26, 0.97) 0%,
+    rgba(8, 13, 20, 0.98) 100%
   );
-  border: 1px solid rgba(125, 211, 252, 0.28);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow:
-    0 14px 40px -12px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 14px 36px -14px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
@@ -61,15 +60,16 @@ main > * {
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
+
 /* === 10 Distinct Per-Hub Glass Themes (Exciting, Lighter, Ultra-Premium) === */
 main[data-hub] .glass-panel {
   border-color: var(--hub-border, rgba(125, 211, 252, 0.34));
   background:
-    radial-gradient(120% 90% at 0% 0%, var(--hub-glow, rgba(56, 189, 248, 0.16)) 0%, transparent 55%),
+    radial-gradient(120% 90% at 0% 0%, var(--hub-glow, rgba(56, 189, 248, 0.08)) 0%, transparent 45%),
     linear-gradient(
       145deg,
-      var(--hub-bg-1, rgba(24, 58, 86, 0.68)) 0%,
-      var(--hub-bg-2, rgba(14, 38, 58, 0.62)) 100%
+      var(--hub-bg-1, rgba(12, 19, 28, 0.97)) 0%,
+      var(--hub-bg-2, rgba(8, 13, 20, 0.98)) 100%
     );
   box-shadow:
     0 14px 38px -12px rgba(0, 0, 0, 0.36),
@@ -85,9 +85,9 @@ main[data-hub] .glass-panel:hover {
 }
 
 main[data-hub="command"] {
-  --hub-glow: rgba(52, 211, 153, 0.18);
-  --hub-bg-1: rgba(20, 62, 74, 0.68);
-  --hub-bg-2: rgba(14, 42, 62, 0.62);
+  --hub-glow: rgba(52, 211, 153, 0.09);
+  --hub-bg-1: rgba(20, 62, 74, 0.97);
+  --hub-bg-2: rgba(14, 42, 62, 0.98);
   --hub-border: rgba(110, 231, 183, 0.36);
   --hub-border-hover: rgba(110, 231, 183, 0.65);
   --hub-top-shine: rgba(167, 243, 208, 0.42);
@@ -95,9 +95,9 @@ main[data-hub="command"] {
 }
 
 main[data-hub="atlas"] {
-  --hub-glow: rgba(96, 165, 250, 0.22);
-  --hub-bg-1: rgba(26, 52, 98, 0.68);
-  --hub-bg-2: rgba(16, 36, 72, 0.62);
+  --hub-glow: rgba(96, 165, 250, 0.09);
+  --hub-bg-1: rgba(26, 52, 98, 0.97);
+  --hub-bg-2: rgba(16, 36, 72, 0.98);
   --hub-border: rgba(147, 197, 253, 0.38);
   --hub-border-hover: rgba(147, 197, 253, 0.68);
   --hub-top-shine: rgba(191, 219, 254, 0.42);
@@ -105,9 +105,9 @@ main[data-hub="atlas"] {
 }
 
 main[data-hub="roadmaps"] {
-  --hub-glow: rgba(45, 212, 191, 0.2);
-  --hub-bg-1: rgba(18, 66, 76, 0.68);
-  --hub-bg-2: rgba(14, 44, 58, 0.62);
+  --hub-glow: rgba(45, 212, 191, 0.09);
+  --hub-bg-1: rgba(18, 66, 76, 0.97);
+  --hub-bg-2: rgba(14, 44, 58, 0.98);
   --hub-border: rgba(94, 234, 212, 0.38);
   --hub-border-hover: rgba(94, 234, 212, 0.68);
   --hub-top-shine: rgba(153, 246, 228, 0.42);
@@ -115,9 +115,9 @@ main[data-hub="roadmaps"] {
 }
 
 main[data-hub="arena"] {
-  --hub-glow: rgba(129, 140, 248, 0.22);
-  --hub-bg-1: rgba(34, 44, 96, 0.68);
-  --hub-bg-2: rgba(20, 32, 68, 0.62);
+  --hub-glow: rgba(129, 140, 248, 0.09);
+  --hub-bg-1: rgba(34, 44, 96, 0.97);
+  --hub-bg-2: rgba(20, 32, 68, 0.98);
   --hub-border: rgba(165, 180, 252, 0.4);
   --hub-border-hover: rgba(165, 180, 252, 0.7);
   --hub-top-shine: rgba(199, 210, 254, 0.42);
@@ -125,9 +125,9 @@ main[data-hub="arena"] {
 }
 
 main[data-hub="studio"] {
-  --hub-glow: rgba(16, 185, 129, 0.22);
-  --hub-bg-1: rgba(18, 68, 62, 0.68);
-  --hub-bg-2: rgba(14, 44, 48, 0.62);
+  --hub-glow: rgba(16, 185, 129, 0.09);
+  --hub-bg-1: rgba(18, 68, 62, 0.97);
+  --hub-bg-2: rgba(14, 44, 48, 0.98);
   --hub-border: rgba(110, 231, 183, 0.4);
   --hub-border-hover: rgba(52, 211, 153, 0.72);
   --hub-top-shine: rgba(167, 243, 208, 0.45);
@@ -135,9 +135,9 @@ main[data-hub="studio"] {
 }
 
 main[data-hub="prep"] {
-  --hub-glow: rgba(192, 132, 252, 0.22);
-  --hub-bg-1: rgba(52, 34, 90, 0.68);
-  --hub-bg-2: rgba(32, 24, 62, 0.62);
+  --hub-glow: rgba(192, 132, 252, 0.09);
+  --hub-bg-1: rgba(52, 34, 90, 0.97);
+  --hub-bg-2: rgba(32, 24, 62, 0.98);
   --hub-border: rgba(216, 180, 254, 0.38);
   --hub-border-hover: rgba(216, 180, 254, 0.7);
   --hub-top-shine: rgba(233, 213, 255, 0.42);
@@ -145,9 +145,9 @@ main[data-hub="prep"] {
 }
 
 main[data-hub="resume"] {
-  --hub-glow: rgba(251, 191, 36, 0.16);
-  --hub-bg-1: rgba(54, 48, 42, 0.68);
-  --hub-bg-2: rgba(28, 36, 48, 0.64);
+  --hub-glow: rgba(251, 191, 36, 0.09);
+  --hub-bg-1: rgba(54, 48, 42, 0.97);
+  --hub-bg-2: rgba(28, 36, 48, 0.98);
   --hub-border: rgba(252, 211, 77, 0.38);
   --hub-border-hover: rgba(253, 230, 138, 0.66);
   --hub-top-shine: rgba(254, 243, 199, 0.38);
@@ -155,9 +155,9 @@ main[data-hub="resume"] {
 }
 
 main[data-hub="radar"] {
-  --hub-glow: rgba(56, 189, 248, 0.22);
-  --hub-bg-1: rgba(18, 60, 88, 0.68);
-  --hub-bg-2: rgba(16, 40, 62, 0.62);
+  --hub-glow: rgba(56, 189, 248, 0.09);
+  --hub-bg-1: rgba(18, 60, 88, 0.97);
+  --hub-bg-2: rgba(16, 40, 62, 0.98);
   --hub-border: rgba(125, 211, 252, 0.42);
   --hub-border-hover: rgba(251, 146, 60, 0.58);
   --hub-top-shine: rgba(186, 230, 253, 0.46);
@@ -165,9 +165,9 @@ main[data-hub="radar"] {
 }
 
 main[data-hub="guild"] {
-  --hub-glow: rgba(251, 113, 133, 0.18);
-  --hub-bg-1: rgba(66, 36, 56, 0.68);
-  --hub-bg-2: rgba(34, 28, 52, 0.62);
+  --hub-glow: rgba(251, 113, 133, 0.09);
+  --hub-bg-1: rgba(66, 36, 56, 0.97);
+  --hub-bg-2: rgba(34, 28, 52, 0.98);
   --hub-border: rgba(253, 164, 175, 0.36);
   --hub-border-hover: rgba(253, 164, 175, 0.66);
   --hub-top-shine: rgba(255, 228, 230, 0.36);
@@ -175,9 +175,9 @@ main[data-hub="guild"] {
 }
 
 main[data-hub="identity"] {
-  --hub-glow: rgba(45, 212, 191, 0.18);
-  --hub-bg-1: rgba(28, 56, 70, 0.68);
-  --hub-bg-2: rgba(22, 38, 54, 0.62);
+  --hub-glow: rgba(45, 212, 191, 0.09);
+  --hub-bg-1: rgba(28, 56, 70, 0.97);
+  --hub-bg-2: rgba(22, 38, 54, 0.98);
   --hub-border: rgba(153, 246, 228, 0.38);
   --hub-border-hover: rgba(252, 211, 77, 0.62);
   --hub-top-shine: rgba(204, 251, 241, 0.42);
@@ -255,6 +255,7 @@ main .text-xs {
   font-size: 13.5px !important;
   line-height: 1.42 !important;
 }
+
 
 /* Keep printable white A4 Resume sheet crisp, dark ink, zero shadow */
 main .print-area,
