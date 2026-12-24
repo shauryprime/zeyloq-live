@@ -1,3 +1,348 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Hammer,
+  Shuffle,
+  Database,
+  Send,
+  CheckCircle2,
+  Circle,
+  Clock,
+  Sparkles,
+  ExternalLink,
+  Youtube,
+  BookOpen,
+  Copy,
+  Check,
+  Search,
+  FileText
+} from 'lucide-react';
+import { useZeyloq } from '../../core/store';
+import { BLUEPRINT_RESOURCES } from '../../core/learningLinks';
+
+interface Blueprint {
+  id: string;
+  title: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  estHours: string;
+  portfolioValue: 'High' | 'Very High' | 'Standout';
+  stack: string[];
+  summary: string;
+  schema: string;
+  apis: string[];
+  resumeBullets: string[];
+  fallbackResource?: { kind: 'youtube' | 'guide'; label: string; url: string };
+}
+
+const STEPS_STORAGE_KEY = 'zeyloq_studio_steps_v1';
+
+const BLUEPRINTS: Blueprint[] = [
+  {
+    id: 'bp1',
+    title: 'Campus Placement Tracker',
+    level: 'Beginner',
+    estHours: '10–12h',
+    portfolioValue: 'High',
+    stack: ['React', 'Supabase', 'Tailwind'],
+    summary: 'Track drives, eligibility, OA dates & reminders.',
+    schema: 'drives(id, company, ctc, cutoff, deadline)\napps(id, user_id, drive_id, status)',
+    apis: ['GET /drives', 'POST /apps', 'PATCH /apps/:id'],
+    resumeBullets: [
+      'Built a campus placement tracker with React and Supabase managing drives, eligibility cutoffs, and application statuses.',
+      'Implemented deadline filters and optimistic status updates to eliminate missed OA/interview rounds.'
+    ]
+  },
+  {
+    id: 'bp2',
+    title: 'Expense Split Ledger',
+    level: 'Beginner',
+    estHours: '12–15h',
+    portfolioValue: 'High',
+    stack: ['React', 'Node', 'PostgreSQL'],
+    summary: 'Hostel bills with greedy minimum-cash-flow settlement.',
+    schema: 'groups(id, name)\nexpenses(id, group_id, payer_id, amount)\nsplits(expense_id, user_id, share)',
+    apis: ['POST /expenses', 'GET /groups/:id/settle'],
+    resumeBullets: [
+      'Engineered a group expense splitter using a greedy minimum-cash-flow algorithm to reduce settlement transactions.',
+      'Designed normalized PostgreSQL tables for groups, expenses, and per-member splits with REST APIs.'
+    ]
+  },
+  {
+    id: 'bp3',
+    title: 'URL Shortener + Analytics',
+    level: 'Intermediate',
+    estHours: '14–18h',
+    portfolioValue: 'Very High',
+    stack: ['Go/Node', 'Redis', 'Postgres'],
+    summary: 'Base62 short codes with click geo/device stats.',
+    schema: 'links(code, target_url, clicks, expires_at)\nclicks(id, code, ua, ts)',
+    apis: ['POST /links', 'GET /:code', 'GET /links/:code/stats'],
+    resumeBullets: [
+      'Built a Base62 URL shortener with Redis caching for low-latency redirects and expiration handling.',
+      'Added real-time analytics tracking click counts, user-agent breakdown, and referrer metrics.'
+    ]
+  },
+  {
+    id: 'bp4',
+    title: 'AI PDF Quiz Generator',
+    level: 'Intermediate',
+    estHours: '16–20h',
+    portfolioValue: 'Standout',
+    stack: ['React', 'FastAPI', 'LLM API'],
+    summary: 'Upload syllabus notes, auto-generate timed MCQs.',
+    schema: 'docs(id, title, pages)\nquizzes(id, doc_id, items_json, score)',
+    apis: ['POST /upload', 'POST /generate-quiz'],
+    resumeBullets: [
+      'Created an AI study tool converting uploaded PDF notes into timed MCQ quizzes via FastAPI and structured LLM outputs.',
+      'Built instant scorecards and topic-wise review states for exam revision workflows.'
+    ]
+  },
+  {
+    id: 'bp5',
+    title: 'Real-Time Code Collab Room',
+    level: 'Advanced',
+    estHours: '25–30h',
+    portfolioValue: 'Standout',
+    stack: ['React', 'WebSockets', 'CRDT'],
+    summary: 'Shared editor with live cursors and chat.',
+    schema: 'rooms(id, lang, snapshot, updated_at)',
+    apis: ['WS /room/:id', 'POST /room'],
+    resumeBullets: [
+      'Architected a real-time collaborative coding room using WebSockets with shared state sync and live presence.',
+      'Persisted room snapshots and added language switching with low-latency room chat.'
+    ]
+  },
+  {
+    id: 'bp6',
+    title: 'Smart Queue / Canteen App',
+    level: 'Intermediate',
+    estHours: '15–18h',
+    portfolioValue: 'Very High',
+    stack: ['React', 'Node', 'UPI'],
+    summary: 'Live token queue to beat lunch rush.',
+    schema: 'items(id, name, price, stock)\norders(id, token_no, status)',
+    apis: ['POST /orders', 'PATCH /orders/:id/ready'],
+    resumeBullets: [
+      'Developed a live token-queue ordering app reducing peak canteen wait friction with real-time order status updates.',
+      'Implemented stock-aware menu items and sequential token fulfillment APIs.'
+    ]
+  },
+  {
+    id: 'bp7',
+    title: 'API Rate Limiter Middleware',
+    level: 'Advanced',
+    estHours: '12–16h',
+    portfolioValue: 'Standout',
+    stack: ['Node/Go', 'Redis'],
+    summary: 'Token-bucket & sliding-window limiter benchmarked.',
+    schema: 'rate:{key} -> count + TTL in Redis',
+    apis: ['USE /limiter', 'GET /metrics'],
+    resumeBullets: [
+      'Implemented pluggable token-bucket and sliding-window rate limiters backed by Redis atomic scripts.',
+      'Exposed live /metrics counters and verified 429 behavior under burst load tests.'
+    ]
+  },
+  {
+    id: 'bp8',
+    title: 'Resume JD Match Scanner',
+    level: 'Beginner',
+    estHours: '8–10h',
+    portfolioValue: 'High',
+    stack: ['TypeScript', 'Browser-only'],
+    summary: 'Private client-side keyword diff & verb audit.',
+    schema: 'versions(id, name, content_json)',
+    apis: ['Local compute — zero upload'],
+    resumeBullets: [
+      'Built a privacy-first TypeScript resume scanner comparing skills against job descriptions with zero server uploads.',
+      'Added weak-verb detection and missing-keyword checklists to boost ATS match scores.'
+    ]
+  },
+  {
+    id: 'bp9',
+    title: 'Multi-Tenant SaaS Boilerplate',
+    level: 'Advanced',
+    estHours: '24–30h',
+    portfolioValue: 'Standout',
+    stack: ['Next.js', 'Supabase RLS'],
+    summary: 'Auth, org invites, role checks & audit logs.',
+    schema: 'orgs(id, slug)\nmembers(org_id, user_id, role)\naudit(id, action, ts)',
+    apis: ['POST /orgs', 'POST /invites'],
+    resumeBullets: [
+      'Engineered a multi-tenant SaaS starter enforcing strict tenant isolation with Supabase Row Level Security (RLS).',
+      'Added role-based member invites and immutable audit logging across organization actions.'
+    ]
+  },
+  {
+    id: 'bp10',
+    title: 'Habit + Exam Mode Planner',
+    level: 'Beginner',
+    estHours: '8–12h',
+    portfolioValue: 'High',
+    stack: ['React', 'LocalStorage/Cloud'],
+    summary: 'Pause streaks gracefully during university exams.',
+    schema: 'habits(id, title, paused)\nlogs(habit_id, day, done)',
+    apis: ['GET /today', 'POST /toggle'],
+    resumeBullets: [
+      'Designed a student-first habit tracker featuring an Exam Mode toggle that pauses streaks without penalty.',
+      'Built responsive mobile cards and local persistence for instant zero-latency check-ins.'
+    ]
+  },
+  {
+    id: 'bp11',
+    title: 'Kanban Job Application CRM',
+    level: 'Beginner',
+    estHours: '10–14h',
+    portfolioValue: 'High',
+    stack: ['React', 'TypeScript', 'Supabase'],
+    summary: 'Drag/move roles across Saved → Applied → OA → Offer.',
+    schema: 'applications(id, user_id, company, role, stage, url, applied_at)',
+    apis: ['GET /applications', 'POST /applications', 'PATCH /applications/:id'],
+    resumeBullets: [
+      'Created a full-stack Kanban CRM for job hunting with stage transitions, recruiter notes, and follow-up dates.',
+      'Added instant search and stage-count analytics to track funnel conversion.'
+    ],
+    fallbackResource: {
+      kind: 'youtube',
+      label: 'Chai aur Code React',
+      url: 'https://www.youtube.com/watch?v=FxgM9k1rg0Q'
+    }
+  },
+  {
+    id: 'bp12',
+    title: 'E-Commerce + UPI/Stripe Checkout',
+    level: 'Intermediate',
+    estHours: '18–22h',
+    portfolioValue: 'Very High',
+    stack: ['React', 'Node', 'PostgreSQL'],
+    summary: 'Catalog, cart state, webhook-verified order creation.',
+    schema: 'products(id, title, price, stock)\norders(id, user_id, total, status, payment_ref)',
+    apis: ['GET /products', 'POST /checkout', 'POST /webhooks/payment'],
+    resumeBullets: [
+      'Built an end-to-end e-commerce store with persistent cart, atomic stock checks, and webhook-verified orders.',
+      'Implemented order history views and admin inventory management.'
+    ],
+    fallbackResource: {
+      kind: 'youtube',
+      label: 'Apna College JS',
+      url: 'https://www.youtube.com/watch?v=VlPiVmYuoqw'
+    }
+  },
+  {
+    id: 'bp13',
+    title: 'RAG Docs Chatbot (Hindi/EN)',
+    level: 'Intermediate',
+    estHours: '16–20h',
+    portfolioValue: 'Standout',
+    stack: ['React', 'FastAPI', 'pgvector'],
+    summary: 'Chunk markdown/PDF docs and answer with source citations.',
+    schema: 'chunks(id, doc_id, content, embedding vector(1536))',
+    apis: ['POST /ingest', 'POST /ask'],
+    resumeBullets: [
+      'Built a Retrieval-Augmented Generation (RAG) chatbot indexing technical docs in PostgreSQL pgvector with source citations.',
+      'Added bilingual Hindi/English querying with cosine similarity top-k retrieval.'
+    ],
+    fallbackResource: {
+      kind: 'guide',
+      label: 'Supabase AI Guide',
+      url: 'https://supabase.com/docs/guides/ai'
+    }
+  },
+  {
+    id: 'bp14',
+    title: 'Distributed Log Aggregator',
+    level: 'Advanced',
+    estHours: '22–28h',
+    portfolioValue: 'Standout',
+    stack: ['Node/Go', 'Redis', 'Postgres'],
+    summary: 'Ingest structured JSON logs with level filters & alerts.',
+    schema: 'logs(id, service, level, message, meta_json, created_at)',
+    apis: ['POST /ingest', 'GET /logs?service=&level='],
+    resumeBullets: [
+      'Developed a high-throughput structured log ingestion pipeline with buffered batch writes and indexed filtering.',
+      'Added error-spike alerts and service health summaries.'
+    ],
+    fallbackResource: {
+      kind: 'guide',
+      label: 'System Design',
+      url: 'https://roadmap.sh/system-design'
+    }
+  }
+];
+
+const TWISTS = [
+  'Add offline-first sync with queued retries.',
+  'Enforce strict keyboard navigation (0 mouse needed).',
+  'Add CSV/JSON export with clean timestamps.',
+  'Add rate limiting (30 req/min) & error toast states.',
+  'Support bilingual EN/HI toggle across all labels.',
+  'Benchmark & reduce initial load under 150 KB gzipped.',
+  'Write a crisp README with architecture diagram + demo GIF.'
+];
+
+const WORKFLOW_STEPS = ['BUILD', 'DOCUMENT', 'DEPLOY', 'ADD TO PORTFOLIO'] as const;
+
+export const StudioHub: React.FC = () => {
+  const { state, addStudioSubmission } = useZeyloq();
+  const [selectedId, setSelectedId] = useState(BLUEPRINTS[0].id);
+  const [levelFilter, setLevelFilter] = useState<'All' | Blueprint['level']>('All');
+  const [searchQ, setSearchQ] = useState('');
+  const [twist, setTwist] = useState(TWISTS[0]);
+  const [repoUrl, setRepoUrl] = useState('');
+  const [copiedKey, setCopiedKey] = useState<'schema' | 'resume' | null>(null);
+  const [stepsDone, setStepsDone] = useState<Record<string, boolean[]>>(() => {
+    try {
+      const raw = localStorage.getItem(STEPS_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, boolean[]>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STEPS_STORAGE_KEY, JSON.stringify(stepsDone));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [stepsDone]);
+
+  const filteredBlueprints = useMemo(() => {
+    const q = searchQ.trim().toLowerCase();
+    return BLUEPRINTS.filter((item) => {
+      if (levelFilter !== 'All' && item.level !== levelFilter) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q) ||
+        item.stack.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+  }, [levelFilter, searchQ]);
+
+  const bp = BLUEPRINTS.find((b) => b.id === selectedId) ?? BLUEPRINTS[0];
+  const bpRes = BLUEPRINT_RESOURCES[bp.id] ?? bp.fallbackResource;
+  const currentSteps = stepsDone[bp.id] ?? [false, false, false, false];
+  const stepPct = Math.round((currentSteps.filter(Boolean).length / 4) * 100);
+
+  const toggleStep = (idx: number) => {
+    setStepsDone((prev) => {
+      const next = [...(prev[bp.id] ?? [false, false, false, false])];
+      next[idx] = !next[idx];
+      return { ...prev, [bp.id]: next };
+    });
+  };
+
+  const handleCopy = (kind: 'schema' | 'resume', text: string) => {
+    void navigator.clipboard?.writeText(text);
+    setCopiedKey(kind);
+    setTimeout(() => setCopiedKey(null), 1600);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!repoUrl.trim()) return;
+    addStudioSubmission(bp.id, repoUrl.trim());
+    setRepoUrl('');
+  };
 return (
     <div className="space-y-6 pb-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
