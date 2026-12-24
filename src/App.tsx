@@ -323,7 +323,7 @@ export const App: React.FC = () => {
           />
         );
       case 'atlas':
-        return <AtlasHub />;
+      return <AtlasHub onOpenHub={(id) => { setActiveHub(id); setViewMode('single'); }} />;
       case 'roadmaps':
         return <RoadmapsHub />;
       case 'studio':
