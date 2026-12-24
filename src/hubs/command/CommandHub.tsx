@@ -17,9 +17,12 @@ import {
   Code2,
   Briefcase,
   LayoutGrid,
-  ListChecks
+  ListChecks,
+  Layers,
+  ShieldCheck,
+  ArrowUpRight
 } from 'lucide-react';
-import { getRank, type HubId } from '../../core/hubs';
+import { getRank, HUBS, type HubId } from '../../core/hubs';
 import { useZeyloq } from '../../core/store';
 import {
   formatMinutes,
@@ -56,12 +59,60 @@ const PRIORITY_ICON: Record<MissionPriority, string> = {
   P3: '✨'
 };
 
-const HUB_FLOW: { step: string; label: string; hub: HubId }[] = [
-  { step: '1', label: 'Roadmaps', hub: 'roadmaps' },
-  { step: '2', label: 'DSA Arena', hub: 'arena' },
-  { step: '3', label: 'Studio', hub: 'studio' },
-  { step: '4', label: 'Resume', hub: 'resume' },
-  { step: '5', label: 'Live Jobs', hub: 'radar' }
+const HUB_FLOW: {
+  step: string;
+  label: string;
+  hub: HubId;
+  numColor: string;
+  border: string;
+  bg: string;
+  bar: string;
+}[] = [
+  {
+    step: '01',
+    label: 'Roadmaps',
+    hub: 'roadmaps',
+    numColor: 'text-emerald-300',
+    border: 'border-emerald-400/[0.34] hover:border-emerald-300/[0.65]',
+    bg: 'from-[#0d332d]/[0.72] to-[#0c232d]/[0.62]',
+    bar: 'from-emerald-400 to-teal-300'
+  },
+  {
+    step: '02',
+    label: 'DSA Arena',
+    hub: 'arena',
+    numColor: 'text-sky-300',
+    border: 'border-sky-400/[0.34] hover:border-sky-300/[0.65]',
+    bg: 'from-[#0d2c48]/[0.72] to-[#0d2136]/[0.62]',
+    bar: 'from-sky-400 to-cyan-300'
+  },
+  {
+    step: '03',
+    label: 'Studio',
+    hub: 'studio',
+    numColor: 'text-amber-300',
+    border: 'border-amber-300/[0.34] hover:border-amber-200/[0.65]',
+    bg: 'from-[#30240f]/[0.7] to-[#1a1f2e]/[0.6]',
+    bar: 'from-amber-400 to-yellow-200'
+  },
+  {
+    step: '04',
+    label: 'Resume',
+    hub: 'resume',
+    numColor: 'text-violet-300',
+    border: 'border-violet-400/[0.34] hover:border-violet-300/[0.65]',
+    bg: 'from-[#261742]/[0.72] to-[#141f36]/[0.62]',
+    bar: 'from-violet-400 to-fuchsia-300'
+  },
+  {
+    step: '05',
+    label: 'Live Jobs',
+    hub: 'radar',
+    numColor: 'text-rose-300',
+    border: 'border-rose-400/[0.34] hover:border-rose-300/[0.65]',
+    bg: 'from-[#331628]/[0.7] to-[#132130]/[0.6]',
+    bar: 'from-rose-400 to-amber-300'
+  }
 ];
 
 export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnboarding }) => {
@@ -168,7 +219,7 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
 
       {/* TAB 1: PURE CINEMATIC 3D HERO */}
       {commandTab === 'overview' && (
-        <section className="min-h-[72vh] flex flex-col justify-between gap-8">
+        <section className="min-h-[78vh] flex flex-col justify-between gap-10">
           <div className="max-w-3xl pt-2 sm:pt-6 space-y-5">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#6ee7b7]/[0.35] bg-[#102c3d]/[0.72] backdrop-blur-md px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.18em] text-[#6ee7b7] uppercase">
@@ -215,69 +266,88 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
             </div>
           </div>
 
-          <div className="space-y-4">
-            {/* Airy Mid-Tone Launchpad Cards */}
-            <div className="grid gap-3.5 sm:grid-cols-3">
+          <div className="space-y-5">
+            {/* 3 Distinct Jewel-Tone Launchpad Cards (Emerald / Cyan-Blue / Amber-Gold) */}
+            <div className="grid gap-4 sm:grid-cols-3">
               <button
                 onClick={() => onOpenHub('roadmaps')}
-                className="glass-panel group rounded-2xl p-5 text-left hover:-translate-y-1 transition"
+                className="group relative overflow-hidden rounded-2xl border border-emerald-400/[0.38] bg-gradient-to-br from-[#0a2f29]/[0.78] via-[#0c2529]/[0.68] to-[#0a1d26]/[0.64] backdrop-blur-xl p-6 text-left shadow-[0_14px_38px_-18px_rgba(52,211,153,0.4)] hover:-translate-y-1.5 hover:border-emerald-300/[0.7] transition"
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#6ee7b7]/[0.45] bg-[#2dd4bf]/[0.18] text-[#a7f3d0]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400/80 via-teal-300/60 to-transparent" />
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-300/[0.45] bg-emerald-400/[0.16] text-emerald-200">
                     <Compass className="h-5 w-5" />
                   </span>
-                  <ArrowRight className="h-4 w-4 text-[#bae6fd] group-hover:translate-x-1 group-hover:text-[#6ee7b7] transition" />
+                  <span className="rounded-full border border-emerald-300/[0.32] bg-emerald-400/[0.12] px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-200">
+                    {state.completedNodes.length}/96 done
+                  </span>
                 </div>
-                <div className="text-lg font-bold tracking-tight text-white">Career Roadmaps</div>
-                <p className="mt-1 text-sm text-slate-100">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xl font-bold tracking-tight text-white">Career Roadmaps</div>
+                  <ArrowRight className="h-4 w-4 text-emerald-300 group-hover:translate-x-1 transition" />
+                </div>
+                <p className="mt-1.5 text-sm text-slate-200 leading-relaxed">
                   Step-by-step Hindi-first paths from zero to job-ready.
                 </p>
               </button>
 
               <button
                 onClick={() => onOpenHub('arena')}
-                className="glass-panel group rounded-2xl p-5 text-left hover:-translate-y-1 transition"
+                className="group relative overflow-hidden rounded-2xl border border-sky-400/[0.38] bg-gradient-to-br from-[#0b2946]/[0.78] via-[#0c223b]/[0.68] to-[#0a1b2c]/[0.64] backdrop-blur-xl p-6 text-left shadow-[0_14px_38px_-18px_rgba(56,189,248,0.42)] hover:-translate-y-1.5 hover:border-sky-300/[0.7] transition"
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#38bdf8]/[0.45] bg-[#38bdf8]/[0.18] text-[#bae6fd]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400/80 via-cyan-300/60 to-transparent" />
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-300/[0.45] bg-sky-400/[0.16] text-sky-200">
                     <Code2 className="h-5 w-5" />
                   </span>
-                  <ArrowRight className="h-4 w-4 text-[#bae6fd] group-hover:translate-x-1 group-hover:text-[#38bdf8] transition" />
+                  <span className="rounded-full border border-sky-300/[0.32] bg-sky-400/[0.12] px-2.5 py-0.5 font-mono text-xs font-bold text-sky-200">
+                    {state.solvedDsa.length} solved
+                  </span>
                 </div>
-                <div className="text-lg font-bold text-white">DSA Arena</div>
-                <p className="mt-1 text-sm text-slate-100">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xl font-bold tracking-tight text-white">DSA Arena</div>
+                  <ArrowRight className="h-4 w-4 text-sky-300 group-hover:translate-x-1 transition" />
+                </div>
+                <p className="mt-1.5 text-sm text-slate-200 leading-relaxed">
                   96 placement questions in 10 clean pattern folders.
                 </p>
               </button>
 
               <button
                 onClick={() => onOpenHub('radar')}
-                className="glass-panel group rounded-2xl p-5 text-left hover:-translate-y-1 transition"
+                className="group relative overflow-hidden rounded-2xl border border-amber-300/[0.38] bg-gradient-to-br from-[#2d220e]/[0.76] via-[#211c16]/[0.68] to-[#111e2a]/[0.64] backdrop-blur-xl p-6 text-left shadow-[0_14px_38px_-18px_rgba(251,191,36,0.36)] hover:-translate-y-1.5 hover:border-amber-200/[0.7] transition"
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#6ee7b7]/[0.45] bg-[#34d399]/[0.18] text-[#a7f3d0]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-300/80 via-yellow-200/50 to-transparent" />
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-amber-200/[0.45] bg-amber-400/[0.16] text-amber-200">
                     <Briefcase className="h-5 w-5" />
                   </span>
-                  <ArrowRight className="h-4 w-4 text-[#bae6fd] group-hover:translate-x-1 group-hover:text-[#6ee7b7] transition" />
+                  <span className="rounded-full border border-amber-200/[0.32] bg-amber-400/[0.12] px-2.5 py-0.5 font-mono text-xs font-bold text-amber-200">
+                    {state.kanban.length} tracked
+                  </span>
                 </div>
-                <div className="text-lg font-bold text-white">Live Jobs &amp; Radar</div>
-                <p className="mt-1 text-sm text-slate-100">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xl font-bold tracking-tight text-white">Live Jobs &amp; Radar</div>
+                  <ArrowRight className="h-4 w-4 text-amber-200 group-hover:translate-x-1 transition" />
+                </div>
+                <p className="mt-1.5 text-sm text-slate-200 leading-relaxed">
                   Track applications &amp; discover fresh founder-curated roles.
                 </p>
               </button>
             </div>
 
-            {/* Full-Width 5-Step Career Execution Pipeline */}
-            <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#6ee7b7]">
+            {/* Color-Coded 5-Step Career Execution Pipeline */}
+            <div className="relative overflow-hidden rounded-2xl border border-violet-300/[0.28] bg-gradient-to-r from-[#121c33]/[0.78] via-[#101e31]/[0.72] to-[#1a1833]/[0.76] backdrop-blur-xl p-5 sm:p-6 space-y-4 shadow-[0_14px_40px_-20px_rgba(139,92,246,0.32)]">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-emerald-400/60 via-sky-400/60 via-amber-300/50 to-violet-400/60" />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-violet-200">
                   Career Execution Pipeline
                 </span>
-                <span className="font-mono text-xs text-sky-200/75">
+                <span className="font-mono text-xs text-slate-300">
                   Pick your next step →
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 {HUB_FLOW.map((item) => {
                   const meta =
                     item.hub === 'roadmaps'
@@ -289,42 +359,226 @@ export const CommandHub: React.FC<Props> = ({ onOpenHub, onOpenTunnel, onOpenOnb
                       : item.hub === 'radar'
                       ? `${state.kanban.length} tracked`
                       : 'ATS Studio';
-                  const active =
-                    (item.hub === 'roadmaps' && state.completedNodes.length > 0) ||
-                    (item.hub === 'arena' && state.solvedDsa.length > 0) ||
-                    (item.hub === 'studio' && state.studioSubmissions.length > 0) ||
-                    (item.hub === 'radar' && state.kanban.length > 0);
+                  const pct =
+                    item.hub === 'roadmaps'
+                      ? Math.min(100, Math.max(8, Math.round((state.completedNodes.length / 96) * 100)))
+                      : item.hub === 'arena'
+                      ? Math.min(100, Math.max(8, Math.round((state.solvedDsa.length / 96) * 100)))
+                      : item.hub === 'studio'
+                      ? Math.min(100, Math.max(8, state.studioSubmissions.length * 25))
+                      : item.hub === 'radar'
+                      ? Math.min(100, Math.max(12, state.kanban.length * 20))
+                      : 40;
                   return (
                     <button
                       key={item.hub}
                       type="button"
                       onClick={() => onOpenHub(item.hub)}
-                      className={`group rounded-xl border p-3 text-left transition hover:-translate-y-0.5 ${
-                        active
-                          ? 'border-[#6ee7b7]/[0.45] bg-gradient-to-br from-[#123b38]/[0.78] to-[#112a3d]/[0.78]'
-                          : 'border-[#7dd3fc]/[0.22] bg-[#132c40]/[0.68] hover:border-[#6ee7b7]/[0.55]'
-                      }`}
+                      className={`group rounded-xl border bg-gradient-to-br p-3.5 text-left transition hover:-translate-y-1 ${item.border} ${item.bg}`}
                     >
                       <div className="flex items-center justify-between text-xs font-mono">
-                        <span className="font-bold text-[#6ee7b7]">0{item.step}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-sky-200/60 group-hover:translate-x-0.5 group-hover:text-[#6ee7b7] transition" />
+                        <span className={`font-bold ${item.numColor}`}>{item.step}</span>
+                        <ArrowRight className={`h-3.5 w-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:opacity-100 transition ${item.numColor}`} />
                       </div>
-                      <div className="mt-1.5 text-sm font-bold text-white leading-tight">
+                      <div className="mt-2 text-sm font-bold text-white leading-tight">
                         {item.label}
                       </div>
-                      <div className="mt-0.5 text-xs font-mono text-sky-100/70">
+                      <div className="mt-0.5 text-xs font-mono text-slate-200/80">
                         {meta}
+                      </div>
+                      <div className="mt-2.5 h-1 rounded-full bg-white/[0.1] overflow-hidden">
+                        <div className={`h-full rounded-full bg-gradient-to-r ${item.bar}`} style={{ width: `${pct}%` }} />
                       </div>
                     </button>
                   );
                 })}
               </div>
             </div>
+          </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-xs font-semibold tracking-[0.14em] text-slate-100 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-              <span>01 // COMMAND · {state.goal}</span>
-              <span>{state.completedNodes.length} Nodes · {state.solvedDsa.length} DSA Solved</span>
+          {/* BAND 4: LIVE TODAY'S FOCUS + MINI POMODORO (Distinct Rose-Amber & Cyan Mood) */}
+          <div className="grid gap-5 lg:grid-cols-5 pt-4">
+            <div className="lg:col-span-3 relative overflow-hidden rounded-3xl border border-rose-400/[0.3] bg-gradient-to-br from-[#2d1524]/[0.76] via-[#1c1a30]/[0.72] to-[#0f2233]/[0.72] backdrop-blur-xl p-6 sm:p-7 space-y-4 shadow-[0_18px_44px_-22px_rgba(244,63,94,0.35)]">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400/80 via-amber-300/60 to-transparent" />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-rose-200">
+                  <Sparkles className="h-4 w-4 text-rose-300" />
+                  Today’s Live Focus
+                </span>
+                <span className="rounded-full border border-rose-300/[0.35] bg-rose-400/[0.14] px-3 py-0.5 font-mono text-xs font-bold text-rose-200">
+                  {plan.completedCount}/{plan.tasks.length} done
+                </span>
+              </div>
+
+              {currentTask ? (
+                <div className="space-y-3">
+                  <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
+                    {PRIORITY_ICON[currentTask.priority]} {currentTask.title}
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                    {currentTask.subtitle}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <button
+                      onClick={() => onOpenHub(currentTask.hub)}
+                      className={primaryBtn}
+                    >
+                      {currentTask.actionLabel} <ArrowRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => completeMissionTask(currentTask.id, currentTask.xpReward, currentTask.category)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/[0.45] bg-emerald-400/[0.15] px-4 py-2.5 text-sm font-bold text-emerald-200 hover:bg-emerald-400/[0.25] transition"
+                    >
+                      <CheckCircle2 className="h-4 w-4" /> Mark Done (+{currentTask.xpReward} XP)
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2 py-2">
+                  <h2 className="text-2xl font-black text-emerald-200">All tasks completed for today!</h2>
+                  <p className="text-sm text-slate-200">
+                    +{state.todayXpEarned} XP earned · {state.streak} day streak running strong.
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-1.5 pt-2">
+                <div className="flex justify-between font-mono text-xs text-slate-200">
+                  <span>Daily Progress</span>
+                  <span className="font-bold text-rose-200">{plan.progressPct}%</span>
+                </div>
+                <div className="h-2 rounded-full bg-white/[0.1] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-300 transition-all duration-300"
+                    style={{ width: `${plan.progressPct}%` }}
+                  />
+                </div>
+              </div>
             </div>
+
+            <div className="lg:col-span-2 relative overflow-hidden rounded-3xl border border-cyan-400/[0.34] bg-gradient-to-br from-[#0b2a3c]/[0.78] via-[#0d2236]/[0.72] to-[#121d33]/[0.72] backdrop-blur-xl p-6 sm:p-7 flex flex-col justify-between gap-4 shadow-[0_18px_44px_-22px_rgba(34,211,238,0.35)]">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400/80 via-sky-300/60 to-transparent" />
+              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-[0.18em] text-cyan-200">
+                <span className="flex items-center gap-1.5">
+                  <Timer className="h-4 w-4 text-cyan-300" />
+                  {pomoMode === 'focus' ? 'Deep Focus Timer' : 'Break Timer'}
+                </span>
+                <span className="text-amber-200">{state.streak}d streak</span>
+              </div>
+
+              <div className="text-center py-2">
+                <div className="text-5xl sm:text-6xl font-mono font-black tracking-wider text-white drop-shadow-[0_0_24px_rgba(34,211,238,0.28)]">
+                  {mm}:{ss}
+                </div>
+                <p className="mt-1.5 text-xs text-slate-300">
+                  Complete one 25m sprint for +25 XP
+                </p>
+              </div>
+
+              <div className="flex gap-2.5">
+                <button
+                  onClick={() => setPomoRunning((r) => !r)}
+                  className={`flex-1 ${primaryBtn}`}
+                >
+                  {pomoRunning ? <PauseCircle className="h-4 w-4" /> : <PlayCircle className="h-4 w-4" />}
+                  {pomoRunning ? 'Pause' : 'Start Focus'}
+                </button>
+                <button
+                  onClick={() => {
+                    setPomoRunning(false);
+                    setPomoSec(pomoMode === 'focus' ? 25 * 60 : 5 * 60);
+                  }}
+                  aria-label="Reset timer"
+                  className="rounded-xl border border-cyan-300/[0.32] bg-cyan-950/[0.5] px-4 py-2.5 text-cyan-100 hover:bg-cyan-900/[0.6] transition"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* BAND 5: COMPLETE 10-HUB BENTO DIRECTORY */}
+          <div className="space-y-4 pt-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-cyan-300 mb-1.5">
+                  <Layers className="h-3.5 w-3.5" /> Complete Ecosystem
+                </p>
+                <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                  10 Specialized Hubs. One OS.
+                </h2>
+              </div>
+              <button
+                onClick={onOpenTunnel}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.18] bg-white/[0.06] backdrop-blur-md px-4 py-2 text-xs font-mono font-bold text-slate-100 hover:border-cyan-300/[0.5] hover:bg-white/[0.12] transition"
+              >
+                Open Full Grid View <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+              {HUBS.map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  onClick={() => onOpenHub(h.id)}
+                  className="group relative overflow-hidden rounded-2xl border border-white/[0.14] bg-[#0b1826]/[0.66] backdrop-blur-xl p-4 text-left transition hover:-translate-y-1 hover:border-white/[0.34]"
+                >
+                  <div
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-80 group-hover:opacity-100 transition"
+                    style={{ background: `linear-gradient(90deg, ${h.accent}, transparent)` }}
+                  />
+                  <div className="flex items-center justify-between gap-2 font-mono text-xs font-bold">
+                    <span style={{ color: h.accent }}>{h.num}</span>
+                    <span className="rounded-full border border-white/[0.12] bg-white/[0.05] px-2 py-0.5 text-[11px] font-medium text-slate-200">
+                      {h.category}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 text-base font-bold text-white group-hover:text-white leading-snug">
+                    {state.lang === 'hi' ? h.titleHi : h.title}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                    {state.lang === 'hi' ? h.taglineHi : h.tagline}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* BAND 6: WHY ZEYLOQ + FOUNDER TRUST STRIP (Champagne-Gold Accent) */}
+          <div className="relative overflow-hidden rounded-3xl border border-amber-300/[0.28] bg-gradient-to-r from-[#1f1b12]/[0.76] via-[#131e2c]/[0.74] to-[#0f2429]/[0.76] backdrop-blur-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 mt-4 shadow-[0_18px_46px_-24px_rgba(251,191,36,0.32)]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-300/80 via-emerald-300/50 to-sky-300/60" />
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-amber-200">
+                <ShieldCheck className="h-4 w-4 text-amber-300" />
+                Zero Fake Stats · Built for Indian Students
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-white">
+                Stop jumping between 12 random tabs.
+              </h3>
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                Every roadmap, Hindi-first resource, 96-question DSA tracker, ATS Resume Studio, and live job board stays synced in one calm, 3D workspace — built by Shaury Srivastava (B.Tech CSE, AKTU Lucknow).
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <button
+                onClick={openMission}
+                className={primaryBtn}
+              >
+                Start Daily Mission <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => onOpenHub('identity')}
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-300/[0.42] bg-amber-400/[0.12] px-5 py-2.5 text-sm font-bold text-amber-100 hover:bg-amber-400/[0.22] transition"
+              >
+                Founder &amp; Vision →
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 font-mono text-xs font-semibold tracking-[0.14em] text-slate-200 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+            <span>01 // COMMAND · {state.goal}</span>
+            <span>{state.completedNodes.length} Nodes · {state.solvedDsa.length} DSA Solved · {state.kanban.length} Jobs Tracked</span>
           </div>
         </section>
       )}
