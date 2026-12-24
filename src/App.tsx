@@ -27,6 +27,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { SettingsModal } from './components/SettingsModal';
 import { FounderPage } from './components/FounderPage';
 import { ZeyloqChatbot } from './components/ZeyloqChatbot';
+import { LegalFooter } from './components/LegalFooter';
 
 const CommandHub = lazy(() => import('./hubs/command/CommandHub'));
 const AtlasHub = lazy(() => import('./hubs/atlas/AtlasHub'));
@@ -57,8 +58,7 @@ const PRIMARY_NAV: { id: HubId; label: string }[] = [
   { id: 'command', label: 'Home' },
   { id: 'roadmaps', label: 'Roadmaps' },
   { id: 'arena', label: 'DSA' },
-  { id: 'radar', label: 'Jobs' },
-  { id: 'identity', label: 'Founder' }
+  { id: 'radar', label: 'Jobs' }
 ];
 
 type SearchCategory = 'Hubs' | 'DSA' | 'Roadmaps' | 'Actions';
@@ -721,6 +721,7 @@ export const App: React.FC = () => {
             ))}
           </div>
         )}
+        <LegalFooter />
       </main>
 
       <OnboardingModal open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
