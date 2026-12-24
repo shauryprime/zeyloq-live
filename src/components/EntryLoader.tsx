@@ -233,13 +233,12 @@ export const EntryLoader: React.FC<Props> = ({
     }
   };
 
-  const handleOverlayClick = () => {
-    // If browser blocked autoplay, first tap anywhere unlocks & plays sound instead of skipping
+ const handleOverlayClick = () => {
+    // Tapping anywhere only unlocks sound — never skips the intro
     if (!soundOn) {
       triggerAudio(true);
-      return;
     }
-    finish();
+  };
   };
 
   const finish = () => {
